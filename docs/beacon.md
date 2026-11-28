@@ -161,6 +161,10 @@ silent while outside. These drop the parked lock:
 
 An exit target whose destination is the new level still ends there.
 
+Since 2026-11-28 the Monastery Gate's lock is not parked: the Gate is only passed through, so a step
+onto Tamoe leads back across, and its Tamoe exit leads on to the gate
+([pass-through levels](level-exits.md#pass-through-levels)).
+
 ## A room built after the map began was unreachable — 2026-10-20
 
 The player: the first unexplored rooms are led to, and then every further one

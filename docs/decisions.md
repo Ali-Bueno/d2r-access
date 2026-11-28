@@ -3,6 +3,18 @@
 Dated log of design decisions and explicitly rejected alternatives, newest first. Short entries —
 the *how* lives in the linked docs, this page only records the *why* and what was turned down.
 
+## 2026-11-28 — The Monastery Gate is passed through, to its gate
+
+bfbeast: Tamoe's "Monastery Gate" exit should lead to the gate into the Outer Cloister and that gate
+alone; the border is Tamoe's outer edge. Built as two legs joined at the border, as each level
+routes over its own rooms: Tamoe's exit leads to the crossing on the way to the gate, and across
+it the lock, the offer and a walk go on as the Gate's exit into the Cloister, both ways along the
+strip ([level exits](level-exits.md#pass-through-levels)).
+Turned down: routing over both levels' rooms at once (every route, walk and room graph is one
+level's); the detour machinery (it needs the Gate's map kept, so not on a first visit); measuring the
+scanner entry to the gate itself (outside Tamoe, the reach filter drops it). The level is named in a
+table: no Levels.txt column marks it.
+
 ## 2026-11-24 — Dropped items on comma and full stop, objects with Shift
 
 A tester asked for interactables on semicolon and apostrophe, comma and full stop left to loot. The

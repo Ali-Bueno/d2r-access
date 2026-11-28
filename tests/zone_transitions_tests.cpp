@@ -114,6 +114,11 @@ int main() {
 	found = ZoneTransitions::Find(world, layout);
 	Check(found.size() == 1 && found[0].position.y == 7,
 		"repeated neighbour records and multiple gaps keep one nearest cue per destination");
+	// Tamoe Highland into the Monastery Gate: the crossing kept is the one on the way to the gate beyond.
+	found = ZoneTransitions::Find(world, layout, GroundItems::AudibleRadius, {{{12, -20}, 2}});
+	Check(found.size() == 1 && found[0].position.y == 2, "a crossing into a pass-through is the one on the way to its gate");
+	found = ZoneTransitions::Find(world, layout, GroundItems::AudibleRadius, {{{12, -20}, 5}});
+	Check(found.size() == 1 && found[0].position.y == 7, "a gate of another level leaves the nearest crossing");
 	layout.level = 9;
 	Check(ZoneTransitions::Find(world, layout).empty(), "a stale layout from another level is ignored");
 	layout.level = 1;

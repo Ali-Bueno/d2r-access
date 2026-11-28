@@ -180,3 +180,45 @@ OpenWarp object now looks for that warp in the rooms beside its own when its roo
 (`OpenedWarpDestination`), which the 2026-10-26 note left open; then it reads "To The Durance of
 Hate Level 1". Log: `[exit] unit=U object=386 opened: to=100 ...`; `to=0` still means no linked warp
 in reach.
+
+## Pass-through levels
+
+2026-11-28, tester bfbeast: in Tamoe Highland the "Monastery Gate" exit led to the border of the two areas, and
+guidance ended on stepping into it, wherever that was (the east entrance opens into an alcove), not
+at the gate into the Outer Cloister. The Gate (26) is 64x18 tiles round the monastery's walls, with
+no warp; its only way on is that gate. "For all intents and purposes it's the outer edge of Tamoe
+Highland."
+
+**The rule.** A *pass-through* level is one only crossed to reach the next (`PassThrough`,
+`src/pass_through.*`). A way into one from beside it (Tamoe; not from the Cloister) leads to its
+gate, the way on:
+
+- **Which crossing.** Of the crossings into the Gate, loaded (`ZoneTransitions::Find`) or seen this
+  game (`CrossingMemory::Find`), the one on the shortest straight way from the player to the gate
+  (`PassThrough::Via`), not the nearest. From afar that is the entrance before the gate; a step off
+  the strip onto Tamoe is led back across where it was taken. With none known, the edge's cell before
+  the gate (`OnEdge`); the way may still end anywhere along the edge until a crossing loads. The gate
+  is the Gate's crossing into the Cloister seen this game, else the middle of the edge those two share
+  (Levels.txt: the Cloister lies 40 tiles north of the Gate's origin, OffsetY -40).
+- **Guidance.** The crossing is not arrived at: within reach of it the beacon pings toward the gate.
+  Stepping into the Gate, the lock and the offer go on as the Gate's exit into the Cloister (`[beacon]
+  carried`, then `[beacon] goes on to`), which `ZoneTransitions::Find` places at the corridor's mouth.
+  Stepping out onto Tamoe again, as the strip along the border invites, they go on as Tamoe's way
+  back in: neither ended nor parked. Through the gate, or arrived at it, guidance ends.
+- **Shift+Home.** A walk across into the Gate says no "arrived" and goes on to the gate once its exit
+  is read (`[keyboard] walk on to`, "Walking to Outer Cloister"); a walk stepping out onto Tamoe goes
+  on to the way back in.
+- **The scanner** measures the entry to the crossing before the gate, a few steps short of the gate
+  itself: a place outside the level would fall to the reach filter.
+- From the Cloister the Gate is an ordinary area: its exit ends there, and the Gate's Tamoe exit
+  leads anywhere across.
+
+**Why a table.** No Levels.txt column tells a pass-through apart: outdoor borders are in no Vis list
+(Tamoe's Vis0-7 name only the Pit) and the Gate's Vis1 names the Cloister as every walked join does.
+So the levels are named, Id and Levels.txt Name, in `pass_through.cpp`.
+
+Tests: `pass-through-tests`, `zone-transitions-tests`, `beacon-service-tests` (into the Gate and back
+out, through the gate). **Unverified live:** the two placements of the monastery in Tamoe, which
+crossing loads first coming from either side, whether the Gate's strip and Tamoe's ground meet along
+the border, and the gate's inner door (if it is a door object, the Cloister exit stays at the door,
+see [beacon](beacon.md#area-borders)).

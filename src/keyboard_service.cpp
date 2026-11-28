@@ -68,6 +68,7 @@
 #include "native_value_controls.h"
 #include "native_weapon_set.h"
 #include "native_world.h"
+#include "pass_through.h"
 #include "navigation_grid.h"
 #include "pad_filter.h"
 #include "pad_typing.h"
@@ -227,6 +228,11 @@ int g_revision = 0;
 Mode g_mode = Mode::Idle;
 Hand g_hand = Hand::Left;
 Entity g_target;            // what a walk, a use or a retreat heads for
+// A walk carried across the border of a level only passed through, to go on to the exit
+// `destination` once read there; `since` 0 while the crossing is under way. docs/level-exits.md#pass-through-levels
+struct WalkOn { uint64_t session = 0; int level = 0; uint32_t destination = 0; uint64_t since = 0; };
+WalkOn g_walkOn;
+constexpr uint64_t WalkOnWaitMs = 3000; // Policy: as long as the beacon waits for the same exit
 std::optional<LevelRoute::Area> g_border; // a walk to an area border with no crossing known yet: the edge to reach
 std::atomic<bool> g_retreatWay{true};      // Ctrl+S retreat-direction: a retreat's arrival says which way the way out is
 std::atomic<bool> g_itemsApart{true};      // Ctrl+S items-apart: comma and full stop step through dropped items alone
@@ -1039,6 +1045,45 @@ Position Beyond(Position player, Position crossing) {
 	return {std::round(crossing.x + way.x / length * CrossBy), std::round(crossing.y + way.y / length * CrossBy)};
 }
 
+// At a level change: a walk to an exit, or one that just crossed into it, goes on across a
+// pass-through's border as PassThrough::Relay says.
+void CarryWalk(const Lifecycle& state, uint64_t now) {
+	const bool walking = g_mode == Mode::Walk && g_target.kind == EntityRadar::Kind::Exit;
+	const bool crossed = !g_walkOn.since && g_walkOn.session == state.session && g_walkOn.level == state.cameFrom;
+	const uint32_t destination = walking ? g_target.destinationLevel : crossed ? g_walkOn.destination : 0;
+	g_walkOn = {};
+	if (!destination || !state.cameFrom || !state.level) return;
+	const auto from = static_cast<uint32_t>(state.cameFrom), to = static_cast<uint32_t>(state.level);
+	bool across = false;
+	if (std::vector<NativeLevelAreas::Area> areas; NativeLevelAreas::Read(NativeWorld::PlayerRoom(), areas))
+		for (const auto& crossing : LevelAreas::Neighbours(areas, to)) across = across || crossing.level == from;
+	if (const uint32_t onward = PassThrough::Relay(from, to, destination, across)) g_walkOn = {state.session, state.level, onward, now};
+}
+
+// The carried walk sets out again once the exit it goes on to is read on this level.
+void WalkOn(const Lifecycle& state, uint64_t now) {
+	if (!g_walkOn.since || now < g_nextAct) return;
+	if (g_walkOn.session != state.session || g_walkOn.level != state.level || g_mode != Mode::Idle
+		|| now - g_walkOn.since > WalkOnWaitMs) {
+		AsyncLog::InfoF(g_context, "[keyboard] walk on: given up on level %d", state.level);
+		g_walkOn = {};
+		return;
+	}
+	g_nextAct = now + ActMs;
+	Scene scene;
+	if (!Look(state, scene, true, true)) return;
+	const auto way = std::find_if(scene.entities.begin(), scene.entities.end(), [](const Entity& entity) {
+		return entity.kind == EntityRadar::Kind::Exit && entity.category == EntityRadar::Category::Exit
+			&& entity.unit == Entity::NoUnit && entity.destinationLevel == g_walkOn.destination; });
+	if (way == scene.entities.end()) return;
+	const Entity target = *way;
+	g_walkOn = {};
+	if (!SetOut(state, target, Mode::Walk, "walk on")) return;
+	AsyncLog::InfoF(g_context, "[keyboard] walk on to id=%u at=%.0f,%.0f name=%s", target.id, target.position.x, target.position.y,
+		target.name.c_str());
+	ScreenReader::Speak(Format(Strings::Current().walkTo, target.name.c_str()), false);
+}
+
 void Walk(const Lifecycle& state, uint64_t now) {
 	const auto& strings = Strings::Current();
 	Scene scene;
@@ -1082,7 +1127,11 @@ void Walk(const Lifecycle& state, uint64_t now) {
 			// An exit is taken, not stood beside: stairs or a doorway are used as
 			// D uses them; an area border is walked on across.
 			End("arrived", false);
-			ScreenReader::Speak(Format(strings.beaconArrived, name.c_str()), true);
+			// Into a level only passed through the walk goes on, to its gate: nothing is arrived at yet.
+			const uint32_t onward = PassThrough::Onward(g_target.destinationLevel);
+			if (g_target.unit == Entity::NoUnit && onward && onward != static_cast<uint32_t>(state.level))
+				g_walkOn = {state.session, state.level, g_target.destinationLevel, 0};
+			else ScreenReader::Speak(Format(strings.beaconArrived, name.c_str()), true);
 			if (g_target.unit != Entity::NoUnit) {
 				AsyncLog::InfoF(g_context, "[keyboard] take exit id=%u unit=%u name=%s", g_target.id, g_target.unit, name.c_str());
 				(void)NativeActions::Interact(static_cast<Unit>(g_target.unit), g_target.id);
@@ -2713,6 +2762,7 @@ void Tick(const D2RL::PluginContext* context) {
 	Read(command, inPlay);
 	if (state.revision != g_revision) {
 		g_revision = state.revision;
+		CarryWalk(state, now);
 		End("lifecycle", false);
 		g_lock.Clear();
 		g_itemPick = 0;
@@ -2778,6 +2828,7 @@ void Tick(const D2RL::PluginContext* context) {
 		// The key is up: the blow under way finishes, a walk toward the monster does not.
 		End("fighting key released", g_closing || g_backing);
 	}
+	WalkOn(state, now);
 	if (g_mode == Mode::Idle || now < g_nextAct) return;
 	g_nextAct = now + ActMs;
 	switch (g_mode) {

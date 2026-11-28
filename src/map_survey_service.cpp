@@ -24,6 +24,7 @@
 #include "keyboard_menu.h"
 #include "keyboard_service.h"
 #include "native_world.h"
+#include "pass_through.h"
 #include "place_service.h"
 #include "navigation_mode.h"
 #include "quest_seals.h"
@@ -614,14 +615,20 @@ bool CurrentSurvey(std::vector<MapSurvey::Landmark>& landmarks, int& level) {
 	if (auto onward = DetourService::Onward(world)) rooms.push_back(std::move(*onward));
 	catalogued.insert(catalogued.end(), rooms.begin(), rooms.end());
 	// An area border is measured to where it is walked across, where the beacon
-	// leads: the crossing loaded now, else one seen this game.
+	// leads: the crossing loaded now, else one seen this game; into a level only
+	// passed through, the one on the way to its gate (docs/level-exits.md#pass-through-levels).
 	if (NativeLevelExits::Layout layout; NativeEntities::ReadLayout(state.player, true, layout)) {
-		const auto crossings = ZoneTransitions::Find(world, layout, Navigation::MaxRadius);
+		std::vector<NativeLevelAreas::Area> areas;
+		const auto toward = NativeLevelAreas::Read(NativeWorld::PlayerRoom(), areas)
+			? PassThrough::Toward(state.session, state.level, areas, world.player) : std::vector<Radar::LevelExit>{};
+		const auto crossings = ZoneTransitions::Find(world, layout, Navigation::MaxRadius, toward);
 		CrossingMemory::Note(state.session, state.level, crossings);
-		for (auto& entity : catalogued)
-			if (!ZoneTransitions::MoveToCrossing(entity, crossings) && ZoneTransitions::Crosses(entity))
-				if (const auto known = CrossingMemory::Find(state.session, state.level, entity.destinationLevel, world.player))
-					entity.position = *known;
+		for (auto& entity : catalogued) {
+			if (ZoneTransitions::MoveToCrossing(entity, crossings) || !ZoneTransitions::Crosses(entity)) continue;
+			const auto gate = std::find_if(toward.begin(), toward.end(), [&](const auto& way) { return way.level == entity.destinationLevel; });
+			if (const auto known = CrossingMemory::Find(state.session, state.level, entity.destinationLevel, world.player,
+				gate == toward.end() ? std::nullopt : std::optional(gate->position))) entity.position = *known;
+		}
 	}
 	const auto death = DeathPlaceService::Landmarks(NativeDrlg::MapSeed(NativeWorld::PlayerRoom(), state.level), state.level, world.player, catalogued);
 	catalogued.insert(catalogued.end(), death.begin(), death.end());

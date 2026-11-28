@@ -11,9 +11,10 @@
 
 namespace D2RAccess::ZoneTransitions {
 // Passable crossings from this level into a different loaded level, within
-// `radius` of the player: one per level, the nearest.
+// `radius` of the player: one per level, the nearest, or for a level in `toward` the one on the
+// shortest way to its point (a pass-through's gate, PassThrough::Toward).
 std::vector<Radar::LevelExit> Find(const Radar::World& world, const NativeLevelExits::Layout& layout,
-	double radius = GroundItems::AudibleRadius);
+	double radius = GroundItems::AudibleRadius, const std::vector<Radar::LevelExit>& toward = {});
 // A crossing that ends a corridor, moved to the corridor's other end: the mouth
 // a player coming from this area walks into. Unchanged elsewhere.
 Radar::Position MouthOf(const Passages::Reading& reading, Radar::Position crossing, Radar::Position player);

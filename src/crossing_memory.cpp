@@ -1,5 +1,7 @@
 #include "crossing_memory.h"
 
+#include "pass_through.h"
+
 #include <algorithm>
 #include <cmath>
 #include <mutex>
@@ -34,13 +36,15 @@ void Note(uint64_t session, int level, const std::vector<Radar::LevelExit>& cros
 	}
 }
 
-std::optional<Radar::Position> Find(uint64_t session, int level, uint32_t destination, Radar::Position near) {
+std::optional<Radar::Position> Find(uint64_t session, int level, uint32_t destination, Radar::Position near,
+	std::optional<Radar::Position> toward) {
 	std::lock_guard lock(g_mutex);
 	if (session != g_session) return std::nullopt;
+	const auto cost = [&](Radar::Position at) { return toward ? PassThrough::Via(near, at, *toward) : Distance(at, near); };
 	std::optional<Radar::Position> nearest;
 	for (const auto& known : g_crossings)
 		if (known.level == level && known.destination == destination
-			&& (!nearest || Distance(known.position, near) < Distance(*nearest, near))) nearest = known.position;
+			&& (!nearest || cost(known.position) < cost(*nearest))) nearest = known.position;
 	return nearest;
 }
 

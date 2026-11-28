@@ -1,4 +1,5 @@
 #include "beacon_service.h"
+#include "crossing_memory.h"
 #include "input_actions.h"
 #include "beacon.h"
 #include "beacon_audio.h"
@@ -48,6 +49,8 @@ std::vector<std::string> speech;
 std::vector<NativeLevelAreas::Area> actAreas; // the act's built areas; none when unreadable
 bool remembering = false; // the keyboard keeps a map of the level
 LevelRoute::Memory remembered;
+bool entitiesReadable = false;
+std::vector<EntityRadar::Entity> nativeEntities; // what the scanner reads on the level stood on
 
 auto RegisterListener(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEventListener* listener,
 	D2RL::Lifecycle::ListenerHandle* handle) noexcept -> D2RL::Lifecycle::Result {
@@ -169,7 +172,10 @@ bool Read(uint32_t, uint64_t, GroundItems::Snapshot&) { return false; }
 bool ReadLevel(uint32_t, uint64_t, GroundItems::Snapshot&) { return false; }
 }
 namespace D2RAccess::NativeEntities {
-bool Read(uint32_t, uint64_t, std::vector<EntityRadar::Entity>&, bool, bool, bool, bool) { return false; }
+bool Read(uint32_t, uint64_t, std::vector<EntityRadar::Entity>& output, bool, bool, bool, bool) {
+	output = nativeEntities;
+	return entitiesReadable;
+}
 bool ReadLayout(uint32_t, bool, NativeLevelExits::Layout&) { return false; }
 std::string LevelName(uint32_t) { return {}; }
 }
@@ -184,7 +190,7 @@ namespace D2RAccess::QuestService {
 bool Eclipsed(int) { return false; }
 }
 namespace D2RAccess::ZoneTransitions {
-std::vector<Radar::LevelExit> Find(const Radar::World&, const NativeLevelExits::Layout&, double) { return {}; }
+std::vector<Radar::LevelExit> Find(const Radar::World&, const NativeLevelExits::Layout&, double, const std::vector<Radar::LevelExit>&) { return {}; }
 bool Crosses(const EntityRadar::Entity& entity) { return entity.destinationLevel != 0; }
 bool MoveToCrossing(EntityRadar::Entity&, const std::vector<Radar::LevelExit>&) { return false; }
 }
@@ -490,6 +496,45 @@ int main() {
 	Event(Kind::LevelChanged, 26);
 	BeaconService::Tick(&context);
 	Check(status().find(strings.beaconNothing) != std::string::npos, "a released lock does not come back");
+
+	// Tamoe Highland, 2026-11-28: the Monastery Gate is only passed through; its exit leads to the gate.
+	actAreas = {{26, 3000, 1000, 64, 18}, {27, 3000, 960, 56, 40}, {7, 2984, 1018, 80, 80}};
+	EntityRadar::Entity gateWay{.id = 26, .kind = EntityRadar::Kind::Exit, .position = {12, 10}, .name = "Monastery Gate", .placeId = 901};
+	gateWay.destinationLevel = 26;
+	gateWay.category = EntityRadar::Category::Exit;
+	EntityRadar::Entity cloister{.id = 27, .kind = EntityRadar::Kind::Exit, .position = {90, 40}, .name = "Outer Cloister", .placeId = 902};
+	cloister.destinationLevel = 27;
+	cloister.category = EntityRadar::Category::Exit;
+	const auto leading = [&](const char* name) { const auto said = status(); return said.find(name) != std::string::npos; };
+	Event(Kind::LevelChanged, 7);
+	BeaconService::Tick(&context);
+	playerAt = {10, 10};
+	CrossingMemory::Note(1, 7, {{{12, 10}, 26}});
+	entitiesReadable = true;
+	nativeEntities = {gateWay};
+	BeaconService::Offer(gateWay, 7, GetTickCount64());
+	Command("lock");
+	BeaconService::Tick(&context);
+	BeaconService::Tick(&context);
+	Check(leading("Monastery Gate"), "the crossing into a level only passed through is not arrived at");
+	nativeEntities = {cloister};
+	Event(Kind::LevelChanged, 26);
+	BeaconService::Tick(&context);
+	EntityRadar::Entity offeredWay;
+	Check(leading("Outer Cloister") && BeaconService::Offered(offeredWay, 26) && offeredWay.placeId == 902,
+		"into the Gate the lock and the offer go on to its gate");
+	nativeEntities = {gateWay};
+	Event(Kind::LevelChanged, 7);
+	BeaconService::Tick(&context);
+	Check(leading("Monastery Gate"), "a step back onto Tamoe leads back across, not parked");
+	nativeEntities = {cloister};
+	Event(Kind::LevelChanged, 26);
+	BeaconService::Tick(&context);
+	Event(Kind::LevelChanged, 27);
+	BeaconService::Tick(&context);
+	Check(status().find(strings.beaconNothing) != std::string::npos, "through the gate the guidance ends");
+	entitiesReadable = false;
+	nativeEntities.clear();
 
 	// Lut Gholein, 2026-10-20: before its gate was seen, the border to the Rocky Waste
 	// was led to round the middle of the shared edge, here walled 20 subtiles deep

@@ -3,6 +3,7 @@
 #include "ground_items.h"
 #include "level_exit_layout.h"
 #include "passages.h"
+#include "pass_through.h"
 #include "rooms.h"
 
 #include <algorithm>
@@ -66,8 +67,13 @@ bool DoorAt(const Radar::World& world, Radar::Position crossing) {
 	return false;
 }
 
-std::vector<Radar::LevelExit> Find(const Radar::World& world, const NativeLevelExits::Layout& layout, double radius) {
+std::vector<Radar::LevelExit> Find(const Radar::World& world, const NativeLevelExits::Layout& layout, double radius,
+	const std::vector<Radar::LevelExit>& toward) {
 	std::vector<Radar::LevelExit> result;
+	const auto cost = [&](Radar::Position at, uint32_t level) {
+		const auto to = std::find_if(toward.begin(), toward.end(), [&](const auto& point) { return point.level == level; });
+		return to == toward.end() ? std::hypot(at.x - world.player.x, at.y - world.player.y) : PassThrough::Via(world.player, at, to->position);
+	};
 	if (layout.level != static_cast<uint32_t>(world.level)
 		|| !std::isfinite(world.player.x) || !std::isfinite(world.player.y)) return result;
 	for (const auto& grid : world.rooms) {
@@ -91,8 +97,7 @@ std::vector<Radar::LevelExit> Find(const Radar::World& world, const NativeLevelE
 					if (neighbour.level == layout.level || !Contains(neighbour.rect, across)) continue;
 					const auto found = std::find_if(result.begin(), result.end(), [&](const auto& exit) { return exit.level == neighbour.level; });
 					if (found == result.end()) result.push_back({point, neighbour.level});
-					else if (distance < std::hypot(found->position.x - world.player.x, found->position.y - world.player.y))
-						found->position = point;
+					else if (cost(point, neighbour.level) < cost(found->position, neighbour.level)) found->position = point;
 					break;
 				}
 			}
