@@ -2,6 +2,19 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Monastery Gate to its gate, the own corpse's toll, "omniscient" exits — 2026-11-28 (not released)
+
+144 tests pass; built and deployed, not run live.
+
+| Report | State | Where |
+|---|---|---|
+| bfbeast: Tamoe's "Monastery Gate" exit leads to the strip's border, not the gate | fixed in code: the Gate is a pass-through (`PassThrough`); leg 1 to the crossing on the way to the gate, then the lock, offer and Shift+Home walk go on as the Gate's exit into the Outer Cloister, both ways across the strip's border | [level exits](docs/level-exits.md#pass-through-levels) |
+| Exits known on entering Arcane Sanctuary, Lost City, Maggot Lair; new map data cleared it | not a bug (the user): places found on a map stay known in later games on that map (2026-09-24), like the game's `.ma0`; each difficulty has its own seed (`.map` holds three). No log; `[terrain] level=N seed=… loaded … places=N` would show it | [exploration](docs/exploration.md), [decisions](docs/decisions.md) |
+| A sound on the player's own corpse, as an option | a low two-note toll toward it, faster as it nears; Ctrl+S `own-corpse-cue` (on) | [entity cues](docs/entity-cues.md#the-players-own-corpse-tolls-2026-11-28) |
+
+**Next step:** a live run: Tamoe to the Outer Cloister on both monastery placements (log
+`[beacon] carried` / `goes on to`), and a death to hear the toll.
+
 ## Changed keys lost at the next start — release 1.0.25 (2026-11-26)
 
 143 tests pass; built, deployed and run live (Options, Controls, by keyboard and mouse).

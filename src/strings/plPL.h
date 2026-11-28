@@ -495,6 +495,8 @@ inline constexpr Table plPL {
 	.lowLifeBelow = "Bicie serca przy %d procentach życia",
 	.corpseCueOn = "Grzechot zdatnych zwłok dla Nekromanty: włączone",
 	.corpseCueOff = "Grzechot zdatnych zwłok dla Nekromanty: wyłączone",
+	.ownCorpseCueOn = "Dzwon własnych zwłok: włączony",
+	.ownCorpseCueOff = "Dzwon własnych zwłok: wyłączony",
 	.minionReportOn = "Sługi w raporcie życia: włączone",
 	.minionReportOff = "Sługi w raporcie życia: wyłączone",
 	.minionCount = "%s: %d",

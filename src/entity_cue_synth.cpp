@@ -75,6 +75,13 @@ constexpr unsigned SightMs = 64;
 constexpr double SightHz = 1175, SightBlipSeconds = 0.024, SightGapSeconds = 0.016, SightLevel = 0.2;
 constexpr double SightHarmonics[] = {1, 3, 5}, SightWeights[] = {1, 0.33, 0.2};
 
+// The player's own corpse (a tester, 2026-11-28): a low bell tolled twice, falling a fourth,
+// far below the NPC bell and slower than the rattle, so it reads as "your body" in a fight.
+constexpr unsigned TollMs = 300;
+constexpr double TollHz[] = {392, 294}, TollSplit = 0.4; // G4 then D4; the second strike starts at 40 %
+constexpr double TollDecaySeconds = 0.07, TollLevel = 0.3;
+constexpr double TollRatios[] = {1, 2.0, 3.0}, TollWeights[] = {1, 0.4, 0.15};
+
 struct WhooshTimbre { double startHz, endHz, shimmerRatio; };
 WhooshTimbre Voice(Sound sound) {
 	switch (sound) {
@@ -190,6 +197,16 @@ double Ding(double seconds, double pitch) {
 	return DingLevel * Envelope(seconds, static_cast<double>(DingMs) / 1000) * bell;
 }
 
+double Toll(double seconds, double pitch) {
+	constexpr double Total = static_cast<double>(TollMs) / 1000, Second = Total * TollSplit;
+	const bool late = seconds >= Second;
+	const double local = late ? seconds - Second : seconds, hz = TollHz[late ? 1 : 0] * pitch;
+	double bell = 0;
+	for (size_t i = 0; i < std::size(TollRatios); ++i)
+		bell += TollWeights[i] * std::sin(2 * std::numbers::pi * hz * TollRatios[i] * local) * std::exp(-local * (i + 1) / TollDecaySeconds);
+	return TollLevel * Envelope(seconds, Total) * std::clamp(local / AttackSeconds, 0.0, 1.0) * bell;
+}
+
 double Click(double seconds, double noise) {
 	const double tone = std::sin(2 * std::numbers::pi * ClickHz * seconds);
 	return ClickLevel * Envelope(seconds, static_cast<double>(ClickMs) / 1000) * std::exp(-seconds / ClickDecaySeconds)
@@ -225,7 +242,7 @@ std::vector<int16_t> Synthesize(Sound sound, Placement placement, double gain) {
 	const bool growl = sound == Sound::Ordinary || (enemy && placement.classLayers);
 	const unsigned milliseconds = npc ? NpcCueMs : growl ? GrowlMs : sound == Sound::Reach ? ChimeMs
 		: sound == Sound::Pickup ? ClickMs : sound == Sound::Edge ? KnockMs : sound == Sound::NpcAlert ? DingMs
-		: sound == Sound::Corpse ? RattleMs : sound == Sound::Sight ? SightMs : WhooshMs;
+		: sound == Sound::Corpse ? RattleMs : sound == Sound::Sight ? SightMs : sound == Sound::OwnCorpse ? TollMs : WhooshMs;
 	const size_t frames = milliseconds * SampleRate / 1000;
 	double growlPhase = 0;
 	const double textureBlend = 1 - std::exp(-2 * std::numbers::pi * TextureCutoffHz * pitch / SampleRate);
@@ -253,6 +270,8 @@ std::vector<int16_t> Synthesize(Sound sound, Placement placement, double gain) {
 			sample = Ding(seconds, pitch);
 		} else if (sound == Sound::Sight) {
 			sample = Sight(seconds, pitch);
+		} else if (sound == Sound::OwnCorpse) {
+			sample = Toll(seconds, pitch);
 		} else if (sound == Sound::Pickup || sound == Sound::Edge || sound == Sound::Corpse) {
 			texture += textureBlend * (Noise(frame) - texture);
 			sample = sound == Sound::Pickup ? Click(seconds, texture) : sound == Sound::Corpse ? Rattle(seconds, texture, pitch)

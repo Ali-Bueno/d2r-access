@@ -495,6 +495,8 @@ inline constexpr Table deDE {
 	.lowLifeBelow = "Herzschlag ab %d Prozent Leben",
 	.corpseCueOn = "Knochenrasseln bei nutzbaren Leichen für den Totenbeschwörer an",
 	.corpseCueOff = "Knochenrasseln bei nutzbaren Leichen für den Totenbeschwörer aus",
+	.ownCorpseCueOn = "Glocke an der eigenen Leiche an",
+	.ownCorpseCueOff = "Glocke an der eigenen Leiche aus",
 	.minionReportOn = "Diener im Lebensbericht an",
 	.minionReportOff = "Diener im Lebensbericht aus",
 	.minionCount = "%s: %d",

@@ -152,6 +152,11 @@ void LayeredClasses() {
 	const double growlRate = static_cast<double>(Crossings(growl, 0, growl.size() / Channels)) / (growl.size() / Channels);
 	Check(bellRate > 4 * growlRate, "the NPC bell rings far above every enemy");
 
+	const auto toll = Synthesize(Sound::OwnCorpse, {});
+	const size_t tollFrames = toll.size() / Channels;
+	Check(Peak(toll) > 1500 && Peak(toll) < 14000 && toll.front() == 0 && toll.back() == 0, "the own corpse's toll is audible and starts and ends at silence");
+	Check(static_cast<double>(Crossings(toll, 0, tollFrames / 3)) / (tollFrames / 3) < bellRate / 2, "the toll rings well below the NPC bell");
+	Check(tollFrames > bell.size() / Channels, "and longer");
 	const auto rattle = Synthesize(Sound::Corpse, {}), knock = Synthesize(Sound::Edge, {});
 	Check(Peak(rattle) > 1500 && Peak(rattle) < 14000 && rattle.front() == 0, "the corpse rattle is audible and starts at silence");
 	Check(rattle != knock && rattle.size() != knock.size(), "the corpse rattle is not the inventory knock");

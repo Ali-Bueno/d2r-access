@@ -15,6 +15,18 @@ level's); the detour machinery (it needs the Gate's map kept, so not on a first 
 scanner entry to the gate itself (outside Tamoe, the reach filter drops it). The level is named in a
 table: no Levels.txt column marks it.
 
+## 2026-11-28 — The player's own corpse tolls; stored places stay as they are
+
+A tester asked for the player's corpse to make a sound, as an option. Chosen: a toll of its own,
+faster as it nears, on by default behind Ctrl+S `own-corpse-cue`. Turned down: reusing the
+Necromancer's rattle (another meaning), a continuous loop (the cue engine plays one-shots).
+`docs/entity-cues.md`.
+
+A tester found exits listed on entering areas, cleared by new map data. The user chose to explain
+it: places found on a map stay known in later games on that map (2026-09-24), as the game keeps
+its own automap per character (`.ma0`); each difficulty has its own map seed (the `.map` file holds
+three). Turned down: a switch to start each game knowing nothing.
+
 ## 2026-11-24 — Dropped items on comma and full stop, objects with Shift
 
 A tester asked for interactables on semicolon and apostrophe, comma and full stop left to loot. The

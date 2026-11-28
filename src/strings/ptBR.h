@@ -495,6 +495,8 @@ inline constexpr Table ptBR {
 	.lowLifeBelow = "Batimento com %d por cento de vida",
 	.corpseCueOn = "Chocalhar de cadáveres utilizáveis para o Necromante: ligado",
 	.corpseCueOff = "Chocalhar de cadáveres utilizáveis para o Necromante: desligado",
+	.ownCorpseCueOn = "Sino do seu próprio cadáver: ligado",
+	.ownCorpseCueOff = "Sino do seu próprio cadáver: desligado",
 	.minionReportOn = "Lacaios no relatório de vida: ligado",
 	.minionReportOff = "Lacaios no relatório de vida: desligado",
 	.minionCount = "%s: %d",

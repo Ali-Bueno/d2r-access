@@ -25,6 +25,9 @@ void SetNpcAlerts(bool on);
 // A rattle as usable corpses come near a Necromancer.
 bool CorpseCue();
 void SetCorpseCue(bool on);
+// A toll from the player's own corpse, faster as it nears (docs/entity-cues.md).
+bool OwnCorpseCue();
+void SetOwnCorpseCue(bool on);
 // How often it repeats while they stay near: a level of EntityCues::CorpseRepeatMs.
 int CorpseRepeatLevel();
 void SetCorpseRepeatLevel(int level);

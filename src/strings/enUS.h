@@ -495,6 +495,8 @@ inline constexpr Table enUS {
 	.lowLifeBelow = "Low life heartbeat at %d percent life",
 	.corpseCueOn = "Usable corpse rattle for the Necromancer on",
 	.corpseCueOff = "Usable corpse rattle for the Necromancer off",
+	.ownCorpseCueOn = "Bell from your own corpse on",
+	.ownCorpseCueOff = "Bell from your own corpse off",
 	.minionReportOn = "Minions in the life report on",
 	.minionReportOff = "Minions in the life report off",
 	.minionCount = "%s: %d",

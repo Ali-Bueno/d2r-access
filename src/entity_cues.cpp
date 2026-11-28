@@ -198,4 +198,21 @@ CorpseTracker::Result CorpseTracker::Update(Radar::Position player, const std::v
 	available_ = result.count || (available_ && near);
 	return result;
 }
+
+uint64_t OwnCorpseIntervalMs(double distance) {
+	const double span = OwnCorpseFarDistance - OwnCorpseNearDistance;
+	const double t = std::isfinite(distance) ? std::clamp((distance - OwnCorpseNearDistance) / span, 0.0, 1.0) : 1;
+	return OwnCorpseNearMs + static_cast<uint64_t>(t * static_cast<double>(OwnCorpseFarMs - OwnCorpseNearMs));
+}
+
+std::optional<Bearing> OwnCorpseTracker::Update(Radar::Position player, const std::vector<EntityRadar::Entity>& entities, uint64_t now) {
+	std::optional<Bearing> nearest;
+	for (const auto& entity : entities)
+		if (entity.ownCorpse)
+			if (const auto bearing = BearingOf(player, entity.position); !nearest || bearing.distance < nearest->distance) nearest = bearing;
+	if (!nearest || !std::isfinite(nearest->distance)) return std::nullopt;
+	if (cuedMs_ && now < cuedMs_ + OwnCorpseIntervalMs(nearest->distance)) return std::nullopt;
+	cuedMs_ = now;
+	return nearest;
+}
 }

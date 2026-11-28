@@ -495,6 +495,8 @@ inline constexpr Table esES {
 	.lowLifeBelow = "Latido de vida baja al %d por ciento de vida",
 	.corpseCueOn = "Traqueteo de cadáveres usables para el Nigromante activado",
 	.corpseCueOff = "Traqueteo de cadáveres usables para el Nigromante desactivado",
+	.ownCorpseCueOn = "Campana de tu propio cadáver activada",
+	.ownCorpseCueOff = "Campana de tu propio cadáver desactivada",
 	.minionReportOn = "Esbirros en el informe de vida activado",
 	.minionReportOff = "Esbirros en el informe de vida desactivado",
 	.minionCount = "%s: %d",

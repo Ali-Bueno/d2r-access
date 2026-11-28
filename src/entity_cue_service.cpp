@@ -53,6 +53,8 @@ constexpr uint64_t LoadoutMs = 1000;
 bool g_enabled = true, g_supported = false, g_audioStarted = false, g_suspended = true;
 std::atomic<bool> g_npcAlerts{true};
 std::atomic<bool> g_corpseCue{true};
+std::atomic<bool> g_ownCorpseCue{true};
+EntityCues::OwnCorpseTracker g_ownCorpse;
 std::atomic<int> g_corpseRepeat{EntityCues::DefaultCorpseRepeatLevel};
 EntityCues::CorpseTracker g_corpses;
 EntityCues::AlertTracker g_alerts;
@@ -247,7 +249,7 @@ void Tick(const D2RL::PluginContext* context) {
 	{ std::lock_guard lock(g_mutex); state = g_lifecycleState; }
 	if (state.revision != g_revision) {
 		g_revision = state.revision;
-		g_tracker.Reset(); g_corpses.Reset(); { std::lock_guard lock(g_alertMutex); g_alerts.Reset(); }
+		g_tracker.Reset(); g_corpses.Reset(); g_ownCorpse.Reset(); { std::lock_guard lock(g_alertMutex); g_alerts.Reset(); }
 		Suspend(context, "lifecycle changed");
 		g_lastPoll = g_lastLoadout = 0; g_reachTracker.Reset(); g_style.reset(); g_reach.reset(); g_contact.reset();
 		g_crosshair.Reset(); g_hoverSeen = false;
@@ -276,6 +278,12 @@ void Tick(const D2RL::PluginContext* context) {
 	}
 	if (g_suspended) AsyncLog::Info(context, "[entity-cues] resumed");
 	g_suspended = false;
+	// The player's own corpse, so it can be found under attack (a tester, 2026-11-28).
+	if (g_ownCorpseCue.load())
+		if (const auto own = g_ownCorpse.Update(world.player, entities, now)) {
+			EntityCueAudio::Play(EntityCueAudio::Sound::OwnCorpse, {own->right, own->front});
+			return;
+		}
 	// A Necromancer's usable corpses (a tester, 2026-10-14): a rattle toward the nearest as some become available.
 	if (const auto usable = NativeEntities::LastUsableCorpses(); usable.necromancer && usable.playerId == state.player
 		&& usable.readMs + EntityCues::CorpsesFreshMs >= now) {
@@ -374,6 +382,8 @@ void SetNpcAlerts(bool on) { g_npcAlerts = on; }
 bool CorpseCue() { return g_corpseCue.load(); }
 double Range() { return g_settings.range; }
 void SetCorpseCue(bool on) { g_corpseCue = on; }
+bool OwnCorpseCue() { return g_ownCorpseCue.load(); }
+void SetOwnCorpseCue(bool on) { g_ownCorpseCue = on; }
 int CorpseRepeatLevel() { return g_corpseRepeat.load(); }
 void SetCorpseRepeatLevel(int level) {
 	if (level >= 0 && level < static_cast<int>(EntityCues::CorpseRepeatMs.size())) g_corpseRepeat = level;

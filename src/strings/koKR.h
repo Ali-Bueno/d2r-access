@@ -495,6 +495,8 @@ inline constexpr Table koKR {
 	.lowLifeBelow = "생명력 %d퍼센트에서 심장 소리",
 	.corpseCueOn = "네크로맨서용 사용 가능한 시체 소리 켜짐",
 	.corpseCueOff = "네크로맨서용 사용 가능한 시체 소리 꺼짐",
+	.ownCorpseCueOn = "내 시체의 종소리 켜짐",
+	.ownCorpseCueOff = "내 시체의 종소리 꺼짐",
 	.minionReportOn = "생명력 보고에 소환수 포함 켜짐",
 	.minionReportOff = "생명력 보고에 소환수 포함 꺼짐",
 	.minionCount = "%s: %d",

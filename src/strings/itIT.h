@@ -495,6 +495,8 @@ inline constexpr Table itIT {
 	.lowLifeBelow = "Battito al %d per cento di vita",
 	.corpseCueOn = "Tintinnio dei cadaveri utilizzabili per il Negromante: attivo",
 	.corpseCueOff = "Tintinnio dei cadaveri utilizzabili per il Negromante: disattivo",
+	.ownCorpseCueOn = "Campana del tuo cadavere: attiva",
+	.ownCorpseCueOff = "Campana del tuo cadavere: disattiva",
 	.minionReportOn = "Servitori nel resoconto della vita: attivo",
 	.minionReportOff = "Servitori nel resoconto della vita: disattivo",
 	.minionCount = "%s: %d",

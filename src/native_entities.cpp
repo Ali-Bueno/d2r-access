@@ -410,8 +410,9 @@ bool ReadPlayerCorpse(uintptr_t unit, uintptr_t room, uint32_t playerId, bool na
 		|| !DynamicPosition(unit, room, entity.position)) return false;
 	entity.kind = EntityRadar::Kind::Corpse;
 	entity.category = EntityRadar::Category::Corpse;
+	entity.ownCorpse = owner == playerId;
 	const auto& strings = Strings::Current();
-	if (owner == playerId) entity.name = strings.corpseOwn;
+	if (entity.ownCorpse) entity.name = strings.corpseOwn;
 	// The game labels a corpse with the name in its own PlayerData (0xCE8F0 via 0x134FC0).
 	else if (names && Peek(unit + UnitData, data) && data) {
 		const auto name = UiText::Clean(CString(data + PlayerName, PlayerNameBytes));

@@ -86,4 +86,18 @@ private:
 	bool available_ = false;
 	uint64_t cuedMs_ = 0;
 };
+// The player's own corpse (a tester, 2026-11-28: recovering it in Diablo's arena): a toll toward
+// the nearest one loaded, repeating faster as it nears, like a homing beacon. Near is reaching
+// distance; far is about a screen away (twice the scan range), past which it keeps the slowest pace.
+inline constexpr uint64_t OwnCorpseNearMs = 400, OwnCorpseFarMs = 1500;
+inline constexpr double OwnCorpseNearDistance = 2, OwnCorpseFarDistance = 2 * EntityRadar::Settings{}.range;
+uint64_t OwnCorpseIntervalMs(double distance);
+class OwnCorpseTracker {
+public:
+	// Toward the nearest own corpse among `entities`, when its repeat is due.
+	std::optional<Bearing> Update(Radar::Position player, const std::vector<EntityRadar::Entity>& entities, uint64_t now);
+	void Reset() { cuedMs_ = 0; }
+private:
+	uint64_t cuedMs_ = 0;
+};
 }

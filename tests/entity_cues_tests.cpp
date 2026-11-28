@@ -269,9 +269,31 @@ void Corpses() {
 	Check(!loop.Update(player, {}, Range, 8000, Repeat).cue, "but never with none within range");
 }
 
+void OwnCorpse() {
+	OwnCorpseTracker own;
+	const Radar::Position player{30, 30};
+	EntityRadar::Entity mine, theirs;
+	mine.kind = theirs.kind = EntityRadar::Kind::Corpse;
+	mine.ownCorpse = true;
+	mine.position = {30 + OwnCorpseFarDistance * 2, 30};
+	theirs.position = {31, 30};
+	Check(!own.Update(player, {theirs}, 1000), "another player's corpse never tolls");
+	const auto far = own.Update(player, {theirs, mine}, 1000);
+	Check(far && far->distance > OwnCorpseFarDistance, "the own corpse tolls toward itself, far or not");
+	Check(!own.Update(player, {mine}, 1000 + OwnCorpseFarMs - 1), "far away it waits the slowest pace");
+	Check(own.Update(player, {mine}, 1000 + OwnCorpseFarMs).has_value(), "then tolls again");
+	mine.position = {31, 30};
+	Check(!own.Update(player, {mine}, 1000 + OwnCorpseFarMs + OwnCorpseNearMs - 1), "near, it waits the fastest pace");
+	Check(own.Update(player, {mine}, 1000 + OwnCorpseFarMs + OwnCorpseNearMs).has_value(), "and no longer");
+	Check(OwnCorpseIntervalMs(OwnCorpseNearDistance) == OwnCorpseNearMs && OwnCorpseIntervalMs(OwnCorpseFarDistance) == OwnCorpseFarMs
+		&& OwnCorpseIntervalMs((OwnCorpseNearDistance + OwnCorpseFarDistance) / 2) > OwnCorpseNearMs
+		&& OwnCorpseIntervalMs((OwnCorpseNearDistance + OwnCorpseFarDistance) / 2) < OwnCorpseFarMs, "the pace slows with distance");
+	Check(!own.Update(player, {}, 99999), "with no corpse loaded, nothing");
+}
+
 int main() {
 	ScreenArea(); BigPack(); NpcAlerts();
 	FilteringAndPriority(); VisibilityAndPlacement(); CadenceAndLifecycle(); FairScheduling(); PackCadence(); FastRepeatsAtRuntimeCadence();
-	GrowlsOff(); Corpses();
+	GrowlsOff(); Corpses(); OwnCorpse();
 	Passed();
 }

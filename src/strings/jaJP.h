@@ -495,6 +495,8 @@ inline constexpr Table jaJP {
 	.lowLifeBelow = "体力 %d パーセントで心音",
 	.corpseCueOn = "ネクロマンサー用の使える死体の音 オン",
 	.corpseCueOff = "ネクロマンサー用の使える死体の音 オフ",
+	.ownCorpseCueOn = "自分の死体の鐘 オン",
+	.ownCorpseCueOff = "自分の死体の鐘 オフ",
 	.minionReportOn = "ライフ報告に召喚物を含める オン",
 	.minionReportOff = "ライフ報告に召喚物を含める オフ",
 	.minionCount = "%s：%d",

@@ -495,6 +495,8 @@ inline constexpr Table zhTW {
 	.lowLifeBelow = "生命 %d 百分比時心跳",
 	.corpseCueOn = "死靈法師可用屍體提示音已開啟",
 	.corpseCueOff = "死靈法師可用屍體提示音已關閉",
+	.ownCorpseCueOn = "自己屍體的鐘聲已開啟",
+	.ownCorpseCueOff = "自己屍體的鐘聲已關閉",
 	.minionReportOn = "生命報告中包含召喚物已開啟",
 	.minionReportOff = "生命報告中包含召喚物已關閉",
 	.minionCount = "%s：%d",

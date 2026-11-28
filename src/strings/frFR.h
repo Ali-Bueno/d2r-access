@@ -495,6 +495,8 @@ inline constexpr Table frFR {
 	.lowLifeBelow = "Battement de cœur à %d pour cent de vie",
 	.corpseCueOn = "Cliquetis des cadavres utilisables pour le Nécromancien : activé",
 	.corpseCueOff = "Cliquetis des cadavres utilisables pour le Nécromancien : désactivé",
+	.ownCorpseCueOn = "Cloche de ton propre cadavre : activée",
+	.ownCorpseCueOff = "Cloche de ton propre cadavre : désactivée",
 	.minionReportOn = "Serviteurs dans le rapport de vie : activé",
 	.minionReportOff = "Serviteurs dans le rapport de vie : désactivé",
 	.minionCount = "%s : %d",

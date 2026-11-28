@@ -192,3 +192,18 @@ its AI row: `FoulCrowNest` (206-209), `MosquitoNest` (334-337, rows the game lea
 `MinionSpawner` (484-491, 710) and `GenericSpawner` (528, the Evil hut), Act V's huts. Left as they
 were: the sand maggots, which fight and lay eggs on the side, and the Den's `evilhole` rows, unnamed
 helper units the reader never lists.
+
+## The player's own corpse tolls (2026-11-28)
+
+A tester, recovering a body in Diablo's arena: aiming at the corpse for pickup takes too long under
+attack. The player's own corpse now sounds a low bell struck twice, falling a fourth (G4, D4;
+`Sound::OwnCorpse`), panned toward it like every cue and lower when behind. It repeats every
+1500 ms from about a screen away (`OwnCorpseFarDistance`, twice the scan range) down to every 400 ms
+within reaching distance (`OwnCorpseNearDistance`), toward the nearest own corpse loaded
+(`EntityCues::OwnCorpseTracker`). It is the corpse's inventory owner link that says it is the
+player's (`Entity::ownCorpse`, set in `ReadPlayerCorpse`), never the localized name; other
+players' corpses stay silent. It plays first in the poll, so one toll takes the slot of one other
+cue at most. The death screen (`YouDiedModal`) and every menu suspend it as they suspend all cues.
+
+Ctrl+S `own-corpse-cue` (on), in the Enemies group. Unit-tested (`entity-cues-tests`,
+`entity-cue-audio-tests`); not heard live.
