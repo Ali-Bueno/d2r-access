@@ -2,9 +2,9 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## Monastery Gate to its gate, the own corpse's toll, "omniscient" exits — 2026-11-28 (not released)
+## Monastery Gate to its gate, the own corpse's toll, "omniscient" exits — release 1.0.26 (2026-11-28)
 
-144 tests pass; built and deployed, not run live.
+144 tests pass; released, not run live.
 
 | Report | State | Where |
 |---|---|---|
