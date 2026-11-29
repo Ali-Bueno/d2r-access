@@ -4,7 +4,7 @@
 
 ## The Gate's entrance before the gate, the Orifice, the plateau's barricades — release 1.0.27 (2026-11-29)
 
-145 tests pass; built, not run live.
+145 tests pass; released, not run live.
 
 | Report | State | Where |
 |---|---|---|
