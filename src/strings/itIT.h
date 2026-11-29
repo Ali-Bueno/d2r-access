@@ -12,6 +12,7 @@ inline constexpr Table itIT {
 	.panelToggled        = "%s",
 	.navigation          = "Vai a %s",
 	.valueChanged        = "%s: %s",
+	.orificeInsert       = "Inserisci il bastone",
 	.roleButton          = "pulsante",
 	.roleCheckbox        = "casella di controllo",
 	.roleDropdown        = "menu a tendina",

@@ -12,6 +12,7 @@ inline constexpr Table esMX {
 	.panelToggled        = "%s",
 	.navigation          = "yendo a %s",
 	.valueChanged        = "%s: %s",
+	.orificeInsert       = "Insertar el báculo",
 	.roleButton          = "botón",
 	.roleCheckbox        = "casilla",
 	.roleDropdown        = "desplegable",

@@ -12,6 +12,7 @@ inline constexpr Table deDE {
 	.panelToggled        = "%s",
 	.navigation          = "gehe zu %s",
 	.valueChanged        = "%s: %s",
+	.orificeInsert       = "Stab einsetzen",
 	.roleButton          = "Schaltfläche",
 	.roleCheckbox        = "Kontrollkästchen",
 	.roleDropdown        = "Dropdown-Liste",

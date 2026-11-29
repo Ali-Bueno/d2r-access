@@ -12,6 +12,7 @@ inline constexpr Table koKR {
 	.panelToggled        = "%s",
 	.navigation          = "%s 화면으로 이동",
 	.valueChanged        = "%s: %s",
+	.orificeInsert       = "지팡이 꽂기",
 	.roleButton          = "버튼",
 	.roleCheckbox        = "확인란",
 	.roleDropdown        = "드롭다운",

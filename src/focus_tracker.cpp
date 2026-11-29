@@ -3,6 +3,7 @@
 #include "control_hints.h"
 #include "focus_tracker.h"
 
+#include "generated/panel_titles.h"
 #include "generated/panel_widgets.h"
 #include "character_saves.h"
 #include "control_state.h"
@@ -248,6 +249,9 @@ constexpr const char* CarouselWidgetType  = "CarouselWidget";
 // standing on when focus lands there is a tab, so its text is the name --
 // read live, the same way TabReader reads it.
 constexpr const char* TabBarWidgetType    = "TabBarWidget";
+constexpr const char* ButtonWidgetType    = "ButtonWidget";
+// The Orifice in Tal Rasha's Chamber is the Imbue panel retitled; its button puts the staff in.
+constexpr const char* OrificeTitleKey     = "OrificePanelTitle";
 // Scroll plumbing: its layout name is not something to say aloud.
 constexpr const char* InternalWidgetTypes[] = { "ScrollControllerWidget", "ScrollViewWidget", "ScrollSpeechWidget", "ScrollingSpeechWidget" };
 
@@ -593,9 +597,25 @@ std::string Formatted(std::string text, uintptr_t nativeWidget) {
 	return text;
 }
 
+// A widget labelled with its panel's layout title says the title the game gave the panel
+// instead (PanelState::Titled); the Orifice's button says what it does. "" for any other.
+std::string Retitled(std::string_view panel, const Generated::WidgetEntry& widget) {
+	const std::string title = panel.empty() ? std::string {} : PanelState::TitleOf(panel);
+	if (title.empty()) return {};
+	const auto layout = std::ranges::find_if(Generated::PanelTitles, [&](const auto& entry) { return panel == entry.panel; });
+	if (layout == std::end(Generated::PanelTitles)) return {};
+	const auto keyed = [&](const char* key) { return key != nullptr && std::strcmp(key, layout->stringKey) == 0; };
+	if (!keyed(widget.textKey) && !keyed(widget.labelKey)) return {};
+	if (std::strcmp(widget.type, ButtonWidgetType) == 0 && title == UiText::Clean(Localization::Text(OrificeTitleKey))) {
+		return Strings::Current().orificeInsert;
+	}
+	return title;
+}
+
 // Own text, else the row label next to it, else a literal, else the tooltip
 // (icon-only buttons such as DeleteCharacter carry nothing else), else the name.
-std::string Label(const Generated::WidgetEntry& widget, uintptr_t nativeWidget = 0) {
+std::string Label(const Generated::WidgetEntry& widget, uintptr_t nativeWidget = 0, std::string_view panel = {}) {
+	if (std::string retitled = Retitled(panel, widget); !retitled.empty()) return retitled;
 	std::string text = TextForKey(widget.textKey);
 	if (text.empty()) {
 		text = TextForKey(widget.labelKey);
@@ -989,7 +1009,7 @@ void Announce(const D2RL::PluginContext* context, const Match& match, const Widg
 		g_dropdown = { match.panel, match.widget, g_lastAnnounced };
 	}
 
-	const std::string label  = Label(*match.widget, nativeWidget);
+	const std::string label  = Label(*match.widget, nativeWidget, match.panel ? match.panel->panel : "");
 	std::string       phrase = label;
 	if (const char* role = Role(*match.widget); role != nullptr) {
 		phrase += phrase.empty() ? "" : ", ";

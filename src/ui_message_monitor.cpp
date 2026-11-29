@@ -127,8 +127,9 @@ struct ModalRead {
 };
 ModalRead g_modalRead;
 // The gold window's title is set as it opens: Drop Gold, Deposit, Withdraw or Offer by
-// what else is open; the layout's own is always Drop Gold (a tester, 2026-10-20).
-constexpr std::string_view RuntimeTitlePanels[] = { "DropGoldModal" };
+// what else is open; the layout's own is always Drop Gold (a tester, 2026-10-20). The Imbue
+// panel is also the Orifice of Tal Rasha's Chamber and Larzuk's sockets (a tester, 2026-11-29).
+constexpr std::string_view RuntimeTitlePanels[] = { "DropGoldModal", "ImbueItemsPanel" };
 const std::string  RuntimeTitlePath[] = { "Title" };
 ModalRead g_titleRead;
 // The death and end screens say themselves, "You have died" first (ModalReader); the
@@ -272,7 +273,8 @@ void AnnouncePanel(const D2RL::SharedEvents::UiMessageEvent& event) {
 	const std::string panel     = Safe(event.text);
 	const bool        exclusive = std::strcmp(event.command, OpenExclusivePanelCommand) == 0;
 	const std::string title     = PanelTitle(panel);
-	const std::string spoken    = title.empty() ? PanelWords(panel) : title;
+	const std::string given     = PanelState::TitleOf(panel); // set as it opened, read before its close clears it
+	const std::string spoken    = !given.empty() ? given : title.empty() ? PanelWords(panel) : title;
 
 	if (std::strcmp(event.command, OpenPanelCommand) == 0 || exclusive) {
 		PanelState::Opened(panel);
@@ -462,6 +464,7 @@ void TickRuntimeTitle(const D2RL::PluginContext* context) {
 	std::string title = UiText::Clean(NativeWidgets::TextAt(panel, RuntimeTitlePath));
 	D2RAccess::AsyncLog::InfoF(context, "[modal] %s title: \"%s\"", panel.c_str(), title.c_str());
 	if (title.empty()) title = PanelTitle(panel);
+	else PanelState::Titled(panel, title);
 	Say(Strings::Current().panelOpened, title, true, PanelTitleHoldMs);
 	PanelState::Announced(UiText::Clean(title));
 }

@@ -12,6 +12,7 @@ inline constexpr Table ptBR {
 	.panelToggled        = "%s",
 	.navigation          = "indo para %s",
 	.valueChanged        = "%s: %s",
+	.orificeInsert       = "Inserir o cajado",
 	.roleButton          = "botão",
 	.roleCheckbox        = "caixa de seleção",
 	.roleDropdown        = "lista suspensa",

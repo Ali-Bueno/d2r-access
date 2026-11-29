@@ -85,10 +85,23 @@ The opened stairs are now an exit (`RoomWarpOperateFn`). They are kept only
 for the current game, with no place memory, because a new game starts them
 shut. Earlier notes placed these in Act 2 with Radament. They are in Act 3.
 
+## The Orifice's panel (2026-11-29)
+
+A tester: activating the orifice, the mod said "Imbue". The staff goes in
+through the Imbue panel (`ImbueItemsPanel`, Charsi's), which the game also
+opens for the orifice and for Larzuk's sockets and retitles as it opens
+(`OrificePanelTitle` "Orifice"; the layout's own title and the confirm button
+say `Upgrade`, "Imbue"). The announcer now reads its live `Title` as it does
+the gold window's (`RuntimeTitlePanels`, docs/trade.md) and keeps it
+(`PanelState::Titled`): the close says it, and a widget the layout labels
+`Upgrade` says it instead (`FocusTracker` `Retitled`), except the Orifice's
+confirm button, which says "Insert the staff" (`orificeInsert`). Log:
+`[modal] ImbueItemsPanel title: "..."`.
+
 ## Live checks still needed
 
-1. Orifice: how the staff goes in (an item slot panel?), whether that panel is
-   read, and that the cue stops afterwards.
+1. Orifice: the panel heard as "Orifice", its button as "Insert the staff",
+   and that the cue stops afterwards; Larzuk's panel by its own title.
 2. Anya: whether the "needs a potion" message (string 20131) is spoken, and
    that the cue stops once she thaws.
 3. Seals: which seal brings which boss, that the count reaches "All seals

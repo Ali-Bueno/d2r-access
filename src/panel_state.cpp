@@ -4,6 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace D2RAccess::PanelState {
@@ -13,6 +14,8 @@ namespace {
 // Open panels, oldest first; the last element is the active one.
 std::vector<std::string> g_open;
 std::string              g_announced;
+// Runtime titles of open panels, by panel.
+std::vector<std::pair<std::string, std::string>> g_titles;
 // When the cinematic started, in steady-clock ticks; 0 when none plays. Read from the input
 // callbacks as well as the ticks.
 std::atomic<int64_t>     g_movieStart{0};
@@ -68,6 +71,7 @@ bool Closed(std::string_view panel) {
 	}
 	const bool wasActive = (it + 1 == g_open.end());
 	g_open.erase(it);
+	std::erase_if(g_titles, [&](const auto& titled) { return titled.first == panel; });
 	return wasActive;
 }
 
@@ -81,6 +85,16 @@ const std::vector<std::string>& OpenPanels() {
 
 void Announced(std::string_view title) {
 	g_announced = title;
+}
+
+void Titled(std::string_view panel, std::string_view title) {
+	std::erase_if(g_titles, [&](const auto& titled) { return titled.first == panel; });
+	if (Find(panel) != g_open.end() && !title.empty()) g_titles.emplace_back(panel, title);
+}
+
+std::string TitleOf(std::string_view panel) {
+	const auto it = std::ranges::find_if(g_titles, [&](const auto& titled) { return titled.first == panel; });
+	return it == g_titles.end() ? std::string {} : it->second;
 }
 
 bool TakeAnnounced(std::string_view tab) {
@@ -107,6 +121,7 @@ bool MoviePlaying() {
 void Reset() {
 	g_open.clear();
 	g_announced.clear();
+	g_titles.clear();
 	g_movieStart = 0;
 }
 

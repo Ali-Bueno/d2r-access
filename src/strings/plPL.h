@@ -12,6 +12,7 @@ inline constexpr Table plPL {
 	.panelToggled        = "%s",
 	.navigation          = "Przejście do: %s",
 	.valueChanged        = "%s: %s",
+	.orificeInsert       = "Włóż laskę",
 	.roleButton          = "przycisk",
 	.roleCheckbox        = "pole wyboru",
 	.roleDropdown        = "lista rozwijana",

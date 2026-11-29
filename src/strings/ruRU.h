@@ -12,6 +12,7 @@ inline constexpr Table ruRU {
 	.panelToggled        = "%s",
 	.navigation          = "переход: %s",
 	.valueChanged        = "%s: %s",
+	.orificeInsert       = "Вставить посох",
 	.roleButton          = "кнопка",
 	.roleCheckbox        = "флажок",
 	.roleDropdown        = "выпадающий список",

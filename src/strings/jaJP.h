@@ -12,6 +12,7 @@ inline constexpr Table jaJP {
 	.panelToggled        = "%s",
 	.navigation          = "%sへ移動",
 	.valueChanged        = "%s、%s",
+	.orificeInsert       = "杖を差し込む",
 	.roleButton          = "ボタン",
 	.roleCheckbox        = "チェックボックス",
 	.roleDropdown        = "ドロップダウン",

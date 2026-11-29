@@ -12,6 +12,7 @@ inline constexpr Table zhTW {
 	.panelToggled        = "%s",
 	.navigation          = "前往 %s",
 	.valueChanged        = "%s：%s",
+	.orificeInsert       = "插入法杖",
 	.roleButton          = "按鈕",
 	.roleCheckbox        = "勾選框",
 	.roleDropdown        = "下拉式選單",

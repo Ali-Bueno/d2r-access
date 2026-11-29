@@ -85,5 +85,13 @@ int main() {
 	PanelState::MovieStarted();
 	PanelState::Reset();
 	Check(!PanelState::MoviePlaying(), "a new session clears movie state");
+	// The Imbue panel is also the Orifice: the title the game gave it lasts while it is open.
+	PanelState::Titled("ImbueItemsPanel", "Orifice");
+	Check(PanelState::TitleOf("ImbueItemsPanel").empty(), "a panel not open keeps no title");
+	PanelState::Opened("ImbueItemsPanel");
+	PanelState::Titled("ImbueItemsPanel", "Orifice");
+	Check(PanelState::TitleOf("ImbueItemsPanel") == "Orifice", "an open panel keeps the title it was given");
+	PanelState::Closed("ImbueItemsPanel");
+	Check(PanelState::TitleOf("ImbueItemsPanel").empty(), "its close forgets it: Charsi's opening is Imbue again");
 	Passed();
 }

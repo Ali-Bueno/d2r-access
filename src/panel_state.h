@@ -39,6 +39,11 @@ void Announced(std::string_view title);
 // True, once, when a tab change names exactly the title just announced.
 bool TakeAnnounced(std::string_view tab);
 
+// The title the game gave an open panel as it opened, when it is not the layout's: the
+// Imbue panel is also the Orifice and Larzuk's sockets. "" once the panel closes.
+void Titled(std::string_view panel, std::string_view title);
+std::string TitleOf(std::string_view panel);
+
 // An act cinematic covers the game without any panel the record would show.
 // Started by "MoviePlayerMessage:Play", ended by "Cinematics:MovieComplete" (or 8 minutes on, should
 // that message never come). While one plays the cues pause and the mod's keys are the game's.
