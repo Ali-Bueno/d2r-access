@@ -95,6 +95,7 @@ struct Entity {
 	bool secretDoor = false; // a shut wall panel that opens a room (EntityLayout::SecretDoorOperateFn): never listed
 	std::string owner; // a town portal's owner as the game names them, empty for anything else (docs/portals.md)
 	bool ownCorpse = false; // the local player's own corpse, by its inventory's owner link (docs/player-corpse-re.md)
+	bool immobile = false; // a monster that never moves (Generated::ImmobileMonster): the auto-walk's wall
 };
 // A party roster entry's town portal unit ids (EntityLayout::RosterPortal / RosterRemotePortal).
 struct RosterPortals { std::string owner; uint32_t local = 0, remote = 0; };

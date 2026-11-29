@@ -161,7 +161,8 @@ uint16_t TerrainCollisionFlags(uint16_t flags);
 //
 // Two kinds are found: a player stamp's centre (0x80 with the marker, no
 // monster or missile on the cell), whatever is left of its arms, and a bare
-// marker (no player, monster or pet bit). One within a cell of a unit in
+// marker (no player, monster or pet bit, and not on a corpse: the game keeps
+// refusing that one). One within a cell of a unit in
 // `units` is that unit's own and is left alone: a live stamp can sit a cell off
 // where its unit is drawn. The player's own cell is never listed; the eight
 // cells round it only when `beside` is set, which is for a player the game has

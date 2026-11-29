@@ -5,7 +5,9 @@ reading game memory: DrlgType (the layout generator: maze/preset/outdoor) and
 *IsInside (whether the level has a ceiling/is indoors), read straight off the
 row so the plugin never has to guess. It also lists the monster classes the
 levels name as critters (cmon1-4, the ambient rats, bats and larvae), as
-monstats.txt *hcIdx, so the plugin never takes one for an enemy.
+monstats.txt *hcIdx, so the plugin never takes one for an enemy, and the
+monster classes that never move (Velocity and Run both 0: Act V's barricades,
+towers, nests), which the auto-walk treats as walls.
 
 Levels.txt has one non-level row, "Expansion" (all columns blank, including
 Id) -- a section separator Blizzard leaves in the sheet, not a real level; it
@@ -71,6 +73,21 @@ def critter_classes(rows: list[dict[str, str]], monstats_txt: Path) -> list[tupl
     return sorted((index[name], name) for name in names)
 
 
+def immobile_classes(monstats_txt: Path) -> list[tuple[int, str]]:
+    """The monstats rows whose Velocity and Run are both 0, as (*hcIdx, Id), sorted by *hcIdx."""
+    lines = monstats_txt.read_text(encoding="utf-8-sig").splitlines()
+    header = lines[0].split("	")
+    for column in ("Id", "*hcIdx", "Velocity", "Run"):
+        if column not in header:
+            raise SystemExit(f"{monstats_txt}: missing expected column {column!r}")
+    found = []
+    for line in lines[1:]:
+        row = dict(zip(header, line.split("	")))
+        if row.get("*hcIdx", "").strip() and row.get("Velocity", "").strip() == "0" and row.get("Run", "").strip() == "0":
+            found.append((int(row["*hcIdx"]), row["Id"].strip()))
+    return sorted(found)
+
+
 def escape_c_string(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -101,6 +118,7 @@ def main() -> int:
 
     rows = load_rows(levels_txt)
     critters = critter_classes(rows, monstats_txt)
+    immobile = immobile_classes(monstats_txt)
     towns = {}
     for row in rows:
         level = int(row["Id"])
@@ -182,6 +200,20 @@ def main() -> int:
     lines.append("\treturn false;")
     lines.append("}")
     lines.append("")
+    lines.append("// The monster classes (monstats.txt *hcIdx) whose Velocity and Run are both 0: they")
+    lines.append("// never move, so where one stands its stamp is a wall until it dies (Act V's barricades).")
+    lines.append("inline constexpr uint32_t ImmobileClasses[] = {")
+    for hc, code in immobile:
+        lines.append(f"	{hc}, // {code}")
+    lines.append("};")
+    lines.append("")
+    lines.append("inline constexpr bool ImmobileMonster(uint32_t classId) {")
+    lines.append("	for (const auto immobile : ImmobileClasses) {")
+    lines.append("		if (immobile == classId) return true;")
+    lines.append("	}")
+    lines.append("	return false;")
+    lines.append("}")
+    lines.append("")
     lines.append("}")
     lines.append("")
 
@@ -195,6 +227,7 @@ def main() -> int:
     print(f"[gen-level-flags] inside: {inside_count}, outside: {len(entries) - inside_count}")
     print(f"[gen-level-flags] DrlgType counts: {dict(sorted(drlg_counts.items()))}")
     print(f"[gen-level-flags] critters: {', '.join(code for _, code in critters)}")
+    print(f"[gen-level-flags] immobile monsters: {len(immobile)}")
     print(f"[gen-level-flags] wrote {out_header}")
 
     return 0

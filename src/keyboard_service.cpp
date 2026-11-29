@@ -6,6 +6,7 @@
 #include "character_stats_reader.h"
 #include "focus_tracker.h"
 #include "auto_walk.h"
+#include "walk_obstacles.h"
 #include "battle/skill_cast.h"
 #include "beacon.h"
 #include "beacon_audio.h"
@@ -247,6 +248,13 @@ Position g_walkFrom;        // where a walk to what the scanner named began
 bool g_walkFromSet = false;
 AutoWalk::Walker g_walker;
 AutoWalk::Settings g_walk;
+// What a walk plans round beyond the terrain layer (walk_obstacles.h): the monsters
+// that never move, and the cells a refused order is blamed on, planned round again
+// up to MaxReroutes times (policy) before the walk is said to be blocked.
+WalkObstacles::Immobile g_immobile;
+WalkObstacles::Refusals g_refusals;
+constexpr int MaxReroutes = 3;
+int g_reroutes = 0;
 CombatTarget::Lock g_lock;
 CombatTarget::Settings g_targets;
 std::vector<uint64_t> g_refused; // rooms an exploring walk gave up on, this level
@@ -305,6 +313,14 @@ struct Remembered { int level = 0; uint64_t used = 0; LevelRoute::Memory memory;
 std::vector<Remembered> g_remembered;
 uint64_t g_rememberedSession = 0, g_rememberedClock = 0;
 LevelRoute::Plan g_plan;
+// The cells a walk takes for shut that the world as read does not: kept, so the
+// remembered map learns them as such whoever read the world.
+std::vector<WalkObstacles::Cell> Shut(const Radar::World& world) {
+	auto cells = g_immobile.Cells(world);
+	const auto refused = g_refusals.Cells(world);
+	cells.insert(cells.end(), refused.begin(), refused.end());
+	return cells;
+}
 const LevelRoute::Memory* Remember(const Lifecycle& state, const Radar::World& world) {
 	if (!state.level || world.level != state.level) return nullptr;
 	if (g_rememberedSession != state.session) {
@@ -333,7 +349,12 @@ const LevelRoute::Memory* Remember(const Lifecycle& state, const Radar::World& w
 		found = g_remembered.end() - 1;
 	}
 	found->used = ++g_rememberedClock;
-	(void)found->memory.Learn(world);
+	if (const auto shut = Shut(world); shut.empty()) (void)found->memory.Learn(world);
+	else {
+		Radar::World stamped = world;
+		WalkObstacles::Stamp(stamped, shut);
+		(void)found->memory.Learn(stamped);
+	}
 	return &found->memory;
 }
 
@@ -495,10 +516,29 @@ struct Scene {
 	Navigation::Grid grid; // the terrain layer: a monster in a doorway is not a wall
 	std::vector<Entity> entities;
 };
-bool Look(const Lifecycle& state, Scene& scene, bool exits, bool wholeLevel = false) {
+// A walk's world: the immobile monsters and the refused cells shut (Shut), and
+// each immobile monster's footprint its stamp, so it is walked up to from round it.
+void Obstruct(const Lifecycle& state, Scene& scene) {
+	for (const auto& entity : scene.entities)
+		if (entity.immobile && entity.unit == static_cast<uint8_t>(Unit::Monster))
+			g_immobile.Note(state.session, state.level, entity.id, entity.position);
+	g_refusals.Expire(scene.world, GetTickCount64());
+	WalkObstacles::Stamp(scene.world, Shut(scene.world));
+	for (auto& entity : scene.entities) {
+		if (!entity.immobile || entity.footprint.width) continue;
+		const auto stamp = WalkObstacles::Footprint(scene.world, entity.position);
+		if (stamp.empty()) continue;
+		const auto [left, right] = std::minmax_element(stamp.begin(), stamp.end(), [](auto a, auto b) { return a.x < b.x; });
+		const auto [top, bottom] = std::minmax_element(stamp.begin(), stamp.end(), [](auto a, auto b) { return a.y < b.y; });
+		entity.footprint = {static_cast<uint32_t>(right->x - left->x + 1), static_cast<uint32_t>(bottom->y - top->y + 1)};
+	}
+}
+// `walking`: the world of a walk (Obstruct), which no fight reads: a barricade shut is one no blow reaches.
+bool Look(const Lifecycle& state, Scene& scene, bool exits, bool wholeLevel = false, bool walking = false) {
 	if (!NativeWorld::Read(state.player, state.session, state.level, scene.world)) return false;
-	scene.grid = Navigation::Build(scene.world, Navigation::MaxRadius, Radar::Layer::Terrain, false);
 	if (!NativeEntities::Read(state.player, state.session, scene.entities, exits, exits, wholeLevel)) scene.entities.clear();
+	if (walking) Obstruct(state, scene);
+	scene.grid = Navigation::Build(scene.world, Navigation::MaxRadius, Radar::Layer::Terrain, false);
 	NotePads(state, scene.entities);
 	// An area border is walked across where both levels' floor meets.
 	if (NativeLevelExits::Layout layout; exits && NativeEntities::ReadLayout(state.player, true, layout)) {
@@ -546,6 +586,7 @@ std::string Describe(const Radar::World& world, const Entity& entity, int steps)
 void CancelMovement(bool halt) noexcept {
 	g_mode = Mode::Idle;
 	g_walker.Stop();
+	g_reroutes = 0;
 	g_closing = g_backing = false;
 	if (halt) (void)NativeActions::Halt();
 }
@@ -799,6 +840,7 @@ void Sweep(const Lifecycle& state, uint64_t now) {
 	Radar::World world;
 	if (!NativeWorld::Read(state.player, state.session, state.level, world)) return;
 	NoteWayIn(state, world, now);
+	g_refusals.Expire(world, now);
 	// The floor is remembered here too, twice a second in play: what the arrows
 	// walk past is known to a later walk.
 	(void)Remember(state, world);
@@ -848,7 +890,7 @@ constexpr double LedPlaceDrift = 10;    // and no farther off than this: each ne
 uint64_t g_ledLog = 0, g_ledPlaceAt = 0;
 bool g_ledGuess = false;
 Position g_ledPlace{-1, -1};
-bool Led(const Lifecycle& state, const Scene& scene, const Entity& target, int margin, uint64_t now, Position& ahead) {
+bool Led(const Lifecycle& state, const Scene& scene, const Entity& target, int margin, uint64_t now, Position& ahead, size_t& wayCells) {
 	const auto* memory = Remember(state, scene.world);
 	if (!memory) return false;
 	if (now < g_ledPlaceAt || now - g_ledPlaceAt >= LedPlaceMs || Distance(target.position, g_ledPlace) > LedPlaceDrift) {
@@ -858,6 +900,7 @@ bool Led(const Lifecycle& state, const Scene& scene, const Entity& target, int m
 	const auto way = g_border ? g_plan.From(*memory, scene.world.player, *g_border, scene.world.bodyPattern)
 		: g_plan.From(*memory, scene.world.player, g_ledPlace, margin, scene.world.bodyPattern);
 	if (!LevelRoute::Ahead(way.path, scene.grid, ahead)) return false;
+	wayCells = way.path.size();
 	if (now < g_ledLog || now - g_ledLog >= LedLogMs || way.guess != g_ledGuess) {
 		g_ledLog = now;
 		g_ledGuess = way.guess;
@@ -880,9 +923,12 @@ Progress Advance(const Lifecycle& state, const Scene& scene, const Entity& targe
 	Position destination = target.position;
 	const char* toward = "the thing itself";
 	Beacon::Route route;
-	if (Steps(scene.grid, target.position, margin) < 0 && Led(state, scene, target, margin, now, destination)) {
+	size_t wayCells = 0;
+	double remaining = -1; // the whole walk's steps, for the walker's headway: the route's alone when it gets there
+	if (Steps(scene.grid, target.position, margin) < 0 && Led(state, scene, target, margin, now, destination, wayCells)) {
 		toward = "the way over the remembered map";
 		route = Beacon::FindRoute(scene.world, destination, settings);
+		remaining = static_cast<double>(wayCells);
 	} else {
 		const auto guidance = BeaconNavigation::Prepare(scene.world, target.position, Rooms(state), nullptr, margin, &scene.grid);
 		if (!guidance.available) return Progress::Unreadable;
@@ -893,6 +939,7 @@ Progress Advance(const Lifecycle& state, const Scene& scene, const Entity& targe
 			destination = target.position;
 		}
 		route = Beacon::FindRoute(guidance.world, destination, settings);
+		if (guidance.hasWaypoint) remaining = static_cast<double>(route.path.size()) + Distance(destination, target.position);
 	}
 	if (route.path.empty()) {
 		// No cell the character can reach is nearer the place than its own.
@@ -903,8 +950,14 @@ Progress Advance(const Lifecycle& state, const Scene& scene, const Entity& targe
 	}
 	auto walking = g_walk;
 	walking.layer = settings.layer;
-	const auto step = g_walker.Tick(scene.world, route.path, now, walking);
-	if (step.event == AutoWalk::Event::Blocked) return Progress::Blocked;
+	const auto step = g_walker.Tick(scene.world, route.path, now, walking, remaining);
+	if (step.event == AutoWalk::Event::Blocked) {
+		static constexpr const char* Stalls[] = {"", "no ground covered", "wandering round one spot", "no nearer"};
+		AsyncLog::InfoF(g_context, "[keyboard] walk: blocked, %s, at %.0f,%.0f, last order %.0f,%.0f, %.0f steps left (%s)",
+			Stalls[static_cast<int>(step.stall)], scene.world.player.x, scene.world.player.y,
+			g_walker.LastOrder().x, g_walker.LastOrder().y, remaining >= 0 ? remaining : static_cast<double>(route.path.size()), toward);
+		return Progress::Blocked;
+	}
 	if (step.event == AutoWalk::Event::Order) {
 		if (g_ordered && step.order.x == g_lastOrder.x && step.order.y == g_lastOrder.y && Distance(scene.world.player, g_orderFrom) < 1)
 			LogStall(scene.world, step.order);
@@ -952,7 +1005,7 @@ bool SetOut(const Lifecycle& state, const Entity& target, Mode mode, const char*
 	Entity leg = target;
 	std::optional<LevelRoute::Area> border;
 	Scene scene;
-	const bool seen = Look(state, scene, false);
+	const bool seen = Look(state, scene, false, false, true);
 	if (seen) border = BorderOf(state, scene.world, leg, mode);
 	if (seen && NoWay(state, scene, leg, UseReach + HalfFootprint(leg), border)) {
 		LevelRoute::Pad pad;
@@ -1084,11 +1137,26 @@ void WalkOn(const Lifecycle& state, uint64_t now) {
 	ScreenReader::Speak(Format(Strings::Current().walkTo, target.name.c_str()), false);
 }
 
+// A walk the game refused plans again round the cells blamed (WalkObstacles::Refusals),
+// a few times; false when it is to be said blocked.
+bool Reroute(const Scene& scene, uint64_t now) {
+	if (g_reroutes >= MaxReroutes || !g_walker.Ordered()) return false;
+	const auto order = g_walker.LastOrder();
+	const size_t added = g_refusals.Note(scene.world, order, now);
+	AsyncLog::InfoF(g_context, "[keyboard] walk: refused toward %.0f,%.0f from %.0f,%.0f: %zu cells newly shut (%zu kept), %s",
+		order.x, order.y, scene.world.player.x, scene.world.player.y, added, g_refusals.Size(),
+		added ? "planning again" : "nothing new to plan round");
+	if (!added) return false;
+	++g_reroutes;
+	g_walker.Start();
+	return true;
+}
+
 void Walk(const Lifecycle& state, uint64_t now) {
 	const auto& strings = Strings::Current();
 	Scene scene;
 	// A walk to what the scanner named, and a retreat, look as far as the scanner does.
-	if (!Look(state, scene, g_target.kind == EntityRadar::Kind::Exit, g_mode == Mode::Walk || g_mode == Mode::Retreat)) return;
+	if (!Look(state, scene, g_target.kind == EntityRadar::Kind::Exit, g_mode == Mode::Walk || g_mode == Mode::Retreat, true)) return;
 	const std::string name = g_target.name;
 	if (!Refresh(state, scene, g_target)) {
 		if (g_mode != Mode::Retreat) {
@@ -1162,6 +1230,7 @@ void Walk(const Lifecycle& state, uint64_t now) {
 		}
 		break;
 	case Progress::Blocked:
+		if (Reroute(scene, now)) break;
 		if (g_mode == Mode::Explore) {
 			// This room cannot be got into from here; the next ask tries another.
 			g_refused.push_back(g_target.placeId);
@@ -1694,8 +1763,10 @@ void Fight(const D2RL::PluginContext* context, const Lifecycle& state, uint64_t 
 		Beacon::Settings settings;
 		settings.arrivalDistance = reach.range;
 		const auto route = Beacon::FindRoute(scene.world, target->entity.position, settings);
+		auto closing = g_walk;
+		closing.headwayMs = 0; // a monster backing off keeps its distance: no stall of the walk
 		const auto step = route.path.empty() ? AutoWalk::Step{AutoWalk::Event::Blocked, {}}
-			: g_walker.Tick(scene.world, route.path, now, g_walk);
+			: g_walker.Tick(scene.world, route.path, now, closing);
 		if (step.event == AutoWalk::Event::Order) {
 			g_closing = true;
 			Order(state, scene.world, step.order, now);

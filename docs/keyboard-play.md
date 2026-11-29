@@ -1065,3 +1065,41 @@ Verified live 2026-11-21 (fresh game, no crossing seen): Shift+Home from beside 
 the Blood Moor and crossed; Ctrl+R from a few steps in said "Has llegado a Campamento de las
 Arpías, 6 unidades, a las 2" (the way in had been "a las 8"). Other starting spots in the camp
 are not tried.
+
+## Barricades, refused steps and circling walks — 2026-11-29
+
+A tester's report, Act V's Arreat Plateau: Shift+Home, H and the scanner's walks ran into dead ends
+by the barricade wall, said "The way to X is blocked" of near things, and some never ended,
+circling or swinging about ten cells north and south (to the Barricaded Door at 2386,4912).
+
+- **Causes, read in the code (no log):** the terrain layer drops every live unit's bits
+  (`Radar::TerrainCollisionFlags`), so a live barricade's cells (`0x1110`) were floor to the routes
+  and to the remembered map. `TakeOffMarkers` cleared the bare marker a broken barricade leaves on
+  its body (`0x9010`) from the client's map only; the game kept refusing it. A refused walk learnt
+  nothing, and the walker's stall check counted only standing still, so moving round and round, or
+  back and forth, never ended a walk.
+- **Immobile monsters are walls** (`src/walk_obstacles.h`): the monstats rows with `Velocity` and
+  `Run` both 0 (`Generated::ImmobileMonster`, from `tools/gen_level_flags.py`: the barricades,
+  towers, nests, the prison door) are kept by unit id for the level. Their stamped cells (the
+  MONSTER bit within two cells of the unit) get OBJECT in a walk's world (`Obstruct` in
+  `KeyboardService::Look`) and in what the remembered map learns (`Remember`): no route crosses
+  them, and the map files them as a thing, which cuts nothing off, as a barricade breaks. The
+  footprint is the stamp, so the walk stops beside it. Fights read the world unchanged. One is
+  forgotten when its loaded cells show no stamp.
+- **A body's marker stays:** `LeftMarkers` lists no bare marker on a CORPSE cell; a player stamp
+  on a body still is.
+- **A refused walk plans again** (`WalkObstacles::Refusals`): blamed are the cells on the line from
+  the body to the last order, at most six past the body, only those a unit marks if any do, never
+  the body's own; for an order within the body's reach, the two cells past it. They are shut for
+  the walks after, up to three plans before "blocked" is said, and forgotten when the cell's flags
+  change, after a minute, or in another level or game (48 kept at most).
+- **Stalls that circling does not defeat** (`AutoWalk::Settings`): blocked when the player stays
+  within 3 cells of one spot for 6 s, or when the walk's steps left (the remembered way's, or the
+  route plus the straight line past a room waypoint) are not 5 fewer within 8 s; a route that grows
+  by 25 starts that count again. A fight's closing in has no headway count.
+- A walk's logged cell flags (`walk: no move on`, `stuck:`) show the OBJECT bit (`0x0400`) on
+  those cells.
+
+Log: `[keyboard] walk: blocked, no ground covered|wandering round one spot|no nearer, at x,y, last
+order x,y, N steps left (...)`, then `[keyboard] walk: refused toward x,y from x,y: N cells newly
+shut (M kept), planning again|nothing new to plan round`. Not tried live yet.

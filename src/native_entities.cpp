@@ -271,6 +271,7 @@ bool ReadMonster(uintptr_t unit, uintptr_t room, const Tables& tables, const std
 		|| !DynamicPosition(unit, room, entity.position)) return false;
 	// A level's critters are scenery, hostile Align or not: the larvae of Duriel's lair (a tester, 2026-10-24).
 	if (Generated::CritterMonster(classId)) return false;
+	entity.immobile = Generated::ImmobileMonster(classId);
 	const uintptr_t row = tables.monsters + classId * MonStatStride;
 	uint16_t nameId = 0;
 	uint8_t align = 0, flagsA = 0;

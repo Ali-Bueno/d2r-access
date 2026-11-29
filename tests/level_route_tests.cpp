@@ -4,6 +4,7 @@
 #include "level_route.h"
 #include "navigation_grid.h"
 #include "test_support.h"
+#include "walk_obstacles.h"
 
 #include <cmath>
 #include <vector>
@@ -89,6 +90,15 @@ int main() {
 		Check(!memory.Learn(changed) && memory.At(Left + 30, Top + 30) == Ground::Open, "another level's rooms are not learnt");
 		Check(memory.Learn(level.Loaded({Left + 5.0, Top + 5.0}, 0)) && memory.Revision() == revision + 1,
 			"a cell that changed is learnt, and counted once");
+		// A barricade (a tester's log, 2026-11-29): its unit bits are not learnt, its stamp for a walk is.
+		level.At(Left + 26, Top + 10) = Monster | NoPath | 0x0010;
+		World barricade = level.Loaded({Left + 5.0, Top + 5.0}, 0);
+		(void)memory.Learn(barricade);
+		Check(memory.At(Left + 26, Top + 10) == Ground::Open, "fixture: a barricade as read is floor to the map");
+		const WalkObstacles::Cell shut[] = {{Left + 26, Top + 10}};
+		WalkObstacles::Stamp(barricade, shut);
+		Check(memory.Learn(barricade) && memory.At(Left + 26, Top + 10) == Ground::Thing,
+			"stamped, it is a thing no way crosses, which cuts nothing off");
 	}
 	{
 		// A copy to plan on: the whole map, or the rooms given, under the revision it is given.

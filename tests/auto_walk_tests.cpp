@@ -174,6 +174,53 @@ int main() {
 		}
 		Check(!blocked, "a slow walk that keeps covering ground is never blocked");
 	}
+	{
+		// Round and round one spot: ground is covered, so only the wander check ends it.
+		World world = Field({60, 60});
+		const auto path = Beacon::FindRoute(world, {100, 60}, routing).path;
+		AutoWalk::Walker walker;
+		walker.Start();
+		AutoWalk::Step step;
+		uint64_t now = 1000;
+		for (int i = 0; i < 200 && step.event != Event::Blocked; ++i, now += 200) {
+			world.player = {60.0 + 1.4 * std::cos(i * 1.3), 60.0 + 1.4 * std::sin(i * 1.3)};
+			step = walker.Tick(world, path, now, settings);
+		}
+		Check(step.event == Event::Blocked && step.stall == AutoWalk::Stall::Wander, "a walk circling one spot ends blocked");
+		Check(now - 1000 >= settings.wanderMs, "only after the wander time");
+	}
+	{
+		// A pendulum: well clear of one spot, the way left never shorter.
+		World world = Field({60, 60});
+		AutoWalk::Walker walker;
+		walker.Start();
+		AutoWalk::Step step;
+		uint64_t now = 1000;
+		for (int i = 0; i < 200 && step.event != Event::Blocked; ++i, now += 200) {
+			world.player = {60, (i / 5) % 2 ? 50.0 : 70.0};
+			const auto path = Beacon::FindRoute(world, {100, 60}, routing).path;
+			step = walker.Tick(world, path, now, settings, 55 + (i % 2) * 5);
+		}
+		Check(step.event == Event::Blocked && step.stall == AutoWalk::Stall::Headway, "a walk that gets no nearer ends blocked");
+		Check(now - 1000 >= settings.headwayMs, "only after the headway time");
+	}
+	{
+		// A wall newly seen: the way grows, then closes in again; the count starts over.
+		World world = Field({20, 60});
+		const Position target{100, 60};
+		AutoWalk::Walker walker;
+		walker.Start();
+		bool blocked = false;
+		double left = 80;
+		for (int i = 0; i < 100; ++i) {
+			world.player.x = 20 + (i % 40);
+			if (i == 30) left += settings.regrowSteps + 10;
+			left -= 0.8;
+			const auto step = walker.Tick(world, Beacon::FindRoute(world, target, routing).path, 1000 + i * 1000ULL, settings, left);
+			blocked |= step.event == Event::Blocked;
+		}
+		Check(!blocked, "a detour that keeps closing in is never blocked");
+	}
 	Passed();
 	return 0;
 }

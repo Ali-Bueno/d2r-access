@@ -58,6 +58,7 @@ State World::Body(int x, int y, Layer layer, uint16_t* flags) const {
 
 namespace {
 constexpr uint16_t Player = 0x80, Monster = 0x100, Missile = 0x40, NoPath = 0x1000, Pet = 0x2000;
+constexpr uint16_t Corpse = 0x8000; // 0x341600 replaces a dying monster's footprint with it (docs/collision-semantics.md)
 constexpr size_t MaxLeftMarkers = 32; // a bound on the work, far past anything seen
 }
 
@@ -71,6 +72,8 @@ std::vector<LeftMarker> LeftMarkers(const World& world, std::span<const Position
 			const uint16_t flags = room.cells[cell];
 			if (!(flags & NoPath) || (flags & (Collision::Blank | Monster | Pet))) continue;
 			if ((flags & Player) && (flags & Missile)) continue; // 0xC0 is water, not a player
+			// A broken barricade leaves one on its body, and the game still refuses it (docs/keyboard-play.md).
+			if ((flags & Corpse) && !(flags & Player)) continue;
 			const int x = room.x + static_cast<int>(cell % static_cast<size_t>(room.width));
 			const int y = room.y + static_cast<int>(cell / static_cast<size_t>(room.width));
 			const int dx = std::abs(x - px), dy = std::abs(y - py);

@@ -41,7 +41,8 @@ void Walker::Start() {
 	active_ = true;
 }
 
-Step Walker::Tick(const Radar::World& world, const std::vector<Position>& path, uint64_t now, const Settings& settings) {
+Step Walker::Tick(const Radar::World& world, const std::vector<Position>& path, uint64_t now, const Settings& settings,
+	double remaining) {
 	Step step;
 	if (!active_ || path.empty()) return step;
 	if (!ordered_ || Distance(world.player, anchor_) >= settings.stallDistance) {
@@ -49,6 +50,21 @@ Step Walker::Tick(const Radar::World& world, const std::vector<Position>& path, 
 		if (ordered_) stalls_ = 0;
 		anchor_ = world.player;
 		anchorMs_ = now;
+	}
+	const double left = remaining >= 0 ? remaining : static_cast<double>(path.size());
+	if (!ordered_ || Distance(world.player, wanderFrom_) > settings.wanderRadius) {
+		wanderFrom_ = world.player;
+		wanderMs_ = now;
+	}
+	if (!ordered_ || left <= headwayFrom_ - settings.headwaySteps || left >= headwayFrom_ + settings.regrowSteps) {
+		headwayFrom_ = left;
+		headwayMs_ = now;
+	}
+	const auto lasted = [&](uint64_t since, uint64_t ms) { return ordered_ && ms && now >= since && now - since >= ms; };
+	if (lasted(wanderMs_, settings.wanderMs) || lasted(headwayMs_, settings.headwayMs)) {
+		step.event = Event::Blocked;
+		step.stall = lasted(wanderMs_, settings.wanderMs) ? Stall::Wander : Stall::Headway;
+		return step;
 	}
 	const Position leg = Leg(world, path, settings);
 	const bool due = !ordered_ || now < orderMs_ || now - orderMs_ >= settings.orderIntervalMs;
@@ -58,6 +74,7 @@ Step Walker::Tick(const Radar::World& world, const std::vector<Position>& path, 
 	if (stalled) {
 		if (++stalls_ >= settings.stallOrders) {
 			step.event = Event::Blocked;
+			step.stall = Stall::Still;
 			return step;
 		}
 		anchorMs_ = now; // the next stall is counted from this order

@@ -210,6 +210,11 @@ void LeftMarkers() {
 		"only its own bit is taken off, and no cell beside it");
 	const std::vector<Radar::Position> beside{{23, 19}};
 	Check(Radar::LeftMarkers(w, beside, false).empty(), "a marker within a cell of a unit is that unit's");
+	// A tester's log, 2026-11-29: a broken barricade leaves 0x9010 on its body, and the game keeps refusing it.
+	Put(w, 22, 18, 0x9010);
+	Check(Radar::LeftMarkers(w, nobody, true).empty(), "a bare marker on a body is left alone");
+	Put(w, 22, 18, 0x9080 | 0x1000);
+	Check(Radar::LeftMarkers(w, nobody, false).size() == 1, "a player stamp on a body is still found");
 
 	// What is never a left marker.
 	w = Field(1);

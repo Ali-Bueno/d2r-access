@@ -213,6 +213,7 @@ add_library(d2r-access SHARED
 	src/native_status.cpp
 	src/widgets.cpp
 	src/auto_walk.cpp
+	src/walk_obstacles.cpp
 	src/detour_service.cpp
 	src/level_detour.cpp
 	src/level_route.cpp
@@ -682,6 +683,8 @@ if(BUILD_TESTING)
 	# Keyboard play: the routes and choices behind the walking and fighting keys.
 	d2r_test(auto-walk-tests tests/auto_walk_tests.cpp src/auto_walk.cpp src/beacon.cpp src/radar_grid.cpp)
 	add_test(NAME auto-walk COMMAND auto-walk-tests)
+	d2r_test(walk-obstacles-tests tests/walk_obstacles_tests.cpp src/walk_obstacles.cpp src/radar_grid.cpp)
+	add_test(NAME walk-obstacles COMMAND walk-obstacles-tests)
 	d2r_test(route-legs-tests tests/route_legs_tests.cpp src/route_legs.cpp src/spoken_direction.cpp src/entity_radar.cpp src/radar_grid.cpp src/speech_strings.cpp)
 	add_test(NAME route-legs COMMAND route-legs-tests)
 	d2r_test(pad-approach-tests tests/pad_approach_tests.cpp)
@@ -694,7 +697,7 @@ if(BUILD_TESTING)
 	add_test(NAME crossing-memory COMMAND crossing-memory-tests)
 	d2r_test(pass-through-tests tests/pass_through_tests.cpp src/pass_through.cpp src/crossing_memory.cpp src/level_areas.cpp)
 	add_test(NAME pass-through COMMAND pass-through-tests)
-	d2r_test(level-route-tests tests/level_route_tests.cpp src/level_detour.cpp src/level_route.cpp src/beacon.cpp src/navigation_grid.cpp src/radar_grid.cpp src/native_rooms.cpp src/native_memory.cpp)
+	d2r_test(level-route-tests tests/level_route_tests.cpp src/level_detour.cpp src/level_route.cpp src/walk_obstacles.cpp src/beacon.cpp src/navigation_grid.cpp src/radar_grid.cpp src/native_rooms.cpp src/native_memory.cpp)
 	add_test(NAME level-route COMMAND level-route-tests)
 	# The beacon's guidance over walkable ground: the window's route, the remembered map's way, or none.
 	d2r_test(beacon-guidance-tests tests/beacon_guidance_tests.cpp src/beacon_navigation.cpp src/level_route.cpp src/beacon.cpp src/navigation_policy.cpp src/room_graph.cpp src/navigation_grid.cpp src/radar_grid.cpp src/native_rooms.cpp src/native_memory.cpp)

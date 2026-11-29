@@ -200,4 +200,111 @@ inline constexpr bool CritterMonster(uint32_t classId) {
 	return false;
 }
 
+// The monster classes (monstats.txt *hcIdx) whose Velocity and Run are both 0: they
+// never move, so where one stands its stamp is a wall until it dies (Act V's barricades).
+inline constexpr uint32_t ImmobileClasses[] = {
+	153, // hellmeteor
+	206, // crownest1
+	207, // crownest2
+	208, // crownest3
+	209, // crownest4
+	228, // sarcophagus
+	251, // tyrael1
+	258, // tentacle1
+	259, // tentacle2
+	260, // tentacle3
+	261, // tentaclehead1
+	262, // tentaclehead2
+	263, // tentaclehead3
+	273, // gargoyletrap
+	321, // evilhole1
+	322, // evilhole2
+	323, // evilhole3
+	324, // evilhole4
+	325, // evilhole5
+	326, // trap-firebolt
+	327, // trap-horzmissile
+	328, // trap-vertmissile
+	329, // trap-poisoncloud
+	330, // trap-lightning
+	332, // invisospawner
+	334, // suckernest1
+	335, // suckernest2
+	336, // suckernest3
+	337, // suckernest4
+	340, // boneprison1
+	341, // boneprison2
+	342, // boneprison3
+	343, // boneprison4
+	344, // bonewall
+	348, // turret1
+	349, // turret2
+	350, // turret3
+	351, // hydra1
+	352, // hydra2
+	353, // hydra3
+	354, // trap-melee
+	355, // seventombs
+	366, // compellingorb
+	367, // tyrael2
+	369, // trap-nova
+	371, // lightningspire
+	372, // firetower
+	392, // window1
+	393, // window2
+	401, // mephistospirit
+	403, // trappedsoul1
+	404, // trappedsoul2
+	406, // izualghost
+	410, // wakeofdestruction
+	411, // chargeboltsentry
+	412, // lightningsentry
+	414, // invisopet
+	415, // infernosentry
+	416, // deathsentry
+	417, // shadowwarrior
+	418, // shadowmaster
+	432, // barricadedoor1
+	433, // barricadedoor2
+	434, // prisondoor
+	435, // barricadetower
+	484, // minionspawner1
+	485, // minionspawner2
+	486, // minionspawner3
+	487, // minionspawner4
+	488, // minionspawner5
+	489, // minionspawner6
+	490, // minionspawner7
+	491, // minionspawner8
+	497, // catapult1
+	498, // catapult2
+	499, // catapult3
+	500, // catapult4
+	516, // catapultspotter1
+	517, // catapultspotter2
+	518, // catapultspotter3
+	519, // catapultspotter4
+	521, // tyrael3
+	524, // barricadewall1
+	525, // barricadewall2
+	528, // evilhut
+	562, // baaltentacle1
+	563, // baaltentacle2
+	564, // baaltentacle3
+	565, // baaltentacle4
+	566, // baaltentacle5
+	567, // injuredbarb1
+	568, // injuredbarb2
+	569, // injuredbarb3
+	710, // demonspawner
+	711, // demonhole
+};
+
+inline constexpr bool ImmobileMonster(uint32_t classId) {
+	for (const auto immobile : ImmobileClasses) {
+		if (immobile == classId) return true;
+	}
+	return false;
+}
+
 }
