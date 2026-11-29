@@ -2,6 +2,20 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## The Gate's entrance before the gate, the Orifice, the plateau's barricades — release 1.0.27 (2026-11-29)
+
+145 tests pass; built, not run live.
+
+| Report | State | Where |
+|---|---|---|
+| Tamoe's "Monastery Gate" exit, chosen walking along the border away from the gate, still leads to the border beside the player | fixed in code: the crossing into a pass-through is the one nearest its gate (`PassThrough::FromGate`), not the one on the shortest straight way from the player | [level exits](docs/level-exits.md#pass-through-levels) |
+| The Orifice (Horadric Staff) said "Imbue" | fixed in code: the Imbue panel's live title is read and kept (`PanelState::Titled`); its widgets say it; the Orifice's button says "Insert the staff" (`orificeInsert`) | [quest objects](docs/quest-objects.md#the-orifices-panel-2026-11-29) |
+| Arreat Plateau: walks into dead ends at the barricades, "blocked" near targets, walks circling or swinging for good | fixed in code: monsters that never move (monstats Velocity and Run 0) are shut for walks and the remembered map; a corpse's bare marker is left alone; a refused walk shuts the cells blamed and plans again (3 times); wander and headway checks end circling and pendulum walks | [keyboard play](docs/keyboard-play.md#barricades-refused-steps-and-circling-walks--2026-11-29) |
+
+**Next step:** a live run: the Gate exit chosen from the border's east end (log `[beacon]` target at the
+entrance before the gate); the Orifice heard; a walk past the plateau's barricades (`[keyboard] walk:
+refused`, `walk: blocked, …`).
+
 ## Monastery Gate to its gate, the own corpse's toll, "omniscient" exits — release 1.0.26 (2026-11-28)
 
 144 tests pass; released, not run live.
