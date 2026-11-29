@@ -194,9 +194,11 @@ Highland."
 gate, the way on:
 
 - **Which crossing.** Of the crossings into the Gate, loaded (`ZoneTransitions::Find`) or seen this
-  game (`CrossingMemory::Find`), the one on the shortest straight way from the player to the gate
-  (`PassThrough::Via`), not the nearest. From afar that is the entrance before the gate; a step off
-  the strip onto Tamoe is led back across where it was taken. With none known, the edge's cell before
+  game (`CrossingMemory::Find`), the one nearest the gate (`PassThrough::FromGate`), wherever the
+  player stands: the entrance before the gate. Until 1.0.27 it was the one on the shortest straight
+  way from the player to the gate, and walking along the border away from the gate that was the
+  crossing beside the player, so guidance led to the border there (a tester, 2026-11-29). A step off
+  the strip onto Tamoe is led to that entrance too, not back where it was taken. With none known, the edge's cell before
   the gate (`OnEdge`); the way may still end anywhere along the edge until a crossing loads. The gate
   is the Gate's crossing into the Cloister seen this game, else the middle of the edge those two share
   (Levels.txt: the Cloister lies 40 tiles north of the Gate's origin, OffsetY -40).

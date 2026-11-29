@@ -16,8 +16,8 @@
 namespace D2RAccess::CrossingMemory {
 // The crossings ZoneTransitions::Find gave on `level` of game `session`.
 void Note(uint64_t session, int level, const std::vector<Radar::LevelExit>& crossings);
-// The crossing into `destination` seen nearest `near`, in this game; with `toward`, the one on the
-// shortest way from `near` to that point (a pass-through's gate).
+// The crossing into `destination` seen nearest `near`, in this game; with `toward`, the one nearest
+// that point (a pass-through's gate).
 std::optional<Radar::Position> Find(uint64_t session, int level, uint32_t destination, Radar::Position near,
 	std::optional<Radar::Position> toward = std::nullopt);
 void Clear();

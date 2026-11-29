@@ -72,7 +72,7 @@ std::vector<Radar::LevelExit> Find(const Radar::World& world, const NativeLevelE
 	std::vector<Radar::LevelExit> result;
 	const auto cost = [&](Radar::Position at, uint32_t level) {
 		const auto to = std::find_if(toward.begin(), toward.end(), [&](const auto& point) { return point.level == level; });
-		return to == toward.end() ? std::hypot(at.x - world.player.x, at.y - world.player.y) : PassThrough::Via(world.player, at, to->position);
+		return to == toward.end() ? std::hypot(at.x - world.player.x, at.y - world.player.y) : PassThrough::FromGate(at, to->position);
 	};
 	if (layout.level != static_cast<uint32_t>(world.level)
 		|| !std::isfinite(world.player.x) || !std::isfinite(world.player.y)) return result;

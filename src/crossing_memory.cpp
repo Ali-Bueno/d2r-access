@@ -40,7 +40,7 @@ std::optional<Radar::Position> Find(uint64_t session, int level, uint32_t destin
 	std::optional<Radar::Position> toward) {
 	std::lock_guard lock(g_mutex);
 	if (session != g_session) return std::nullopt;
-	const auto cost = [&](Radar::Position at) { return toward ? PassThrough::Via(near, at, *toward) : Distance(at, near); };
+	const auto cost = [&](Radar::Position at) { return toward ? PassThrough::FromGate(at, *toward) : Distance(at, near); };
 	std::optional<Radar::Position> nearest;
 	for (const auto& known : g_crossings)
 		if (known.level == level && known.destination == destination

@@ -119,6 +119,12 @@ int main() {
 	Check(found.size() == 1 && found[0].position.y == 2, "a crossing into a pass-through is the one on the way to its gate");
 	found = ZoneTransitions::Find(world, layout, GroundItems::AudibleRadius, {{{12, -20}, 5}});
 	Check(found.size() == 1 && found[0].position.y == 7, "a gate of another level leaves the nearest crossing");
+	// A tester, 2026-11-29: walking the border away from the gate, the crossing beside the player led to the
+	// border there; the shortest straight way through it to the gate (y 7: 24.3 against 27.5) was no lead.
+	world.player = {8, 8};
+	found = ZoneTransitions::Find(world, layout, GroundItems::AudibleRadius, {{{30, -2}, 2}});
+	Check(found.size() == 1 && found[0].position.y == 2, "a crossing into a pass-through is the one nearest its gate");
+	world.player = {7, 7};
 	layout.level = 9;
 	Check(ZoneTransitions::Find(world, layout).empty(), "a stale layout from another level is ignored");
 	layout.level = 1;

@@ -27,8 +27,9 @@ std::vector<Radar::LevelExit> Toward(uint64_t session, int level, const std::vec
 	Radar::Position player);
 // The cell of the axis-aligned stretch `first`..`last` nearest `gate`.
 Radar::Position OnEdge(Radar::Position first, Radar::Position last, Radar::Position gate);
-// The straight way from `from` through `at` to `to`: a crossing on the way to a gate is the one it is shortest by.
-inline double Via(Radar::Position from, Radar::Position at, Radar::Position to) {
-	return std::hypot(at.x - from.x, at.y - from.y) + std::hypot(to.x - at.x, to.y - at.y);
+// How far crossing `at` stands from `gate`: the crossing into a pass-through is the one nearest its gate,
+// wherever along the border the player stands (docs/level-exits.md#pass-through-levels).
+inline double FromGate(Radar::Position at, Radar::Position gate) {
+	return std::hypot(gate.x - at.x, gate.y - at.y);
 }
 }

@@ -39,10 +39,11 @@ int main() {
 	CrossingMemory::Note(Game, Gate, {{{15150, 5075}, Cloister}});
 	const auto seen = PassThrough::Gate(Game, areas, Gate, far);
 	Check(seen && seen->x == 15150 && seen->y == 5075, "a gate seen this game is where it was walked through");
-	// Stepped off the strip onto Tamoe near the east end: back across where the player stepped out.
+	// Beside an entrance far from the gate, on or off the strip, the way in is still the one before the
+	// gate: the crossing beside the player led to the border there (a tester, 2026-11-29).
 	CrossingMemory::Note(Game, Tamoe, {{{15245, 5090}, Gate}});
 	const auto back = CrossingMemory::Find(Game, Tamoe, Gate, {15245, 5091}, *seen);
-	Check(back && back->x == 15245, "a step off the strip is led back across where it was taken");
+	Check(back && back->x == 15150, "beside an entrance away from the gate, the one before the gate is led to");
 
 	const auto onEdge = PassThrough::OnEdge({15000, 5090}, {15319, 5090}, {15140, 5000});
 	Check(onEdge.x == 15140 && onEdge.y == 5090, "a border never crossed is led to the edge before the gate");
