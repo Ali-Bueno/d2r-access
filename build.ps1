@@ -4,6 +4,12 @@
 # -Release names the build the plugin speaks at start (the test release's tag).
 param([string]$Config = "Release", [string]$BuildDir, [string]$GameDir, [string]$Release)
 $vcvars = "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+# Any other Visual Studio with the C++ tools (Community, say): the one vswhere finds.
+if (-not (Test-Path $vcvars)) {
+	$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+	$vs = if (Test-Path $vswhere) { & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath } else { $null }
+	if ($vs) { $vcvars = Join-Path $vs "VC\Auxiliary\Build\vcvars64.bat" }
+}
 $root = $PSScriptRoot
 $build = if ($BuildDir) { $BuildDir } else { Join-Path $root "build" }
 $gameArg = if ($GameDir) { "-DD2R_GAME_DIR=`"$($GameDir -replace '\\', '/')`"" } else { "" }
