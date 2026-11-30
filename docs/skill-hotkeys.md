@@ -48,7 +48,7 @@ So `ObserveQuick`, as the key goes down:
   and once the skill is in hand the mod sends the same `0x0D` the skill's key sends. MEASURED: `Skeleton: 1`
   from the key with the option on, and "Usable corpses nearby: 0" with none.
 - **Anything else** (a buff, Teleport): left to the game, at the pointer. A buff needs no aim;
-  **Teleport goes to the corner**.
+  **Teleport goes to the corner**; its A or W key aims it at the scanner's thing ([teleport](teleport.md)).
 
 `[skill-hotkey] quick cast slot=.. skill=.. accepted=.. aimed=..` is logged for every press that
 arrives. No such line for a key means it did not reach the function.

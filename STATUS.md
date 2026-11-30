@@ -2,6 +2,21 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Teleport toward the scanner's thing — 2026-11-29 (not released)
+
+146 tests pass; built and deployed. Run live 2026-11-29 22:51-22:53 (Cold Plains, Teleport picked
+by F key, Quick Cast off): four hops, two toward chests, two toward To The Cave Level 1; each next hop
+started on the last aim exactly; the long one went the full 55 (44,33).
+
+| Item | State | Where |
+|---|---|---|
+| How the game takes Teleport, without the pointer | MEASURED with `access-actions teleport`: `SkillAt` lands on an open aim, crosses walls, moves a blocked aim to open ground near; 60 subtiles landed, 70 refused | [teleport](docs/teleport.md) |
+| A or W with Teleport in that hand | done: one hop toward the scanner's thing, at most 55 out, on open ground (`TeleportAim`); was a cast on the player's own cell | [teleport](docs/teleport.md#toward-the-scanners-thing-2026-11-29) |
+| An F key with Quick Cast on | todo: still the corner; the pointer's ground cell has to be found and held | same |
+| Charges spent by a refused cast | not measured (a bug in the way, the user) | same |
+
+**Next step:** the quick-cast aim.
+
 ## The Gate's entrance before the gate, the Orifice, the plateau's barricades — release 1.0.27 (2026-11-29)
 
 145 tests pass; released, not run live.
