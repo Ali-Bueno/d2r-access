@@ -109,6 +109,20 @@ int g_frontierLevel = 0;
 // The tiles the automap can draw in every room the game has streamed, by level then
 // room identity, kept after the room unloads. Cleared with the exploration memory.
 std::map<uint32_t, std::map<uint64_t, std::vector<AutomapCells::Point>>> g_drawable;
+// The rooms the game's automap had drawn when the player forgot a level (Shift+O), by level.
+// The automap cannot be undrawn, so those rooms stop counting as charted and are explored again
+// only by standing in them (a tester, 2026-11-30: the scanner kept its explored list and h found
+// nothing unexplored after the forget). The automap starts blank in a new game, so is this.
+std::map<uint32_t, std::set<uint64_t>> g_unchartedByForget;
+
+// Caller holds g_mutex. Drops from `charted` the rooms the player's forget hid and not stood in since.
+void HideForgotten(uint32_t level, std::vector<NativeRooms::Room>& charted) {
+	const auto hidden = g_unchartedByForget.find(level);
+	if (hidden == g_unchartedByForget.end()) return;
+	std::erase_if(charted, [&](const NativeRooms::Room& room) {
+		return hidden->second.contains(room.id) && !g_explored.Visited(level, room.tileX, room.tileY);
+	});
+}
 
 // Caller holds g_mutex. Records the drawable tiles of each streamed room not yet measured.
 void RecordDrawable() {
@@ -179,6 +193,7 @@ void __cdecl OnGameplay(const D2RL::PluginContext* context, const D2RL::Lifecycl
 		g_keys.clear();
 		g_places.clear();
 		g_drawable.clear();
+		g_unchartedByForget.clear();
 		g_surveyedLevel = g_cameFrom = 0;
 		g_heldFinds.clear();
 		g_revealedExits.clear();
@@ -244,7 +259,8 @@ void Overview(const D2RL::PluginContext* context, const Lifecycle& state) {
 	// Explored as the tracker and the beacon count it: stood in or drawn on the automap.
 	// Not every room the game streamed: outdoors that is most of the level, and the
 	// overview said 100 percent with a dozen rooms still blank (a tester, 2026-10-17).
-	const auto charted = NativeAutomap::RevealedRooms(rooms);
+	auto charted = NativeAutomap::RevealedRooms(rooms);
+	if (charted) HideForgotten(native.level, *charted);
 	const auto explored = NavigationPolicy::Explored(VisitedRoomsLocked(state.level, rooms), charted ? &*charted : nullptr, rooms, world.player);
 	RecordDrawable();
 	// The spoken share counts the cells the automap has drawn over those it can draw (a tester,
@@ -266,6 +282,7 @@ void Overview(const D2RL::PluginContext* context, const Lifecycle& state) {
 	// A room not streamed this game keeps the count measured in an earlier one.
 	const auto stored = [&](const NativeRooms::Room& room) { return g_explored.Drawable(native.level, room.tileX, room.tileY); };
 	const auto drawn = NativeAutomap::DrawnTiles(listed);
+	const auto hidden = g_unchartedByForget.find(native.level);
 	TerrainOverview::Layout layout;
 	layout.rooms.reserve(native.rooms.size());
 	for (size_t i = 0; i < rooms.size(); ++i) {
@@ -281,6 +298,8 @@ void Overview(const D2RL::PluginContext* context, const Lifecycle& state) {
 				entry.drawable = stored(room);
 				entry.drawn = std::min(entry.drawn, entry.drawable);
 			}
+			// The automap still shows a room the player forgot; it is drawn again once explored again.
+			if (!entry.explored && hidden != g_unchartedByForget.end() && hidden->second.contains(room.id)) entry.drawn = 0;
 		}
 		entry.frontier = std::any_of(explored.begin(), explored.end(),
 			[&](const NativeRooms::Room& known) { return RoomGraph::Touching(known, room); });
@@ -402,11 +421,22 @@ void Forget(const D2RL::PluginContext* context, const Lifecycle& state, uint64_t
 		return;
 	}
 	g_forgetLevel = 0;
+	// What the automap has drawn here stops counting as explored, along with this memory.
+	auto& hidden = g_unchartedByForget[level];
+	NativeLevelExits::Layout native;
+	if (NativeEntities::ReadLayout(state.player, true, native) && native.level == level) {
+		std::vector<NativeRooms::Room> rooms;
+		rooms.reserve(native.rooms.size());
+		for (const auto& room : native.rooms)
+			rooms.push_back({room.rect.x, room.rect.y, room.rect.width, room.rect.height, NativeRooms::Identity(room.rect.x, room.rect.y)});
+		if (const auto charted = NativeAutomap::RevealedRooms(rooms))
+			for (const auto& room : *charted) hidden.insert(room.id);
+	}
 	g_explored.Forget(level);
 	g_drawable.erase(level);
 	if (const auto key = g_keys.find(level); key != g_keys.end()) g_store.Forget(key->second);
 	g_loggedLevel = 0;
-	AsyncLog::InfoF(context, "[terrain] level=%u exploration forgotten by the player", level);
+	AsyncLog::InfoF(context, "[terrain] level=%u exploration forgotten by the player, automap rooms hidden=%zu", level, hidden.size());
 	std::snprintf(phrase, sizeof phrase, strings.exploreForgotten, name.c_str());
 	ScreenReader::Speak(phrase, true);
 }
@@ -674,8 +704,10 @@ void ForgetGoneQuestPlaces(int level, const std::vector<NativeRooms::Room>& room
 }
 
 std::vector<NativeRooms::Room> ExploredRooms(int level, const std::vector<NativeRooms::Room>& rooms, Radar::Position player) {
-	const auto charted = NativeAutomap::RevealedRooms(rooms);
-	return NavigationPolicy::Explored(VisitedRooms(level, rooms), charted ? &*charted : nullptr, rooms, player);
+	auto charted = NativeAutomap::RevealedRooms(rooms);
+	std::lock_guard lock(g_mutex);
+	if (charted) HideForgotten(static_cast<uint32_t>(level), *charted);
+	return NavigationPolicy::Explored(VisitedRoomsLocked(level, rooms), charted ? &*charted : nullptr, rooms, player);
 }
 
 bool Known(int level) {
@@ -701,6 +733,7 @@ void Unregister() {
 	g_keys.clear();
 	g_places.clear();
 	g_drawable.clear();
+	g_unchartedByForget.clear();
 	g_state = {};
 	g_asked = g_forgetAsked = false;
 	g_forgetLevel = 0;
