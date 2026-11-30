@@ -324,6 +324,17 @@ what went wrong and what they needed, and kept going until the credits rolled.
   contributed area descriptions and ideas, finished the game together, and told me about their
   progress every step of the way.
 
+## ❤️ Support this project
+
+I'm a blind developer from Brazil. I build these accessibility mods so that blind players can enjoy games that were never designed for us. Every mod takes many hours of reverse engineering, testing, and fixing things after each game update.
+
+If this mod is useful to you, you can support my work with a one-time tip on Ko-fi. There's no subscription and no obligation; any amount helps me keep the mods updated and make new ones.
+
+**[Support me on Ko-fi](https://ko-fi.com/alibueno)**
+
+- **Español:** si este mod te resulta útil, puedes apoyarme con una donación única en [Ko-fi](https://ko-fi.com/alibueno), sin suscripción.
+- **Português:** se este mod é útil para você, pode me apoiar com uma doação única no [Ko-fi](https://ko-fi.com/alibueno), sem assinatura.
+
 ## For developers
 
 ### How it works
