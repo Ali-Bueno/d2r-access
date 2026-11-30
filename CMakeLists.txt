@@ -109,6 +109,7 @@ add_library(d2r-access SHARED
 	src/radar_synth.cpp
 	src/radar_service.cpp
 	src/wall_bump.cpp
+	src/teleport_aim.cpp
 	src/wall_tones.cpp
 	src/wall_tone_audio.cpp
 	src/wall_tone_service.cpp
@@ -470,6 +471,8 @@ if(BUILD_TESTING)
 	add_test(NAME radar-readout COMMAND radar-readout-tests)
 	d2r_test(wall-bump-tests tests/wall_bump_tests.cpp src/wall_bump.cpp src/radar_grid.cpp)
 	add_test(NAME wall-bump COMMAND wall-bump-tests)
+	d2r_test(teleport-aim-tests tests/teleport_aim_tests.cpp src/teleport_aim.cpp src/radar_grid.cpp)
+	add_test(NAME teleport-aim COMMAND teleport-aim-tests)
 	d2r_test(wall-tones-tests tests/wall_tones_tests.cpp src/wall_tones.cpp src/radar_grid.cpp)
 	add_test(NAME wall-tones COMMAND wall-tones-tests)
 	d2r_test(controller-help-tests tests/controller_help_tests.cpp src/native_controller_help.cpp src/controller_text.cpp src/native_memory.cpp src/ui_text.cpp src/speech_strings.cpp)

@@ -94,6 +94,7 @@
 #include "skill_navigation.h"
 #include "speech_priority.h"
 #include "speech_strings.h"
+#include "teleport_aim.h"
 #include "terrain_service.h"
 #include "audio_description.h"
 #include "descriptions.h"
@@ -120,6 +121,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
+#include <numbers>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -210,6 +212,14 @@ constexpr const char* TransmuteButton = "convert";
 std::atomic<uint32_t> g_held[2]{};
 std::atomic<bool> g_pressed[2]{};
 std::atomic<int> g_testX{0}, g_testY{0};
+// The Teleport probe (access-actions teleport): casts queued by the console, sent one at a time
+// from the tick, each followed by a look at where the player landed. docs/teleport.md
+// A `range` above 0 chooses the aim when sent: open ground that far away in any direction.
+struct TeleportShot { Position offset; std::string label; double range = 0; };
+std::mutex g_teleportMutex;
+std::vector<TeleportShot> g_teleportQueue;
+struct TeleportSent { bool active = false; uint64_t at = 0; Position from{}, aim{}; std::string label; };
+TeleportSent g_teleportSent;
 // Whether the game was in play at the last update. Out of play the keys that
 // act on the world are left to the game, so A still opens the character screen
 // from a menu and Tab is the game's own there.
@@ -1628,9 +1638,31 @@ void QuickCastOnCorpse(int skill) {
 	CastOnCorpse(g_state, NativeActions::SelectedSkill(Hand::Left) == skill ? Hand::Left : Hand::Right, skill);
 }
 
+// Teleport goes toward what the scanner names: as far along the straight line to it as the skill
+// reaches, on open ground (TeleportAim, docs/teleport.md). Walls between do not matter to it.
+void CastTeleport(const Lifecycle& state, Hand hand) {
+	const auto& strings = Strings::Current();
+	Entity target;
+	if (!BeaconService::Offered(target, state.level)) { ScreenReader::Speak(strings.teleportNothing, true); return; }
+	Radar::World world;
+	if (!NativeWorld::Read(state.player, state.session, state.level, world)) { ScreenReader::Speak(strings.unavailable, true); return; }
+	const auto aim = TeleportAim::Toward(world, target.position);
+	const char* outcome = aim.outcome == TeleportAim::Outcome::Aim ? "aim" : aim.outcome == TeleportAim::Outcome::Close ? "close" : "no ground";
+	AsyncLog::InfoF(g_context, "[teleport] toward %s at %.0f,%.0f from %.0f,%.0f: %s %.0f,%.0f", target.name.c_str(),
+		target.position.x, target.position.y, world.player.x, world.player.y, outcome, aim.aim.x, aim.aim.y);
+	if (aim.outcome == TeleportAim::Outcome::Close) { ScreenReader::Speak(Format(strings.teleportClose, target.name.c_str()), true); return; }
+	if (aim.outcome == TeleportAim::Outcome::NoGround) { ScreenReader::Speak(Format(strings.teleportNoGround, target.name.c_str()), true); return; }
+	(void)NativeActions::SkillAt(hand, aim.aim);
+}
+
 void BeginFight(const D2RL::PluginContext* context, const Lifecycle& state, Hand hand, uint64_t now) {
 	if (!Ready()) return;
 	const int skill = NativeActions::SelectedSkill(hand);
+	if (skill == TeleportAim::Skill) {
+		End("teleport", true);
+		CastTeleport(state, hand);
+		return;
+	}
 	if (Generated::SkillTargetsCorpse(skill)) {
 		End("corpse skill", true);
 		CastOnCorpse(state, hand, skill);
@@ -2559,12 +2591,132 @@ void Test(const Lifecycle& state, Command command) {
 	(void)NativeActions::MoveTo(aim, true, command == Command::TestPlain);
 }
 
+// How long after a cast the landing is read: the cast and the server's answer take well under this.
+constexpr uint64_t TeleportSettleMs = 1500;
+
+const char* TerrainName(Radar::State state) {
+	switch (state) {
+	case Radar::State::Open: return "open";
+	case Radar::State::Blocked: return "blocked";
+	case Radar::State::Exit: return "exit";
+	case Radar::State::Door: return "door";
+	default: return "unknown";
+	}
+}
+
+// One queued shot at a time: the next is sent only once the last one's landing was read.
+void TeleportProbe(const Lifecycle& state, uint64_t now) {
+	if (g_teleportSent.active) {
+		if (now - g_teleportSent.at < TeleportSettleMs) return;
+		g_teleportSent.active = false;
+		Radar::World world;
+		if (!NativeWorld::Read(state.player, state.session, state.level, world)) {
+			AsyncLog::Info(g_context, "[teleport] landing: the world could not be read");
+			return;
+		}
+		const auto& sent = g_teleportSent;
+		const double moved = Distance(world.player, sent.from), asked = Distance(sent.aim, sent.from);
+		const double off = Distance(world.player, sent.aim);
+		// Where the landing lies along the line asked for, and how far beside it.
+		const double ux = asked > 0 ? (sent.aim.x - sent.from.x) / asked : 0, uy = asked > 0 ? (sent.aim.y - sent.from.y) / asked : 0;
+		const double along = (world.player.x - sent.from.x) * ux + (world.player.y - sent.from.y) * uy;
+		const double beside = (world.player.x - sent.from.x) * -uy + (world.player.y - sent.from.y) * ux;
+		AsyncLog::InfoF(g_context, "[teleport] %s: landed %.0f,%.0f; moved %.1f of %.1f asked; along %.1f, beside %.1f, %.1f from the aim; level %d",
+			sent.label.c_str(), world.player.x, world.player.y, moved, asked, along, beside, off, state.level);
+		return;
+	}
+	TeleportShot shot;
+	{
+		std::lock_guard lock(g_teleportMutex);
+		if (g_teleportQueue.empty()) return;
+		shot = g_teleportQueue.front();
+		g_teleportQueue.erase(g_teleportQueue.begin());
+	}
+	const int left = NativeActions::SelectedSkill(Hand::Left), right = NativeActions::SelectedSkill(Hand::Right);
+	if (left != TeleportAim::Skill && right != TeleportAim::Skill) {
+		AsyncLog::InfoF(g_context, "[teleport] %s: Teleport is in neither hand (left %d, right %d); queue dropped", shot.label.c_str(), left, right);
+		std::lock_guard lock(g_teleportMutex);
+		g_teleportQueue.clear();
+		return;
+	}
+	Radar::World world;
+	if (!NativeWorld::Read(state.player, state.session, state.level, world)) {
+		AsyncLog::InfoF(g_context, "[teleport] %s: the world could not be read", shot.label.c_str());
+		return;
+	}
+	const Hand hand = right == TeleportAim::Skill ? Hand::Right : Hand::Left;
+	if (shot.range > 0) {
+		// Open ground `range` away (TeleportAim::OpenAround): 64 headings, screen up first, then
+		// alternating either side of it.
+		const double up = std::atan2(Radar::Axes[0].y, Radar::Axes[0].x);
+		bool found = false;
+		for (int i = 0; i < 64 && !found; ++i) {
+			const double angle = up + (i % 2 ? -1 : 1) * ((i + 1) / 2) * (std::numbers::pi / 32);
+			const int x = static_cast<int>(std::round(world.player.x + std::cos(angle) * shot.range));
+			const int y = static_cast<int>(std::round(world.player.y + std::sin(angle) * shot.range));
+			if (TeleportAim::OpenAround(world, x, y)) { shot.offset = {x - world.player.x, y - world.player.y}; found = true; }
+		}
+		if (!found) {
+			AsyncLog::InfoF(g_context, "[teleport] %s: no open ground that far in any direction; skipped", shot.label.c_str());
+			return;
+		}
+	}
+	const Position aim{std::round(world.player.x + shot.offset.x), std::round(world.player.y + shot.offset.y)};
+	const auto cell = world.Cell(static_cast<int>(aim.x), static_cast<int>(aim.y), Radar::Layer::Terrain);
+	const bool straight = AutoWalk::Straight(world, world.player, aim);
+	const bool handed = NativeActions::SkillAt(hand, aim);
+	AsyncLog::InfoF(g_context, "[teleport] %s: from %.0f,%.0f at %.0f,%.0f (%+.0f,%+.0f), %s hand; aim cell %s, %s; handed over %d",
+		shot.label.c_str(), world.player.x, world.player.y, aim.x, aim.y, aim.x - world.player.x, aim.y - world.player.y,
+		hand == Hand::Right ? "right" : "left", TerrainName(cell), straight ? "walkable straight line" : "a wall or gap between", handed ? 1 : 0);
+	if (handed) g_teleportSent = {true, now, world.player, aim, shot.label};
+}
+
+// access-actions teleport <dx> <dy> | up|down|left|right <n> [<n> ...] | range <n> [<n> ...] | clear
+bool QueueTeleport(std::istringstream& words) {
+	std::string first;
+	if (!(words >> first)) return false;
+	std::vector<TeleportShot> shots;
+	const char* directions[] = {"up", "left", "right", "down"}; // Radar::Direction order
+	size_t direction = Radar::DirectionCount;
+	for (size_t i = 0; i < Radar::DirectionCount; ++i) if (first == directions[i]) direction = i;
+	if (first == "clear") {
+		std::lock_guard lock(g_teleportMutex);
+		g_teleportQueue.clear();
+		return true;
+	}
+	if (first == "range") {
+		for (int n = 0; words >> n;) {
+			if (n <= 0 || n > 255) return false;
+			shots.push_back({{}, "range " + std::to_string(n), static_cast<double>(n)});
+		}
+	} else if (direction < Radar::DirectionCount) {
+		for (int n = 0; words >> n;) {
+			if (n <= 0 || n > 255) return false;
+			shots.push_back({{Radar::Axes[direction].x * n, Radar::Axes[direction].y * n}, std::string(directions[direction]) + " " + std::to_string(n)});
+		}
+	} else {
+		char* end = nullptr;
+		const long dx = std::strtol(first.c_str(), &end, 10);
+		int dy = 0;
+		if (end == first.c_str() || *end || !(words >> dy)) return false;
+		shots.push_back({{static_cast<double>(dx), static_cast<double>(dy)}, std::to_string(dx) + "," + std::to_string(dy)});
+	}
+	if (shots.empty()) return false;
+	std::lock_guard lock(g_teleportMutex);
+	g_teleportQueue.insert(g_teleportQueue.end(), shots.begin(), shots.end());
+	return true;
+}
+
 auto Console(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
 	if (!command) return D2RL::ConsoleCommandResult::Failed;
 	const std::string args(command->args ? command->args : "", command->args ? command->argsLength : 0);
 	std::istringstream words(args);
 	std::string word;
 	int x = 0, y = 0, read = 0;
+	if (args.starts_with("teleport ")) {
+		words >> word;
+		return QueueTeleport(words) ? D2RL::ConsoleCommandResult::Handled : D2RL::ConsoleCommandResult::InvalidArguments;
+	}
 	if (words >> word) ++read;
 	if (read && (words >> x)) ++read;
 	if (read == 2 && (words >> y)) ++read;
@@ -2801,7 +2953,7 @@ bool Register(const D2RL::PluginContext* context, bool nativeHooks) {
 		AsyncLog::InfoF(context, "[keyboard] %zu of %zu keys registered; actions=%u.", registered, offered, NativeActions::Available() ? 1u : 0u);
 	}
 	(void)context->RegisterConsoleCommand("access-actions", Console,
-		"Keyboard actions: run|plain <dx> <dy>, halt, status, log on|off, explore, retreat, stop.");
+		"Keyboard actions: run|plain <dx> <dy>, teleport <dx> <dy>|up|down|left|right|range <n>...|clear, halt, status, log on|off, explore, retreat, stop.");
 	return true;
 }
 
@@ -2858,6 +3010,7 @@ void Tick(const D2RL::PluginContext* context) {
 		return;
 	}
 	if (command == Command::TestRun || command == Command::TestPlain || command == Command::TestHalt) Test(state, command);
+	TeleportProbe(state, now);
 	Sweep(state, now);
 	Sent(state, now);
 
