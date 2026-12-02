@@ -2,11 +2,11 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## Loader 1.4.0-beta + SDK 0.4.0 — verified live, packaged (2026-12-02)
+## Loader 1.4.0-beta + SDK 0.4.0 — release 1.0.29 (2026-12-02)
 
 Released 2026-12-02 (changelog: d2rloader.net/changelog.html). In `../loader-backups/1.4.0-beta/`
-with hashes; installed; `tools/test-release.ps1` packages it (`-NoPublish`: 146 tests pass,
-`build/test-release/D2RAccess.zip`, 36 entries, SDK 0.4.0 build; not published). Saves backed
+with hashes; installed; `tools/test-release.ps1` packages it (146 tests pass;
+released as 1.0.29, zip SHA-256 `9002f8fc…`, news `../tester-news-1.0.29.txt`). Saves backed
 up first to `../save-backups/2026-12-02-before-loader-1.4.0`. The plugin then moved to SDK 0.4.0 /
 ABI 5 (`docs/decisions.md`); the loader logs it as `ABI 5`. The window is titled `D2RLoader` now
 (`tools/computer_use/win32.py` accepts both).
@@ -25,9 +25,8 @@ scanner; shared stash Alt+PageUp/Down and Ctrl+Shift+PageUp/Down said every page
 Ctrl+PageUp/Down answer, so the loader's Ctrl (Show Item Ranges) does not get in the way. The first
 key presses after loading went to the controller-to-keyboard switch, as before.
 
-**Next step:** publish on request (tester news: TCP/IP needs everyone on 1.4.0; extended saves do not
-go back to 1.3.1 without a backup). Cairn scroll order is verified at start only (needs Act I Stony
-Field); then the SDK 0.4.0 APIs one at a time, server command observers first.
+**Next step:** the SDK 0.4.0 APIs one at a time, server command observers first. Cairn scroll order and the eclipse are verified at start only (need Act I Stony
+Field and Act III).
 
 ## The throne room's entrance — release 1.0.28 (2026-12-02)
 
