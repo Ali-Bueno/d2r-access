@@ -106,6 +106,9 @@ FEATURES = [
     # Travincal's central square, before the High Council's temple: its two bloodied altars and two
     # blood pits (a tester, 2026-11-10: something to walk towards and around). Also a tracker entry.
     ("CouncilAltar", "model", r"act3_temple_props/(?:altar01|pit_small01)$"),
+    # The great archway into the Throne of Destruction's throne room (a tester, 2026-12-01): crossing
+    # it starts Baal's waves, so a player clears the rest of the level first. Also a tracker entry.
+    ("ThroneRoomEntrance", "model", r"expansion_baallair_heroes/throneroom_arch01$"),
 ]
 # Seeds not matched by a rule: the top landing of each cliff stairway (CliffStairs is its bottom).
 DERIVED_FEATURES = ["CliffStairsTop"]
@@ -117,12 +120,14 @@ FEATURE_SKIPPED_FILES = {"BurningBuilding": re.compile(r"^act1/outdoors/cott7\.d
                          # cryptnwarpnext.ds1 keeps an unused copy of the Countess's room.
                          "BloodCistern": re.compile(r"^(?!act1/crypt/cryptcountess[12]\.ds1$)"),
                          # The same altars and pits furnish the Kurast temples and Travincal's side halls.
-                         "CouncilAltar": re.compile(r"^(?!act3/travincal/travs\.ds1$)")}
+                         "CouncilAltar": re.compile(r"^(?!act3/travincal/travs\.ds1$)"),
+                         "ThroneRoomEntrance": re.compile(r"^(?!expansion/baallair/wthrone\.ds1$)")}
 # Subtiles added around a feature's seeds: the Hangman's Tree is said under its whole canopy,
 # one tile past the corpses hanging from its boughs (a tester, 2026-10-17: only at the trunk); the
 # pentagram over its inner pentagon, two tiles round where Diablo appears, where a route to it ends;
-# the Council's altar one tile round its altars and pits.
-FEATURE_PADDING = {"HangmanTree": 5, "Pentagram": 10, "CouncilAltar": 5}
+# the Council's altar one tile round its altars and pits; the throne room's entrance across its
+# archway, whose walls stand 6 and 9 subtiles either side of the arch's model (x 92 and 107, y 95).
+FEATURE_PADDING = {"HangmanTree": 5, "Pentagram": 10, "CouncilAltar": 5, "ThroneRoomEntrance": 7}
 # Subtiles within which a feature's seeds are one landmark, where MERGE_RADIUS is too short: the
 # square's altars stand three tiles apart, its pits between them.
 FEATURE_MERGE_RADIUS = {"CouncilAltar": 15}

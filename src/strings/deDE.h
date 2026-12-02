@@ -353,7 +353,7 @@ inline constexpr Table deDE {
 	.deathRouteWaypoint = "Weg zu deinem Todesort, %s: %s, wähle %s",
 	.placePresets = {"", "Brücke", "Fluss", "Lager der Gefallenen", "Hütte", "Friedhof", "Turmruine", "Ruinen", "Lager", "Tempel", "Tor", "Oase", "Schmiede", "Stall", "brennende Hütte", "Hütte mit Veranda"},
 	.placeInteriors = {"Taverne", "Palasteingang", "Hütte", "Turm", "Hütte", "Tempel", "Festung", "Gebäude", "Bauernhaus", "Schuppen", "Kathedrale"},
-	.placeFeatures = {"Küche", "Kamin", "Theke", "Tische", "Treppe", "Anlegesteg", "Boot", "Marktstände", "Schmiede", "Altar", "Thron", "Gräber", "Zellen", "Streckbank", "Betten", "Bücherregale", "Statuen", "Springbrunnen", "Ziehbrunnen", "Zelte", "Wagen", "Fluss", "Brücke", "Lagerfeuer", "Galgenbaum", "Treppe hinauf", "von Blut überquellender Brunnen", "brennendes Gebäude", "brennender Stern", "Kanalgitter", "Vergoldete Zisterne der Jungfrauen", "Höllenschmiede", "Pentagramm", "geschändeter, blutgetränkter Altar", "Treppe hinab"},
+	.placeFeatures = {"Küche", "Kamin", "Theke", "Tische", "Treppe", "Anlegesteg", "Boot", "Marktstände", "Schmiede", "Altar", "Thron", "Gräber", "Zellen", "Streckbank", "Betten", "Bücherregale", "Statuen", "Springbrunnen", "Ziehbrunnen", "Zelte", "Wagen", "Fluss", "Brücke", "Lagerfeuer", "Galgenbaum", "Treppe hinauf", "von Blut überquellender Brunnen", "brennendes Gebäude", "brennender Stern", "Kanalgitter", "Vergoldete Zisterne der Jungfrauen", "Höllenschmiede", "Pentagramm", "geschändeter, blutgetränkter Altar", "Eingang zum Thronsaal", "Treppe hinab"},
 	.placeOutside = "draußen",
 	.placeCorridor = "Gang",
 	.placeDeadEnd = "Sackgasse",

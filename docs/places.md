@@ -369,3 +369,17 @@ Not corrected: features outside `FLOOR_FEATURES` inside raised buildings (a Kura
 and the interior volumes, whose boxes do not carry the floor's height; only the Fortress's hall is
 placed, by its measured offset. An estimate of the floor from the entities around a spot was tried
 on the mount points and placed 22–45% of the raised ones, against 78% by their own height.
+
+## The throne room's entrance (2026-12-01)
+
+bfbeast asked for an "Entrance to Throne Room" landmark in the Throne of Destruction: crossing the
+great archway starts Baal's waves, so a player clears the rest of the level first. Feature
+`ThroneRoomEntrance`, a tracker entry (listed in the scanner, found, routed to), said "entrance to
+throne room". The level is one preset, `expansion/baallair/wthrone.ds1` (LvlPrest Def 1086, level
+131). Its anchor is the HD model `expansion_baallair_heroes/throneroom_arch01` at 98,96 subtiles, the
+layout's only arch model, between the hall (the stairs up at 101,235) and the throne (`throne01` at
+95,16). The wall row at y 95 stops at x 92 (`wall_half01_01` at 90) and starts again at x 107
+(`pillar01_base_endwall`), so the opening is about 93 to 106; padded 7 subtiles, the landmark is
+91,89 to 106,104: the whole width of the archway and about a tile and a half either side of it. The
+rule is kept to that file (`FEATURE_SKIPPED_FILES`). Not checked against the game's own trigger line
+for the waves, nor heard live: the tester checks place and size.

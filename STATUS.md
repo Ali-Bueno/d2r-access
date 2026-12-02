@@ -2,6 +2,17 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## The throne room's entrance — 2026-12-01 (not released)
+
+146 tests pass; built and deployed, not run live.
+
+| Report | State | Where |
+|---|---|---|
+| bfbeast: a landmark "Entrance to Throne Room" in the Throne of Destruction, at the archway whose crossing starts Baal's waves | done: `ThroneRoomEntrance`, a tracker entry on the `throneroom_arch01` model, 91,89 to 106,104 subtiles across the archway; 13 locales | [places](docs/places.md#the-throne-rooms-entrance-2026-12-01) |
+
+**Next step:** the tester's run: heard at the archway and not before the hall's end, routed to from
+the stairs, wide enough; then the quick-cast aim (below).
+
 ## Teleport toward the scanner's thing — 2026-11-29 (not released)
 
 146 tests pass; built and deployed. Run live 2026-11-29 22:51-22:53 (Cold Plains, Teleport picked

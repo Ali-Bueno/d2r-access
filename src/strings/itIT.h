@@ -353,7 +353,7 @@ inline constexpr Table itIT {
 	.deathRouteWaypoint = "strada verso dove sei morto, %s: %s, scegli %s",
 	.placePresets = {"", "ponte", "fiume", "accampamento dei Caduti", "casupola", "cimitero", "torre in rovina", "rovine", "accampamento", "tempio", "porta", "oasi", "forgia", "stalla", "casupola in fiamme", "casupola con portico"},
 	.placeInteriors = {"taverna", "ingresso del palazzo", "casupola", "torre", "capanna", "tempio", "fortezza", "edificio", "fattoria", "baracca", "cattedrale"},
-	.placeFeatures = {"cucina", "camino", "bancone", "tavoli", "scale", "molo", "barca", "bancarelle", "forgia", "altare", "trono", "tombe", "celle", "cavalletto di tortura", "letti", "scaffali", "statue", "fontana", "pozzo", "tende", "carro", "fiume", "ponte", "fuoco da campo", "Albero dell'Impiccato", "scale in salita", "fontana traboccante di sangue", "edificio in fiamme", "stella di fuoco", "grata della fogna", "Cisterna dorata delle vergini", "Fornace Infernale", "pentagramma", "altare profanato e intriso di sangue", "scale in discesa"},
+	.placeFeatures = {"cucina", "camino", "bancone", "tavoli", "scale", "molo", "barca", "bancarelle", "forgia", "altare", "trono", "tombe", "celle", "cavalletto di tortura", "letti", "scaffali", "statue", "fontana", "pozzo", "tende", "carro", "fiume", "ponte", "fuoco da campo", "Albero dell'Impiccato", "scale in salita", "fontana traboccante di sangue", "edificio in fiamme", "stella di fuoco", "grata della fogna", "Cisterna dorata delle vergini", "Fornace Infernale", "pentagramma", "altare profanato e intriso di sangue", "ingresso alla sala del trono", "scale in discesa"},
 	.placeOutside = "fuori",
 	.placeCorridor = "corridoio",
 	.placeDeadEnd = "corridoio cieco",

@@ -322,6 +322,12 @@ void StairwaysListedOnce() {
 		&& altars[0].y > 30 && altars[0].y < 35, "the Council's altar is listed in Travincal's central square (a tester, 2026-11-11)");
 	const auto* temple = Places::Find("Act3/Travincal/TravN.ds1");
 	Check(temple && Places::Listings(Places::PieceOf(*temple)).empty(), "and nowhere else in Travincal");
+	// The Throne of Destruction: the archway into the throne room, whose walls stand at x 92 and 107 on y 95.
+	const auto* throne = Places::Find("Expansion/baalLair/wthrone.ds1");
+	const auto thrones = throne ? Places::Listings(Places::PieceOf(*throne)) : std::vector<Places::Listing>{};
+	Check(thrones.size() == 1 && thrones[0].kind == PlaceFeature::ThroneRoomEntrance && thrones[0].x > 95 && thrones[0].x < 102
+		&& thrones[0].y > 93 && thrones[0].y < 100 && thrones[0].side >= 14,
+		"the throne room's entrance is listed across its archway (a tester, 2026-12-01)");
 	// Raised ground: Harrogath's smithy is placed by its height, beside the DS1's LarzukStandardPlace at 143,28.
 	const auto* harrogath = Places::Find("Expansion/Town/TownWest.ds1");
 	const auto smithy = harrogath ? Places::PieceOf(*harrogath) : Places::Piece{};

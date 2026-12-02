@@ -353,7 +353,7 @@ inline constexpr Table ptBR {
 	.deathRouteWaypoint = "caminho até onde você morreu, %s: %s, escolha %s",
 	.placePresets = {"", "ponte", "rio", "acampamento dos Decaídos", "cabana", "cemitério", "torre em ruínas", "ruínas", "acampamento", "templo", "portão", "oásis", "forja", "estábulo", "cabana em chamas", "cabana com varanda"},
 	.placeInteriors = {"taverna", "entrada do palácio", "cabana", "torre", "choupana", "templo", "fortaleza", "edifício", "casa de fazenda", "barraco", "catedral"},
-	.placeFeatures = {"cozinha", "lareira", "balcão", "mesas", "escadas", "cais", "barco", "barracas", "forja", "altar", "trono", "túmulos", "celas", "cavalete de tortura", "camas", "estantes", "estátuas", "fonte", "poço", "tendas", "carroça", "rio", "ponte", "fogueira", "Árvore do Enforcado", "escadas de subida", "fonte transbordando de sangue", "edifício em chamas", "estrela em chamas", "grade de esgoto", "Cisterna Dourada das Virgens", "Forja Infernal", "pentagrama", "altar profanado e encharcado de sangue", "escadas de descida"},
+	.placeFeatures = {"cozinha", "lareira", "balcão", "mesas", "escadas", "cais", "barco", "barracas", "forja", "altar", "trono", "túmulos", "celas", "cavalete de tortura", "camas", "estantes", "estátuas", "fonte", "poço", "tendas", "carroça", "rio", "ponte", "fogueira", "Árvore do Enforcado", "escadas de subida", "fonte transbordando de sangue", "edifício em chamas", "estrela em chamas", "grade de esgoto", "Cisterna Dourada das Virgens", "Forja Infernal", "pentagrama", "altar profanado e encharcado de sangue", "entrada da sala do trono", "escadas de descida"},
 	.placeOutside = "fora",
 	.placeCorridor = "corredor",
 	.placeDeadEnd = "corredor sem saída",

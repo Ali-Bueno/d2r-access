@@ -353,7 +353,7 @@ inline constexpr Table enUS {
 	.deathRouteWaypoint = "way to where you died, %s: %s, choose %s",
 	.placePresets = {"", "bridge", "river", "Fallen camp", "cottage", "graveyard", "tower ruin", "ruins", "camp", "temple", "gate", "oasis", "forge", "stable", "cottage on fire", "cottage with porch"},
 	.placeInteriors = {"tavern", "palace entrance", "cottage", "tower", "hut", "temple", "fortress", "building", "farmhouse", "shack", "cathedral"},
-	.placeFeatures = {"kitchen", "fireplace", "bar", "tables", "stairs", "dock", "boat", "stalls", "forge", "altar", "throne", "graves", "cells", "torture rack", "beds", "bookshelves", "statues", "fountain", "well", "tents", "wagon", "river", "bridge", "campfire", "Hangman's Tree", "stairs up", "fountain overflowing with blood", "burning building", "burning star", "sewer grate", "Gilded Cistern of Virgins", "Hellforge", "pentagram", "despoiled, blood-soaked altar", "stairs down"},
+	.placeFeatures = {"kitchen", "fireplace", "bar", "tables", "stairs", "dock", "boat", "stalls", "forge", "altar", "throne", "graves", "cells", "torture rack", "beds", "bookshelves", "statues", "fountain", "well", "tents", "wagon", "river", "bridge", "campfire", "Hangman's Tree", "stairs up", "fountain overflowing with blood", "burning building", "burning star", "sewer grate", "Gilded Cistern of Virgins", "Hellforge", "pentagram", "despoiled, blood-soaked altar", "entrance to throne room", "stairs down"},
 	.placeOutside = "outside",
 	.placeCorridor = "corridor",
 	.placeDeadEnd = "dead-end corridor",
