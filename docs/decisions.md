@@ -1021,6 +1021,18 @@ exploration rule: in range and in sight, or standing in a room the automap has d
 assistance lists them all, as it does rooms. Rows placed more than once, such as guards, stay as
 before. `docs/entity-scan.md#town-npcs`.
 
+## 2026-12-02 — PluginSDK 0.4.0 (ABI 5)
+
+The user asked to take the new SDK too, for the services it adds. The reason 0.3.0 was turned
+down (its larger required sizes refuse a 1.3.0 loader) is gone: the package carries 1.4.0, built
+on 0.4.0. Compared against 0.2.0, every service the mod uses (input, lifecycle, inventory, item,
+widgets, threads, shared events, localization) only gained fields; `ActionEvent` and `Binding`
+kept their layout, and 1.4.0 still writes `input-bindings.toml` with the same keys. Adopted as
+its own commit, using nothing new yet. Worth moving to, one at a time: server command observers
+(packets without hooks or fingerprints: cairn, eclipse, roster, corpses), the stat service (in
+place of calling UNIT_GetStat at 0x2F5020), item details, key listeners with Shift/Ctrl/Alt,
+widget screen coordinates, town entry and exit events.
+
 ## 2026-12-02 — Loader 1.4.0-beta adopted, PluginSDK still 0.2.0
 
 The user asked to move to 1.4.0 and to port what it broke before publishing. 1.4.0 loads ABI 2–4,

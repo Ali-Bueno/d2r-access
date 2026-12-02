@@ -9,7 +9,7 @@ older sections of the ledger describe earlier controller implementations.
 
 ## Runtime boundaries
 
-`d2rl-d2r-access.dll` is a native C++20 D2RLoader client plugin, ABI 4. The loader
+`d2rl-d2r-access.dll` is a native C++20 D2RLoader client plugin, ABI 5 (SDK 0.4.0, loader 1.4.0-beta or newer). The loader
 hosts the game and supplies lifecycle, input, UI-message, localization, threading
 and hook services through `external/PluginSDK`. `plugin.cpp` wires services,
 registers console commands and controls their lifetime. Behavior belongs in the

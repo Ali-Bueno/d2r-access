@@ -7,8 +7,8 @@
 Released 2026-12-02 (changelog: d2rloader.net/changelog.html). In `../loader-backups/1.4.0-beta/`
 with hashes; installed; `tools/test-release.ps1` packages it (`-NoPublish`: 146 tests pass,
 `build/test-release/D2RAccess.zip`, 36 entries, SHA-256 `daa0ac22…`; not published). Saves backed
-up first to `../save-backups/2026-12-02-before-loader-1.4.0`. Plugin stays on SDK 0.2.0 / ABI 4,
-which 1.4.0 loads (`docs/decisions.md`). The window is titled `D2RLoader` now
+up first to `../save-backups/2026-12-02-before-loader-1.4.0`. The plugin then moved to SDK 0.4.0 /
+ABI 5 (`docs/decisions.md`): builds, 146 tests pass, not yet started live (the user was recording). The window is titled `D2RLoader` now
 (`tools/computer_use/win32.py` accepts both).
 
 | Reader | On 1.4.0 (found with `tools/layout_fingerprints.py` and a disassembly diff) |
@@ -20,7 +20,8 @@ which 1.4.0 loads (`docs/decisions.md`). The window is titled `D2RLoader` now
 
 All verified in the log at start, game 3.4.95041 (3 runs, 2026-12-02 10:41–10:50). Not played in a game.
 
-**Next step:** a game on 1.4.0: ground items heard, cairn scroll order, stash page keys, and whether
+**Next step:** start the SDK 0.4.0 build once (every reader verified, keys work; the installed
+plugin is still the SDK 0.2.0 build from d38437b, as is the packaged zip), then a game on 1.4.0: ground items heard, cairn scroll order, stash page keys, and whether
 the loader's Ctrl (Show Item Ranges) gets in the way of the mod's Ctrl keys; then publish.
 
 ## The throne room's entrance — release 1.0.28 (2026-12-02)
@@ -3559,7 +3560,7 @@ descriptions synchronized; skill position/count is spoken. Fourteen UI suites /
 Controller Options intentionally has three tabs; keyboard bindings are the fourth.
 `docs/controller-navigation.md`.
 
-- **Engine / framework:** native C++ x64 (D2R.exe, patch 3.3) / **D2RLoader** (closed-source loader, **v1.3.1-beta 2026-09-24**, https://d2rloader.net) + its open **PluginSDK** (C++20 header-only, MIT, cloned at `../external/PluginSDK`, pinned at `6fbabfc8` / SDK 0.2.0, plugin ABI v4).
+- **Engine / framework:** native C++ x64 (D2R.exe, patch 3.3) / **D2RLoader** (closed-source loader, **v1.4.0-beta 2026-12-02**, https://d2rloader.net) + its open **PluginSDK** (C++20 header-only, MIT, cloned at `../external/PluginSDK`, pinned at `27491ca` / SDK 0.4.0, plugin ABI v5, since 2026-12-02).
 - **Screen-reader transport:** plugin DLL → `LoadLibraryW(<pluginDirectory>\d2r-access\prism\prism.dll)` + `GetProcAddress` (load in `D2RLoaderLoadPlugin`, never in `DllMain`).
 - **Build command:** `.\build.ps1` (CMake 4.2 + Ninja + MSVC Build Tools 2022 14.44; vcvars64 from `C:\Program Files (x86)\Microsoft Visual Studio2\BuildTools`). POST_BUILD copies `d2rl-d2r-access.dll` + `third_party/prism/bin/` (prism.dll and its Wine bridges) into the game. PRISM v0.18.3 vendored in `third_party/prism/`.
 - **Mod install path:** `D:\games\steam\steamapps\common\Diablo II Resurrected\d2rloader\plugins\` (global) — D2RLoader zip extracted into the game folder, launch `D2RLoader.exe`.
