@@ -99,6 +99,19 @@ in the player's room or one beside it (rooms 8 by 8 tiles, 40 subtiles); the thr
 two rooms east (room 2960,1066 from 2944,1074). The aim is kept to the player's room and its near
 list (`RoomGrid::nearPlayer`, set by `NativeWorld::Read`). READ since, below.
 
+## Run live, 2026-12-02 17:14-17:16 (Black Marsh)
+
+The near-room aim on loader 1.4.0-beta, from the user's log: 17 casts toward Dark Wood, Tamoe
+Highland, the Forgotten Tower and Monastery Gate, and **every one moved the player**; no "Teleport
+did not move you". Each `landed` was the aim or one cell short of it (the server's free-cell pick),
+each next `from` was that landing, and `left` fell every hop (Dark Wood 242, 180, 125, 80, 40, 0).
+Dark Wood, Tamoe Highland and the Forgotten Tower were reached and their crossings hopped onto.
+
+Hops of 41 instead of 48 (toward Tamoe Highland, x 14838 to 14879, 14878 to 14919, 14918 to 14959)
+end on the last cell before a room edge (multiples of 40): the near rooms run out there, and a cell
+past it would be the old cast that goes off and leaves the player in place. Three presses one cell
+from the target gave `close` and cast nothing.
+
 ## The server's rule, READ in D2MOO (2026-12-02)
 
 From D2MOO (github.com/ThePhrozenKeep/D2MOO, master), the open-source D2Game/D2Common rebuild of
@@ -121,7 +134,7 @@ agrees with it.
    else rings outward up to 50, cells looked up from that room's near list. None → no move.
 4. **The level.** `levels.txt` `Teleport`: 0 refuses (towns); 2 also wants
    `UNITS_TestCollisionByCoordinates(..., COLLIDE_MASK_PLAYER_FLYING)` clear from the player to the
-   target, so no Teleport through walls there. Not checked by the aim yet.
+   target, so no Teleport through walls there. Checked by the aim since: below.
 
 So the farthest hop is 50 on each axis, inside the 3 by 3 rooms round the player's (outdoors 40
 subtiles each): from a room's edge it is the 50, from its middle about 60 diagonally (the 2026-11-29

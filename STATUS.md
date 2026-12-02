@@ -4,8 +4,9 @@
 
 ## Teleport aimed as the server lands it — 2026-12-02 (not released)
 
-Amends the 1.0.28 Teleport aim (below). 146 tests pass; built and deployed, not run live since.
-The user's runs of 2026-12-02 (Tamoe
+Amends the 1.0.28 Teleport aim (below). 146 tests pass; built, deployed on loader 1.4.0-beta and
+run live 2026-12-02 17:14-17:16 (Black Marsh): 17 casts, every one moved the player
+([teleport](docs/teleport.md#run-live-2026-12-02-1714-1716-black-marsh)). The user's runs of 2026-12-02 (Tamoe
 Highland, Black Marsh) found three faults: casts refused past 50 on one axis, short hops along a
 river bank, and casts with Teleport's sound that left the player in place (aim two rooms away).
 
@@ -18,9 +19,7 @@ river bank, and casts with Teleport's sound that left the player in place (aim t
 | An F key with Quick Cast on | todo: still the corner; the pointer's ground cell has to be found and held | same |
 | Charges spent by a refused cast | not measured | same |
 
-**Next step:** a live run in Black Marsh toward the Forgotten Tower and Monastery Gate: no "Teleport
-did not move you"; each `[teleport] toward …` line's `left` falling, the next `from` on the aim. A
-refusal still heard → its `landed` line; then the quick-cast aim.
+**Next step:** the quick-cast aim. Duriel's Lair (`ClearLine`) is not run live yet.
 
 ## Loader 1.4.0-beta + SDK 0.4.0 — release 1.0.29 (2026-12-02)
 
