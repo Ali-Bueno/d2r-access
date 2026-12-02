@@ -2,9 +2,9 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## The throne room's entrance — 2026-12-01 (not released)
+## The throne room's entrance — release 1.0.28 (2026-12-02)
 
-146 tests pass; built and deployed, not run live.
+146 tests pass; released (with the Teleport aim and the Proton speech fix, PR #7), not run live.
 
 | Report | State | Where |
 |---|---|---|
@@ -13,7 +13,7 @@
 **Next step:** the tester's run: heard at the archway and not before the hall's end, routed to from
 the stairs, wide enough; then the quick-cast aim (below).
 
-## Teleport toward the scanner's thing — 2026-11-29 (not released)
+## Teleport toward the scanner's thing — release 1.0.28 (2026-12-02)
 
 146 tests pass; built and deployed. Run live 2026-11-29 22:51-22:53 (Cold Plains, Teleport picked
 by F key, Quick Cast off): four hops, two toward chests, two toward To The Cave Level 1; each next hop
