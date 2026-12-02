@@ -578,6 +578,7 @@ inline constexpr Table plPL {
 	.teleportNothing = "Nic nie wybrano jako cel teleportu",
 	.teleportClose = "%s jest tuż obok",
 	.teleportNoGround = "Brak wolnego terenu w kierunku %s",
+	.teleportStill = "Teleportacja cię nie przeniosła",
 	.detourThrough = "%s, przez: %s",
 	.itemsApartOn = "Przecinek i kropka: tylko upuszczone przedmioty",
 	.itemsApartOff = "Przecinek i kropka: przedmioty i obiekty",

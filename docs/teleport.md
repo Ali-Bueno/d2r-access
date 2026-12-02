@@ -5,16 +5,27 @@ How the game takes a Teleport, and how a blind player aims one.
 ## Toward the scanner's thing (2026-11-29)
 
 With Teleport in a hand, that hand's key (A left, W right) casts it once toward what the scanner
-names, as Shift+Home walks there: as far along the straight line as `TeleportAim::Range` (55), on a
-cell whose eight neighbours are open, up to `Slack` (3) cells beside the line, stepping back toward
-the player until one is found (`src/teleport_aim.cpp`, `tests/teleport_aim_tests.cpp`). Walls between
-do not count, as they do not for the skill. Each press is one hop; pressing again goes on.
+names, as Shift+Home walks there (an area border at its crossing, `BeaconService::PlaceBorder`): to
+the cell nearest it within `TeleportAim::AxisReach` (48 on either axis), in the player's room or
+one on its near list, where the player's body fits as the game tests it (`TeleportAim::Lands`: the
+five-cell cross on the live grid, mask 0x1C09, units' NO_PATH included), and in Duriel's Lair with
+nothing between (`TeleportAim::ClearLine`); on a tie the one nearer the straight line, then the
+shorter hop (`src/teleport_aim.cpp`, `tests/teleport_aim_tests.cpp`; the server's rule below).
+Walls and water between do not count, as they do not for the skill. A hop that brings the player less than `MinHop` (3) nearer is "No open
+ground". Each press is one hop; pressing again goes on.
+
+Until 2026-12-02 only cells up to 3 beside the straight line were looked at, stepping back toward the
+player: in the user's log (Black Marsh, Monastery Gate, a river across the line) every hop was 5 to 14
+steps along the near bank, each landing exactly on its aim. Now the whole square in reach is searched.
 
 The user chose this over a facing direction, which the game does not expose (the user, 2026-11-29:
 "just teleport toward scanner"). No setting.
 
+A cast that leaves the player within `MinHop` of where they stood, read 1.5 s later as the probe reads
+a landing, says "Teleport did not move you" (log `[teleport] toward NAME: landed …`).
+
 Said: "Nothing selected to teleport to"; "%s is right here" within `MinHop` (3); "No open ground
-toward %s". Log: `[teleport] toward NAME at x,y from x,y: aim|close|no ground x,y`.
+toward %s". Log: `[teleport] toward NAME at x,y from x,y: aim|close|no ground x,y (+dx,+dy), L left of D`.
 
 **Not yet: Quick Cast.** With the game's Quick Cast Skills on, an F key casts Teleport itself, at
 the parked pointer, the screen corner. The quick-cast hook (`0x149550`) sees the key, but the cast
@@ -73,13 +84,62 @@ Log lines, `[teleport]`:
 | range 60 | -42,-42 | on the aim, across a wall or gap |
 | range 70 | -65,+27 | refused, did not move |
 
-**The limit lies between 60 and 70 subtiles.** Not told apart: a limit on the distance, or on one
-axis (the 70 had 65 on x; the 60 had 42 on each), as the click code's per-axis test is
-(keyboard-actions.md). Still open: that, and whether the refused cast cost mana or a charge.
+**The limit is on either axis, not the distance** (2026-12-02): a hop toward Monastery Gate from
+Tamoe Highland, -8,-54 (54.6 out, under the old 55 distance cap), was refused five times in the
+user's log, while -42,-42 (60 out) landed. It fits the server's cap READ for a corpse cast, 50 subtiles
+on either axis ([keyboard actions](keyboard-actions.md)). The aim now keeps each axis within 48, so a
+diagonal hop reaches farther than one along an axis. Still open: whether a refused cast costs mana
+or a charge; and no refusal is said (the player not moving is not checked).
+
+## Measured: only the near rooms, 2026-12-02 (Black Marsh, the user's logs)
+
+Three casts toward the Forgotten Tower at +48,-48 made Teleport's sound and left the player where
+they stood; a -48,+48 hop had landed seconds before. Every hop that landed that day (eleven) ended
+in the player's room or one beside it (rooms 8 by 8 tiles, 40 subtiles); the three at +48,-48 aimed
+two rooms east (room 2960,1066 from 2944,1074). The aim is kept to the player's room and its near
+list (`RoomGrid::nearPlayer`, set by `NativeWorld::Read`). READ since, below.
+
+## The server's rule, READ in D2MOO (2026-12-02)
+
+From D2MOO (github.com/ThePhrozenKeep/D2MOO, master), the open-source D2Game/D2Common rebuild of
+1.10-1.14d; D2R's own code is not read (no Ghidra on this machine), and every measurement here
+agrees with it.
+
+1. **The packet: 50 subtiles on either axis.** The cast-at-a-place packets (0x0C right, and the
+   left) go through `sub_6FC82D10` (`PlrMsg.cpp`), which drops the cast when `sub_6FC83C60(pUnit,
+   x, y, 50)` finds either axis more than 50 from the player's server position: no cast at all. The
+   unit-target packets use the same test. Hence `AxisReach` 48, two under it.
+2. **The room: the player's or one on its near list.** `SKILLS_SrvDo027_Teleport` (`SkillSor.cpp`)
+   calls `SUNIT_TeleportUnit` (`SUnit.cpp`), which finds the target's room with
+   `D2GAME_GetRoom_6FC52070` = `DUNGEON_GetRoomAtPosition` (inline, `D2Dungeon.h`): the caster's room,
+   then only its `ppRoomList` (the near list, built from the DRLG room's `nRoomsNear`). None → return
+   0: the cast went off (sound, animation), the player stays. **No distance test of its own.**
+3. **The landing.** `COLLISION_GetFreeCoordinates(room, &coords, size, 0x1C09, 0)` →
+   `COLLISION_GetFreeCoordinatesImpl(..., 50, 1)` (`D2Collision.cpp`): the target itself when
+   `COLLISION_CheckMaskWithSize` is clear (a player is size small: the cell and its four
+   neighbours, `COLLISION_CheckCollisionMaskWithAdjacentCells`, mask WALL|NOPLAYER|OBJECT|DOOR|NO_PATH);
+   else rings outward up to 50, cells looked up from that room's near list. None → no move.
+4. **The level.** `levels.txt` `Teleport`: 0 refuses (towns); 2 also wants
+   `UNITS_TestCollisionByCoordinates(..., COLLIDE_MASK_PLAYER_FLYING)` clear from the player to the
+   target, so no Teleport through walls there. Not checked by the aim yet.
+
+So the farthest hop is 50 on each axis, inside the 3 by 3 rooms round the player's (outdoors 40
+subtiles each): from a room's edge it is the 50, from its middle about 60 diagonally (the 2026-11-29
+"range 60" landing). The aim tests the game's cross on the live grid (`Lands`) since 2026-12-02;
+before, a 3 by 3 square on the terrain layer, which let a monster's cell through and refused cells
+beside a diagonal block.
+
+The level's `Teleport` is read from `Generated::LevelFlags::teleport` (`tools/gen_level_flags.py`,
+Levels.txt `Teleport`): 1 everywhere but the Null row (0) and **Duriel's Lair (73), 2**; towns are
+1 (the skill's own town rule keeps it out of them). Where it is 2 the aim must also pass
+`TeleportAim::ClearLine`, a copy of the server's trace: `UNITS_TestCollision` draws both ends 2 cells
+in along the longer axis, then `COLLISION_RayTrace` steps the line (the longer axis a cell at a time)
+and stops on DOOR|MISSILE_BARRIER (`0x0804`) or a cell outside the rooms; a plain wall does not stop
+it. 0 gives "No open ground".
 
 ## Open questions
 
-1. Range: answered, 60 to 70 subtiles (above); distance or one axis still open.
+1. Range: answered, 50 on either axis and the near rooms (READ in D2MOO, above).
 2. A blocked aim: answered, moved to open ground near it.
 3. Across a wall: answered, lands on the far side.
 4. Charges: the id is the same (54); whether a refused cast spends one is not measured.

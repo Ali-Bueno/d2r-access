@@ -578,6 +578,7 @@ inline constexpr Table zhCN {
 	.teleportNothing = "没有选择传送目标",
 	.teleportClose = "%s就在这里",
 	.teleportNoGround = "朝%s方向没有空地",
+	.teleportStill = "传送没有移动你",
 	.detourThrough = "%s，经由%s",
 	.itemsApartOn = "逗号和句号：仅掉落的物品",
 	.itemsApartOff = "逗号和句号：物品和物体",

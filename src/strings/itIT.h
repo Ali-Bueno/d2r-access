@@ -578,6 +578,7 @@ inline constexpr Table itIT {
 	.teleportNothing = "Niente di selezionato verso cui teletrasportarsi",
 	.teleportClose = "%s è proprio qui",
 	.teleportNoGround = "Nessun terreno libero verso %s",
+	.teleportStill = "Il teletrasporto non ti ha spostato",
 	.detourThrough = "%s, passando per %s",
 	.itemsApartOn = "Virgola e punto: solo oggetti a terra",
 	.itemsApartOff = "Virgola e punto: oggetti a terra e cose da usare",

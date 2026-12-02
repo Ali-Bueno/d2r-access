@@ -578,6 +578,7 @@ inline constexpr Table enUS {
 	.teleportNothing = "Nothing selected to teleport to",
 	.teleportClose = "%s is right here",
 	.teleportNoGround = "No open ground toward %s",
+	.teleportStill = "Teleport did not move you",
 	.detourThrough = "%s, through %s",
 	.itemsApartOn = "Comma and full stop: dropped items only",
 	.itemsApartOff = "Comma and full stop: items and objects",
