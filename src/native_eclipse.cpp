@@ -11,11 +11,11 @@ namespace {
 // D2R 3.3.94995, read in the image, not yet measured live: a pointer to the act the client holds,
 // its environment at +8, and there the flag the game tests for darkness. Evidence: docs/quests.md.
 constexpr uintptr_t ActRva = 0x2A233B0, ActEnvironment = 0x8, EnvironmentDark = 0x34;
-struct Evidence { uintptr_t rva; size_t size; uint64_t hash; };
+struct Evidence { uintptr_t rva; size_t size; uint64_t hash; uint64_t loaderCallee = 0; };
 constexpr Evidence Checks[] = {
 	{0x351FD0, 51, 0x1968C19BD72EA8F2ULL},  // the game's own test: cmp [env+0x34], 0
 	{0x2EF120, 5, 0x7156601FF83CC292ULL},   // the act's environment at +8
-	{0x12CB50, 217, 0x12F4F50965983667ULL}, // the darkness packet's handler, which reads the act global
+	{0x12CB50, 217, 0x12F4F50965983667ULL, 0x3525C0}, // the darkness packet's handler, which reads the act global
 };
 const D2RL::PluginContext* g_context = nullptr;
 std::atomic<uintptr_t> g_base{0};

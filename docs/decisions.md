@@ -1021,6 +1021,16 @@ exploration rule: in range and in sight, or standing in a room the automap has d
 assistance lists them all, as it does rooms. Rows placed more than once, such as guards, stay as
 before. `docs/entity-scan.md#town-npcs`.
 
+## 2026-12-02 — Loader 1.4.0-beta adopted, PluginSDK still 0.2.0
+
+The user asked to move to 1.4.0 and to port what it broke before publishing. 1.4.0 loads ABI 2–4,
+so the plugin stays on SDK 0.2.0: 0.4.0's server command observers would have replaced the
+cairn hook, but the hooked dispatcher (0x232EA0) is untouched and the loader calls it, so nothing
+needs them yet. The packet handlers 1.4.0 re-implements in D2RCore were only evidence of where
+the game stores the packet's fields; a check now accepts a handler whose body is all `int3` when
+the loader resolves the same store function (`loaderCallee`), and the stores keep their own
+fingerprints. Tables hold the 1.4.0 hashes only, since the package always carries its loader.
+
 ## 2026-09-26 — Loader 1.3.1-beta adopted, PluginSDK kept at 0.2.0
 
 The user asked to move to the new loader without breaking the mod. 1.3.1-beta keeps plugin ABI 4,

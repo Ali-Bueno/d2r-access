@@ -75,6 +75,16 @@ inline bool Resolved(std::span<const Anchor> anchors) {
 	return true;
 }
 
+// True when the live D2RCore holds exactly one descriptor for `gameRva`: the
+// loader resolves that game function and calls it from its own code.
+inline bool Calls(uint64_t gameRva) {
+	const HMODULE core = GetModuleHandleW(ModuleName);
+	if (core == nullptr || gameRva == 0) return false;
+	Anchor anchor {gameRva};
+	Resolve(reinterpret_cast<uintptr_t>(core), std::span<Anchor>(&anchor, 1));
+	return anchor.slot != 0;
+}
+
 // The plugin context's buildVersion is the *game's* build ("3.3.93787"); the
 // API reports nothing about the loader, yet the loader build is what decides
 // whether these descriptors and the layout fingerprints still hold. Its own DLL

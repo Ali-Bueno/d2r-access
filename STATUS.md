@@ -2,6 +2,27 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Loader 1.4.0-beta — every reader verified at start, packaged (2026-12-02)
+
+Released 2026-12-02 (changelog: d2rloader.net/changelog.html). In `../loader-backups/1.4.0-beta/`
+with hashes; installed; `tools/test-release.ps1` packages it (`-NoPublish`: 146 tests pass,
+`build/test-release/D2RAccess.zip`, 36 entries, SHA-256 `daa0ac22…`; not published). Saves backed
+up first to `../save-backups/2026-12-02-before-loader-1.4.0`. Plugin stays on SDK 0.2.0 / ABI 4,
+which 1.4.0 loads (`docs/decisions.md`). The window is titled `D2RLoader` now
+(`tools/computer_use/win32.py` accepts both).
+
+| Reader | On 1.4.0 (found with `tools/layout_fingerprints.py` and a disassembly diff) |
+|---|---|
+| Ground items 0x293CC0 | new hash: the code copy loops over 4 bytes at +0x80 (4-char item codes), offsets unchanged |
+| Automap 0xD4310 | new hash: only the Tracy profiler zones nopped |
+| Eclipse 0x12CB50, cairn 0x12CC30, roster 0x12DE30/0x12DE10/0x12E1B0, corpse 0x12D7E0/0x4B2C8A | the loader took these over (bodies all `int3`) and its D2RCore resolves the game stores they called (0x3525C0, 0x232EA0, 0x139420, 0x139460, 0x136800, 0xFF910; 1.3.1 resolved none). New `loaderCallee` rule in `LayoutCheck::Verify` + `CoreSlots::Calls` |
+| Stash page keys | loader body moved to D2RCore 0x23EAD0 (332 bytes), same arguments, getters and page fields; second known body |
+
+All verified in the log at start, game 3.4.95041 (3 runs, 2026-12-02 10:41–10:50). Not played in a game.
+
+**Next step:** a game on 1.4.0: ground items heard, cairn scroll order, stash page keys, and whether
+the loader's Ctrl (Show Item Ranges) gets in the way of the mod's Ctrl keys; then publish.
+
 ## The throne room's entrance — release 1.0.28 (2026-12-02)
 
 146 tests pass; released (with the Teleport aim and the Proton speech fix, PR #7), not run live.
@@ -3543,7 +3564,7 @@ Controller Options intentionally has three tabs; keyboard bindings are the fourt
 - **Build command:** `.\build.ps1` (CMake 4.2 + Ninja + MSVC Build Tools 2022 14.44; vcvars64 from `C:\Program Files (x86)\Microsoft Visual Studio2\BuildTools`). POST_BUILD copies `d2rl-d2r-access.dll` + `third_party/prism/bin/` (prism.dll and its Wine bridges) into the game. PRISM v0.18.3 vendored in `third_party/prism/`.
 - **Mod install path:** `D:\games\steam\steamapps\common\Diablo II Resurrected\d2rloader\plugins\` (global) — D2RLoader zip extracted into the game folder, launch `D2RLoader.exe`.
   The loader is **three** files in the game root, all dated 2026-09-14: `D2RLoader.exe` (23,590,248), **`D2RCore.dll`** (18,345,304 — resolves the game pointers the widget and world readers depend on) and `d2rloader.mpq` (10,816,549). Both builds we have are kept outside the repo in `../loader-backups/` with their hashes and restore notes; **1.2.1-beta can no longer be downloaded**, that copy is the only one. Everything else in the root is the game's. Packaging the mod for someone else needs all three, plus `d2rloader/plugins/d2rl-d2r-access.dll`, `d2rloader/plugins/d2r-access/{prism.dll, sounds/item loop sounds/*.wav}` and a `d2rloader/config/d2rloader.toml` with the console enabled. Never ship `D2R.text.bin` (dumped game code, regenerated on first run).
-- **Run / test:** Steam D2R 3.3.93787 (app 2536520, Spanish) installed. D2RLoader 1.3.1-beta installed into the game folder 2026-09-26 (SHA-256 verified; 1.3.0-beta from 2026-09-17 kept in `../loader-backups/`). Start NVDA, launch `D2RLoader.exe` (Steam's Play button also does it: launch options `"<game>\D2RLoader.exe" %command%`, set 2026-09-25; see README). Loader config (`d2rloader/config/d2rloader.toml`): `enable_console = true` (Ctrl+` in-game), developer logs on with `widget_panels` + `extension_details`. Logs: `d2rloader/logs/d2rloader.log`. Offline/single-player only (online ban risk undocumented).
+- **Run / test:** Steam D2R 3.3.93787 (app 2536520, Spanish) installed. D2RLoader 1.4.0-beta installed into the game folder 2026-12-02 (SHA-256 verified; 1.3.1-beta and older kept in `../loader-backups/`). Start NVDA, launch `D2RLoader.exe` (Steam's Play button also does it: launch options `"<game>\D2RLoader.exe" %command%`, set 2026-09-25; see README). Loader config (`d2rloader/config/d2rloader.toml`): `enable_console = true` (Ctrl+` in-game), developer logs on with `widget_panels` + `extension_details`. Logs: `d2rloader/logs/d2rloader.log`. Offline/single-player only (online ban risk undocumented).
 
 ## Section status
 

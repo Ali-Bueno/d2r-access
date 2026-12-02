@@ -49,6 +49,12 @@ inline bool IsJumpThunk(std::span<const uint8_t> bytes) {
 	return bytes.size() >= 6 && (bytes[0] == 0xE9 || (bytes[0] == 0xFF && bytes[1] == 0x25));
 }
 
+// A function the loader took over whole: 1.4.0-beta moves the game's packet
+// handlers into D2RCore and leaves their bodies filled with int3.
+inline bool IsTrapFill(std::span<const uint8_t> bytes) {
+	return !bytes.empty() && std::all_of(bytes.begin(), bytes.end(), [](uint8_t byte) { return byte == 0xCC; });
+}
+
 inline void Append(std::string& list, uintptr_t rva) {
 	char text[20]{};
 	std::snprintf(text, sizeof(text), "%llX", static_cast<unsigned long long>(rva));
@@ -83,6 +89,17 @@ bool Verify(const D2RL::PluginContext* context, uintptr_t base, const Evidence (
 			if constexpr (requires { check.mayBeDetoured; }) {
 				if (check.mayBeDetoured && Detail::IsJumpThunk(bytes)) {
 					AsyncLog::InfoF(context, "[%s] The loader detours the function at RVA %llX; calling its replacement.", tag, static_cast<unsigned long long>(check.rva));
+					continue;
+				}
+			}
+			// A packet handler the loader re-implemented: the evidence it carried was
+			// which game function stores the packet's fields. When the body is gone and
+			// the loader's own code resolves that same function, the fields still land
+			// where the reader looks; the stores themselves keep their own checks.
+			if constexpr (requires { check.loaderCallee; }) {
+				if (check.loaderCallee != 0 && Detail::IsTrapFill(bytes) && CoreSlots::Calls(check.loaderCallee)) {
+					AsyncLog::InfoF(context, "[%s] The loader replaced the function at RVA %llX; its code calls RVA %llX.", tag,
+						static_cast<unsigned long long>(check.rva), static_cast<unsigned long long>(check.loaderCallee));
 					continue;
 				}
 			}

@@ -2,7 +2,7 @@
 # installer, then publish both as the latest GitHub release. See docs/test-releases.md.
 #Requires -Version 7
 param(
-	[string]$LoaderDir = (Join-Path $PSScriptRoot "..\..\loader-backups\1.3.1-beta"),
+	[string]$LoaderDir = (Join-Path $PSScriptRoot "..\..\loader-backups\1.4.0-beta"),
 	[string]$InstallerDir = (Join-Path $PSScriptRoot "..\..\..\..\tools\mod-installer"),
 	[string]$NewsFile,
 	# A numbered release (1.0, 1.0.1, 1.1): its tag, which the plugin speaks at start and the launcher's
@@ -96,6 +96,9 @@ try {
 	Remove-Item $stage, $zip, $installer -Recurse -Force -ErrorAction SilentlyContinue
 	Copy-Item (Join-Path $InstallerDir "target\release\installer.exe") $installer
 	foreach ($file in $loaderFiles) { Copy-Into (Join-Path $LoaderDir $file) (Join-Path $stage $file) }
+	# 1.4.0-beta's zip carries the loader's third-party notices; earlier builds had none.
+	$loaderNotices = Join-Path $LoaderDir "THIRD_PARTY_NOTICES.txt"
+	if (Test-Path $loaderNotices) { Copy-Into $loaderNotices (Join-Path $stage "licenses\d2rloader-THIRD_PARTY_NOTICES.txt") }
 	foreach ($dir in $loaderDirs) { New-Item -ItemType Directory (Join-Path $stage $dir) -Force | Out-Null }
 	foreach ($dll in $runtimeDlls) { Copy-Into (Join-Path $crt.FullName $dll) (Join-Path $stage $dll) }
 	Copy-Into (Join-Path $buildDir "D2RAccess.exe") (Join-Path $stage "D2RAccess.exe")

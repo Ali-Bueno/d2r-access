@@ -24,9 +24,9 @@ constexpr uint8_t PacketHandlerPrefix[] = {
 constexpr size_t PacketSize = 15;
 constexpr uint8_t PacketOpcode = 0x50;
 constexpr uint16_t CairnQuestId = 4;
-struct CodeCheck { uintptr_t rva; size_t size; uint64_t hash; };
+struct CodeCheck { uintptr_t rva; size_t size; uint64_t hash; uint64_t loaderCallee = 0; };
 constexpr CodeCheck NativeChecks[] {
-	{0x12CC30, 81, 0xA732112A62FFE554ULL}, // opcode 0x50 wrapper
+	{0x12CC30, 81, 0xA732112A62FFE554ULL, PacketHandlerRva}, // opcode 0x50 wrapper; on 1.4.0 the loader's calls the hooked dispatcher
 	{PacketHandlerRva, 283, 0x8F3407E4271E9F07ULL},
 	{0x245210, 30, 0x5C7E7CAECCAD2354ULL}, // client order setter
 };

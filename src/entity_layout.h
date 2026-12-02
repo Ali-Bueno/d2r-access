@@ -149,7 +149,10 @@ inline constexpr size_t MaxWarpNodes = 64;
 // (0xC17E0 reads the former, 0x9F2A0 the latter). Each key field is 40 bytes wide.
 inline constexpr size_t Levels = 0x1460, LevelCount = 0x1468, LevelStride = 0x18C, LevelNameKey = 0xFD, LevelWarpKey = 0x125;
 inline constexpr size_t MaxNameBytes = 128, MaxKeyBytes = 32, MaxLevelKeyBytes = LevelWarpKey - LevelNameKey;
-struct Evidence { uintptr_t rva; size_t size; uint64_t hash; };
+// `loaderCallee`: for a packet handler D2RLoader 1.4.0-beta re-implements in D2RCore, the game
+// function that stores the packet's fields; the check passes when the body is gone and the
+// loader resolves that function (`LayoutCheck::Verify`).
+struct Evidence { uintptr_t rva; size_t size; uint64_t hash; uint64_t loaderCallee = 0; };
 // What the game shows under a monster's name (monster_plate.h). A failure here
 // leaves names and everything else as they were; only the plate goes silent.
 inline constexpr uintptr_t EnchantmentNames = 0x1CDD580, ChampionKinds = 0x1CDD4F0;
@@ -233,7 +236,7 @@ inline constexpr Evidence RosterChecks[] = {
 	{0x136570, 70, 0x2AA4002801742ACCULL}, // party id +0x5A, 0xFFFF unless shared
 	{0x136440, 9, 0x9BF63A17A72DC4C4ULL}, // level id +0x5C
 	{0x136450, 17, 0x7C306C78E1D0987BULL}, // X/Y +0x60/+0x64
-	{0x12DE30, 15, 0xFC497D047C5051D3ULL}, // packet 0x90 handler: unit id, X, Y
+	{0x12DE30, 15, 0xFC497D047C5051D3ULL, 0x139420}, // packet 0x90 handler: unit id, X, Y
 	{0x139420, 63, 0x9562FD5F4034BD6BULL}, // stores the 0x90 position at +0x60/+0x64
 	{0x480AD0, 461, 0x4E34945C8B6B454EULL}, // server: unit path X/Y, sent beyond 50 subtiles
 	{0xD286C, 561, 0x3BE9A00FE07BA259ULL}, // automap marker: same party, unit not loaded, same layer
@@ -244,10 +247,10 @@ inline constexpr Evidence RosterChecks[] = {
 inline constexpr size_t RosterLife = 0x4C, RosterCorpses = 0x78, CorpseNodeId = 0, CorpseNodeNext = 8;
 inline constexpr size_t MaxRosterCorpses = 16; // server cap: 0x42C5D7 skips creating a 16th
 inline constexpr Evidence RosterCorpseChecks[] = {
-	{0x12DE10, 29, 0x9C1AF17D2B65342BULL}, // packet 0x7F: party flag, life word +2
+	{0x12DE10, 29, 0x9C1AF17D2B65342BULL, 0x139460}, // packet 0x7F: party flag, life word +2
 	{0x139460, 1066, 0x8E9FE84BC7E56B4CULL}, // stores life +0x4C and level +0x5C
 	{0x1364A0, 144, 0xE34E738B8459B339ULL}, // life getter +0x4C
-	{0x12E1B0, 23, 0x417C2D277B098B63ULL}, // packet 0x8E: assign or unassign
+	{0x12E1B0, 23, 0x417C2D277B098B63ULL, 0x136800}, // packet 0x8E: assign or unassign
 	{0x136800, 305, 0x84D2F1F985B870FCULL}, // assign: corpse id node on the owner's +0x78
 	{0x138150, 198, 0x1ADC6CE0B4205817ULL}, // unassign
 };
@@ -274,8 +277,9 @@ inline constexpr Evidence CorpseChecks[] = {
 	{0x34A360, 165, 0xCC327F6CEB48B813ULL}, // inventory pointer, including owner wrapper
 	{0x388BA0, 100, 0xB5FBC7641E1D7F3AULL}, // inventory magic and link ID
 	{0xCE8F0, 344, 0xFBF8C68D0D6D122AULL}, // corpse mode and displayed name
-	{0x4B2C8A, 1679, 0x5F479D4462F948A0ULL}, // pickup compares link ID with player ID
-	{0x12D7E0, 66, 0x8C76B7E4ADFCAF4FULL}, // packet 0x74: owner and corpse ids
+	{0x4B2C8A, 1679, 0x5F479D4462F948A0ULL, 0xFF910}, // pickup compares link ID with player ID; on 1.4.0 the
+	// loader owns pickup, and the link ID the reader compares is still set by 0xFF910
+	{0x12D7E0, 66, 0x8C76B7E4ADFCAF4FULL, 0xFF910}, // packet 0x74: owner and corpse ids
 	{0xFF910, 431, 0x00E34CF334B2272AULL}, // 0x74 sets the corpse inventory's link ID
 };
 // A dead monster's corpse a Necromancer's skills can take (core rule 0x33FBE0):

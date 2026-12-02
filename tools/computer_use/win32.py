@@ -119,7 +119,7 @@ def game_windows(pid=None):
             return True
         try:
             info = describe(hwnd)
-            if Path(info['exe']).name.lower() in {'d2rloader.exe', 'd2r.exe'} and info['title'] == 'Diablo II: Resurrected':
+            if Path(info['exe']).name.lower() in {'d2rloader.exe', 'd2r.exe'} and info['title'] in {'Diablo II: Resurrected', 'D2RLoader'}:  # 1.4.0-beta titles the window D2RLoader
                 found.append(info)
         except (OSError, RuntimeError):  # a window can disappear during enumeration
             pass

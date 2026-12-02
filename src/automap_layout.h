@@ -64,7 +64,7 @@ inline constexpr Evidence Checks[] = {
 	{0x334E80, 29, 0x43364C815BD95622ULL},  // client pixels -> subtile (the game's inverse)
 	{0x34AF60, 77, 0x12069A74134BCDDFULL},  // unit client X: path +0x08
 	{0x34AFB0, 77, 0x15A58BBDC556E0DBULL},  // unit client Y: path +0x0C
-	{0xD4310, 583, 0x71F0D4E407787591ULL},  // updater: throttle, LevelDefs Layer, near-room reveal
+	{0xD4310, 583, 0x79763FAD22B7E52BULL},  // updater: throttle, LevelDefs Layer, near-room reveal; 1.4.0-beta nops its Tracy zones
 	{0xD5710, 2246, 0xE03806FB818930F6ULL}, // .ma loader: four groups, origin 1
 	{0x34D540, 115, 0x739E5EE8B9101DE5ULL}, // static path: subtile at +0x10/+0x14, client at +0x08/+0x0C
 	{0x334E00, 27, 0x1B2DB48CB7B17318ULL},  // subtile -> client pixels

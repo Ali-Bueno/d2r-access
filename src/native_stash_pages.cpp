@@ -15,8 +15,12 @@ namespace {
 struct Evidence { uintptr_t rva; size_t size; uint64_t hash; };
 constexpr Evidence Checks[]{{0x23BCF0, 1505, 0x0606B958AEEBD4E8ULL}};
 constexpr uintptr_t HandlerCallRva = 0x23C2A8;
-constexpr size_t BodySize = 317;
-constexpr uint64_t BodyHash = 0x11116ABEB33A3AAAULL;
+// The loader body, one per D2RCore build. 1.4.0-beta (D2RCore RVA 0x23EAD0, 332 bytes) has the same
+// arguments, getter calls at the same offsets and the same page fields; only its last store of the
+// tab id became a call (2026-12-02, disassembly against 1.3.1).
+struct Body { size_t size; uint64_t hash; };
+constexpr Body KnownBodies[]{{317, 0x11116ABEB33A3AAAULL}, {332, 0x68230689BFCD8A22ULL}};
+constexpr size_t MaxBodySize = 332;
 // Inside that body: indirect calls to the page-count and season getters.
 constexpr uintptr_t CountCallOffset = 0x2B, SeasonCallOffset = 0x3D;
 // Panel fields: current page per season (0 current, 1 previous), 8 bytes each.
@@ -77,8 +81,13 @@ bool Initialize(const D2RL::PluginContext* context) {
 		if (!slot || !NativeMemory::Peek(slot, target)) return false;
 	}
 	// Refuse an unfamiliar loader body rather than guess its arguments.
-	std::array<uint8_t, BodySize> bytes{};
-	if (!target || !NativeMemory::Copy(target, bytes.data(), bytes.size()) || LayoutCheck::Hash(bytes) != BodyHash) {
+	std::array<uint8_t, MaxBodySize> bytes{};
+	bool known = false;
+	for (const Body& body : KnownBodies) {
+		known = known || (target && NativeMemory::Copy(target, bytes.data(), body.size)
+			&& LayoutCheck::Hash(std::span<const uint8_t>(bytes.data(), body.size)) == body.hash);
+	}
+	if (!known) {
 		AsyncLog::Warn(context, "[stash-pages] Page command replacement differs; shared page keys unavailable.");
 		return false;
 	}

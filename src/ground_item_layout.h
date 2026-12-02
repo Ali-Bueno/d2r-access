@@ -50,7 +50,7 @@ inline constexpr Evidence Checks[] = {
 	{0x314110, 105, 0x6A64666C1906405DULL},
 	{0x300A90, 67, 0xBC5C7D366A355A3BULL},
 	{0x9A1B0, 651, 0x67A9431E258E9F3DULL},
-	{0x293CC0, 2207, 0x605DCE341B5674CBULL},
+	{0x293CC0, 2207, 0x600F27931F280633ULL}, // 1.4.0-beta: the code copy loops over 4 bytes at +0x80 (4-char item codes); offsets unchanged
 	{0x34A0E0, 47, 0x05F93D9EFDC375A1ULL},
 	{0x2F5020, 147, 0xEF955B08A436F777ULL, true}, // UNIT_GetStat: called, and detoured by 1.3.0-beta
 };
