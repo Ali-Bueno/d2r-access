@@ -2,13 +2,13 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## Loader 1.4.0-beta — every reader verified at start, packaged (2026-12-02)
+## Loader 1.4.0-beta + SDK 0.4.0 — verified live, packaged (2026-12-02)
 
 Released 2026-12-02 (changelog: d2rloader.net/changelog.html). In `../loader-backups/1.4.0-beta/`
 with hashes; installed; `tools/test-release.ps1` packages it (`-NoPublish`: 146 tests pass,
-`build/test-release/D2RAccess.zip`, 36 entries, SHA-256 `daa0ac22…`; not published). Saves backed
+`build/test-release/D2RAccess.zip`, 36 entries, SDK 0.4.0 build; not published). Saves backed
 up first to `../save-backups/2026-12-02-before-loader-1.4.0`. The plugin then moved to SDK 0.4.0 /
-ABI 5 (`docs/decisions.md`): builds, 146 tests pass, not yet started live (the user was recording). The window is titled `D2RLoader` now
+ABI 5 (`docs/decisions.md`); the loader logs it as `ABI 5`. The window is titled `D2RLoader` now
 (`tools/computer_use/win32.py` accepts both).
 
 | Reader | On 1.4.0 (found with `tools/layout_fingerprints.py` and a disassembly diff) |
@@ -18,11 +18,16 @@ ABI 5 (`docs/decisions.md`): builds, 146 tests pass, not yet started live (the u
 | Eclipse 0x12CB50, cairn 0x12CC30, roster 0x12DE30/0x12DE10/0x12E1B0, corpse 0x12D7E0/0x4B2C8A | the loader took these over (bodies all `int3`) and its D2RCore resolves the game stores they called (0x3525C0, 0x232EA0, 0x139420, 0x139460, 0x136800, 0xFF910; 1.3.1 resolved none). New `loaderCallee` rule in `LayoutCheck::Verify` + `CoreSlots::Calls` |
 | Stash page keys | loader body moved to D2RCore 0x23EAD0 (332 bytes), same arguments, getters and page fields; second known body |
 
-All verified in the log at start, game 3.4.95041 (3 runs, 2026-12-02 10:41–10:50). Not played in a game.
+All verified in the log at start, game 3.4.95041 (SDK 0.2.0: 3 runs, 10:41–10:50; SDK 0.4.0: 11:55,
+48 readers, only the transient UI pump warning). In a game (yarkey, Kurast Docks, 11:56–12:05): a
+dropped key announced and heard (`[items] nearby`, `key.wav`) and picked up again; own corpse in the
+scanner; shared stash Alt+PageUp/Down and Ctrl+Shift+PageUp/Down said every page; Ctrl+T, Ctrl+O and
+Ctrl+PageUp/Down answer, so the loader's Ctrl (Show Item Ranges) does not get in the way. The first
+key presses after loading went to the controller-to-keyboard switch, as before.
 
-**Next step:** start the SDK 0.4.0 build once (every reader verified, keys work; the installed
-plugin is still the SDK 0.2.0 build from d38437b, as is the packaged zip), then a game on 1.4.0: ground items heard, cairn scroll order, stash page keys, and whether
-the loader's Ctrl (Show Item Ranges) gets in the way of the mod's Ctrl keys; then publish.
+**Next step:** publish on request (tester news: TCP/IP needs everyone on 1.4.0; extended saves do not
+go back to 1.3.1 without a backup). Cairn scroll order is verified at start only (needs Act I Stony
+Field); then the SDK 0.4.0 APIs one at a time, server command observers first.
 
 ## The throne room's entrance — release 1.0.28 (2026-12-02)
 
