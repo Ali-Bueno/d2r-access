@@ -249,3 +249,11 @@ second within `ForgetConfirmMs` (3 s) forgets, since it cannot be undone.
 Tested: `exploration-tests` `ForgetLevel` (the other levels kept; after a forget the archive holds
 only rooms seen since and all its places). Live 2026-11-21, the Blood Moor: the first press asked,
 the second forgot, and Ctrl+O then said 1% explored.
+
+**The automap's rooms too (2026-12-02, PR #12).** A tester (2026-11-30) found the scanner kept its
+explored list and `h` found nothing unexplored after a forget: rooms the game's automap had drawn
+still counted as charted, and the automap cannot be undrawn. The forget now records the level's
+drawn rooms (`g_unchartedByForget` in `terrain_service.cpp`); `HideForgotten` drops them from the
+charted list until the player stands in them again, so the scanner, `h`, the walk planner and
+Ctrl+O's percentage follow. The record clears with a new game, when the automap starts blank. Not
+run live yet.
