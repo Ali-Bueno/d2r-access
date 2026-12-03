@@ -578,6 +578,7 @@ inline constexpr Table koKR {
 	.teleportNothing = "순간이동할 대상이 선택되지 않음",
 	.teleportClose = "%s 바로 여기 있음",
 	.teleportNoGround = "%s 쪽으로 빈 땅이 없음",
+	.teleportStill = "순간이동으로 이동하지 않음",
 	.detourThrough = "%s, %s 경유",
 	.itemsApartOn = "쉼표와 마침표: 떨어진 아이템만",
 	.itemsApartOff = "쉼표와 마침표: 아이템과 사물",

@@ -16,6 +16,9 @@ The column name is "*IsInside" (the leading "*" is D2's own txt convention for
 an engine-ignored/comment column, still present as real data) -- looked up by
 that exact header text, never assumed to be at a fixed index.
 
+It carries Levels.txt Teleport too: 0 refuses the skill, 2 lets it only where nothing stands
+between the player and the aim (SKILLS_SrvDo027_Teleport, docs/teleport.md).
+
 Stdlib only. Usage (run from the repo root):
     python tools\\gen_level_flags.py
 """
@@ -26,7 +29,7 @@ import argparse
 import sys
 from pathlib import Path
 
-REQUIRED_COLUMNS = ("Id", "Name", "DrlgType", "LevelType", "*IsInside")
+REQUIRED_COLUMNS = ("Id", "Name", "DrlgType", "LevelType", "*IsInside", "Teleport")
 
 
 def load_rows(levels_txt: Path) -> list[dict[str, str]]:
@@ -134,6 +137,7 @@ def main() -> int:
             "town": int(row["Id"]) == towns.get(int(row["Act"])),
             "levelType": int(row["LevelType"]),
             "act": int(row["Act"]),
+            "teleport": int(row["Teleport"]),
         })
     entries.sort(key=lambda e: e["id"])
 
@@ -160,13 +164,14 @@ def main() -> int:
     lines.append("\tbool town;        // the lowest non-zero Id of its Levels.txt Act")
     lines.append("\tint32_t levelType; // Levels.txt LevelType: the LvlTypes.txt row, its tile set")
     lines.append("\tint32_t act;       // Levels.txt Act, 0 for Act I")
+    lines.append("\tint32_t teleport;  // Levels.txt Teleport: 0 refused, 1 anywhere, 2 only with nothing between")
     lines.append("};")
     lines.append("")
     lines.append("inline constexpr LevelFlags LevelFlagsTable[] = {")
     for e in entries:
         name_comment = f" // {escape_c_string(e['name'])}" if e["name"] else ""
         lines.append(
-            f"\t{{ {e['id']}, {e['drlgType']}, {'true' if e['inside'] else 'false'}, {'true' if e['town'] else 'false'}, {e['levelType']}, {e['act']} }},{name_comment}"
+            f"\t{{ {e['id']}, {e['drlgType']}, {'true' if e['inside'] else 'false'}, {'true' if e['town'] else 'false'}, {e['levelType']}, {e['act']}, {e['teleport']} }},{name_comment}"
         )
     lines.append("};")
     lines.append("")
@@ -177,7 +182,7 @@ def main() -> int:
     lines.append("")
     lines.append("// No level with this id exists in Levels.txt: {} for drlgType/inside is not a")
     lines.append("// valid Levels.txt value, so it can't be mistaken for a real row.")
-    lines.append("inline constexpr LevelFlags UnknownLevel{ -1, -1, false, false, -1, -1 };")
+    lines.append("inline constexpr LevelFlags UnknownLevel{ -1, -1, false, false, -1, -1, -1 };")
     lines.append("")
     lines.append("inline constexpr const LevelFlags& FindLevelFlags(int32_t id) {")
     lines.append("\tfor (const auto& entry : LevelFlagsTable) {")
@@ -223,7 +228,7 @@ def main() -> int:
     from collections import Counter
     drlg_counts = Counter(e["drlgType"] for e in entries)
 
-    print(f"[gen-level-flags] {len(entries)} levels read from {levels_txt.relative_to(repo_root)}")
+    print(f"[gen-level-flags] {len(entries)} levels read from {levels_txt}")
     print(f"[gen-level-flags] inside: {inside_count}, outside: {len(entries) - inside_count}")
     print(f"[gen-level-flags] DrlgType counts: {dict(sorted(drlg_counts.items()))}")
     print(f"[gen-level-flags] critters: {', '.join(code for _, code in critters)}")

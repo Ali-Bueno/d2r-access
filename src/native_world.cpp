@@ -238,7 +238,7 @@ bool ReadPlayer(uintptr_t player, uint32_t playerId, uint64_t session, int level
 	output.bodyPattern = pattern;
 	output.walkingMask = static_cast<uint16_t>(detail.movementMask);
 	std::vector<uintptr_t> pending{room};
-	size_t copied = 0;
+	size_t copied = 0, nearCount = 1; // the player's room and its near list lead `pending`
 	detail.stage = "collision-grid";
 	for (size_t i = 0; i < pending.size(); ++i) {
 		Radar::RoomGrid grid;
@@ -248,6 +248,7 @@ bool ReadPlayer(uintptr_t player, uint32_t playerId, uint64_t session, int level
 		}
 		if (copied + grid.cells.size() > MaxCopiedCells) break;
 		copied += grid.cells.size();
+		grid.nearPlayer = i < nearCount;
 		output.rooms.push_back(std::move(grid));
 		uintptr_t neighbors = 0;
 		uint32_t count = 0;
@@ -257,6 +258,7 @@ bool ReadPlayer(uintptr_t player, uint32_t playerId, uint64_t session, int level
 		for (size_t n = 0; n < count && pending.size() < MaxRooms; ++n) {
 			if (rooms[n] && std::find(pending.begin(), pending.end(), rooms[n]) == pending.end()) pending.push_back(rooms[n]);
 		}
+		if (i == 0) nearCount = pending.size();
 	}
 	RemovePlayerPresence(output, detail);
 	detail.stage = "player-cell";

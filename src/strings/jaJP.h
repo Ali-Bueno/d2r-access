@@ -578,6 +578,7 @@ inline constexpr Table jaJP {
 	.teleportNothing = "テレポート先が選ばれていません",
 	.teleportClose = "%sはすぐそこです",
 	.teleportNoGround = "%sの方向に空いた地面がありません",
+	.teleportStill = "テレポートで移動しませんでした",
 	.detourThrough = "%s、%s経由",
 	.itemsApartOn = "カンマとピリオド：落ちているアイテムのみ",
 	.itemsApartOff = "カンマとピリオド：アイテムとオブジェクト",

@@ -578,6 +578,7 @@ inline constexpr Table ruRU {
 	.teleportNothing = "Не выбрана цель для телепортации",
 	.teleportClose = "%s прямо здесь",
 	.teleportNoGround = "Нет свободной земли в сторону %s",
+	.teleportStill = "Телепорт не переместил вас",
 	.detourThrough = "%s, через: %s",
 	.itemsApartOn = "Запятая и точка: только выпавшие предметы",
 	.itemsApartOff = "Запятая и точка: предметы и объекты",

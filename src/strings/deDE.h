@@ -578,6 +578,7 @@ inline constexpr Table deDE {
 	.teleportNothing = "Nichts als Teleportziel gewählt",
 	.teleportClose = "%s ist direkt hier",
 	.teleportNoGround = "Kein freier Boden in Richtung %s",
+	.teleportStill = "Die Teleportation hat dich nicht bewegt",
 	.detourThrough = "%s, über %s",
 	.itemsApartOn = "Komma und Punkt: nur fallen gelassene Gegenstände",
 	.itemsApartOff = "Komma und Punkt: Gegenstände und Objekte",

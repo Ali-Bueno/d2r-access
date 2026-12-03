@@ -578,6 +578,7 @@ inline constexpr Table ptBR {
 	.teleportNothing = "Nada selecionado para teleportar",
 	.teleportClose = "%s está bem aqui",
 	.teleportNoGround = "Sem chão livre na direção de %s",
+	.teleportStill = "O teleporte não moveu você",
 	.detourThrough = "%s, passando por %s",
 	.itemsApartOn = "Vírgula e ponto: só itens caídos",
 	.itemsApartOff = "Vírgula e ponto: itens caídos e objetos",

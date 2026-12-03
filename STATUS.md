@@ -2,6 +2,25 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Teleport aimed as the server lands it — 2026-12-02 (not released)
+
+Amends the 1.0.28 Teleport aim (below). 146 tests pass; built, deployed on loader 1.4.0-beta and
+run live 2026-12-02 17:14-17:16 (Black Marsh): 17 casts, every one moved the player
+([teleport](docs/teleport.md#run-live-2026-12-02-1714-1716-black-marsh)). The user's runs of 2026-12-02 (Tamoe
+Highland, Black Marsh) found three faults: casts refused past 50 on one axis, short hops along a
+river bank, and casts with Teleport's sound that left the player in place (aim two rooms away).
+
+| Item | State | Where |
+|---|---|---|
+| The server's rule | READ in D2MOO: the packet drops a cast past 50 on either axis; the target's room is the caster's or one on its near list (`DUNGEON_GetRoomAtPosition`), else the cast goes off and the player stays; the landing is the body's cross with 0x1C09, else a ring search up to 50; Levels.txt Teleport 0 refuses, 2 wants a clear trace | [teleport](docs/teleport.md#the-servers-rule-read-in-d2moo-2026-12-02) |
+| A or W with Teleport in that hand | done: the cell nearest the scanner's thing in the whole square of 48 on either axis, in a near room (`RoomGrid::nearPlayer`), where the body lands (`TeleportAim::Lands`), with the server's trace in Duriel's Lair (`TeleportAim::ClearLine`, `LevelFlags::teleport`); an area border aimed at its crossing, as the walk does | [teleport](docs/teleport.md#toward-the-scanners-thing-2026-11-29) |
+| A cast that does not move the player | done: read 1.5 s later, "Teleport did not move you" | same |
+| `level_flags.h` | regenerated with Levels.txt Teleport: identical but for the new column (1 everywhere but Null 0, Duriel's Lair 2) | `tools/gen_level_flags.py` |
+| An F key with Quick Cast on | todo: still the corner; the pointer's ground cell has to be found and held | same |
+| Charges spent by a refused cast | not measured | same |
+
+**Next step:** the quick-cast aim. Duriel's Lair (`ClearLine`) is not run live yet.
+
 ## Loader 1.4.0-beta + SDK 0.4.0 — release 1.0.29 (2026-12-02)
 
 Released 2026-12-02 (changelog: d2rloader.net/changelog.html). In `../loader-backups/1.4.0-beta/`

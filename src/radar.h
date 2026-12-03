@@ -117,6 +117,9 @@ struct RoomGrid {
 	int x = 0, y = 0, width = 0, height = 0;
 	std::vector<uint16_t> cells;
 	bool visited = false; // the player has stood in this room (exploration memory)
+	// The player's room or one on its near list (RoomNear): the only rooms the game finds a Teleport's
+	// target in (DUNGEON_GetRoomAtPosition, docs/teleport.md). True where no live read says otherwise.
+	bool nearPlayer = true;
 };
 // Whether the cell `dx`,`dy` off the body's centre is part of the body, as the
 // game's footprint dispatch (0x364C70 / 0x366D40) has it: pattern 0 is a point,

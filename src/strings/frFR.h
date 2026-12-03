@@ -578,6 +578,7 @@ inline constexpr Table frFR {
 	.teleportNothing = "Rien de sélectionné vers où se téléporter",
 	.teleportClose = "%s est juste ici",
 	.teleportNoGround = "Pas de sol libre vers %s",
+	.teleportStill = "La téléportation ne t'a pas déplacé",
 	.detourThrough = "%s, en passant par %s",
 	.itemsApartOn = "Virgule et point : objets au sol seulement",
 	.itemsApartOff = "Virgule et point : objets au sol et éléments à utiliser",

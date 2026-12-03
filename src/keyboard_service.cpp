@@ -24,6 +24,7 @@
 #include "footstep_service.h"
 #include "footsteps.h"
 #include "game_text_reader.h"
+#include "generated/level_flags.h"
 #include "generated/skill_attacks.h"
 #include "ground_item_service.h"
 #include "route_legs.h"
@@ -218,7 +219,8 @@ std::atomic<int> g_testX{0}, g_testY{0};
 struct TeleportShot { Position offset; std::string label; double range = 0; };
 std::mutex g_teleportMutex;
 std::vector<TeleportShot> g_teleportQueue;
-struct TeleportSent { bool active = false; uint64_t at = 0; Position from{}, aim{}; std::string label; };
+// `aimed`: a cast of the A or W key (CastTeleport), whose staying put is said.
+struct TeleportSent { bool active = false; uint64_t at = 0; Position from{}, aim{}; std::string label; bool aimed = false; };
 TeleportSent g_teleportSent;
 // Whether the game was in play at the last update. Out of play the keys that
 // act on the world are left to the game, so A still opens the character screen
@@ -1646,13 +1648,18 @@ void CastTeleport(const Lifecycle& state, Hand hand) {
 	if (!BeaconService::Offered(target, state.level)) { ScreenReader::Speak(strings.teleportNothing, true); return; }
 	Radar::World world;
 	if (!NativeWorld::Read(state.player, state.session, state.level, world)) { ScreenReader::Speak(strings.unavailable, true); return; }
-	const auto aim = TeleportAim::Toward(world, target.position);
+	// An area border is aimed at where it is crossed, as a walk heads for it (BorderOf).
+	if (ZoneTransitions::Crosses(target)) (void)BeaconService::PlaceBorder(state.player, state.session, state.level, world, target);
+	// Levels.txt Teleport: Duriel's Lair lets it only with nothing between (docs/teleport.md).
+	const auto aim = TeleportAim::Toward(world, target.position, Generated::FindLevelFlags(state.level).teleport);
 	const char* outcome = aim.outcome == TeleportAim::Outcome::Aim ? "aim" : aim.outcome == TeleportAim::Outcome::Close ? "close" : "no ground";
-	AsyncLog::InfoF(g_context, "[teleport] toward %s at %.0f,%.0f from %.0f,%.0f: %s %.0f,%.0f", target.name.c_str(),
-		target.position.x, target.position.y, world.player.x, world.player.y, outcome, aim.aim.x, aim.aim.y);
+	AsyncLog::InfoF(g_context, "[teleport] toward %s at %.0f,%.0f from %.0f,%.0f: %s %.0f,%.0f (%+.0f,%+.0f), %.0f left of %.0f",
+		target.name.c_str(), target.position.x, target.position.y, world.player.x, world.player.y, outcome, aim.aim.x, aim.aim.y,
+		aim.aim.x - world.player.x, aim.aim.y - world.player.y, Distance(aim.aim, target.position), Distance(world.player, target.position));
 	if (aim.outcome == TeleportAim::Outcome::Close) { ScreenReader::Speak(Format(strings.teleportClose, target.name.c_str()), true); return; }
 	if (aim.outcome == TeleportAim::Outcome::NoGround) { ScreenReader::Speak(Format(strings.teleportNoGround, target.name.c_str()), true); return; }
-	(void)NativeActions::SkillAt(hand, aim.aim);
+	if (NativeActions::SkillAt(hand, aim.aim))
+		g_teleportSent = {true, GetTickCount64(), world.player, aim.aim, "toward " + target.name, true};
 }
 
 void BeginFight(const D2RL::PluginContext* context, const Lifecycle& state, Hand hand, uint64_t now) {
@@ -2623,6 +2630,7 @@ void TeleportProbe(const Lifecycle& state, uint64_t now) {
 		const double beside = (world.player.x - sent.from.x) * -uy + (world.player.y - sent.from.y) * ux;
 		AsyncLog::InfoF(g_context, "[teleport] %s: landed %.0f,%.0f; moved %.1f of %.1f asked; along %.1f, beside %.1f, %.1f from the aim; level %d",
 			sent.label.c_str(), world.player.x, world.player.y, moved, asked, along, beside, off, state.level);
+		if (sent.aimed && moved < TeleportAim::MinHop && world.level == state.level) ScreenReader::Speak(Strings::Current().teleportStill, false);
 		return;
 	}
 	TeleportShot shot;

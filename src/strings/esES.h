@@ -578,6 +578,7 @@ inline constexpr Table esES {
 	.teleportNothing = "No hay nada seleccionado para teletransportarse",
 	.teleportClose = "%s está justo aquí",
 	.teleportNoGround = "No hay suelo libre hacia %s",
+	.teleportStill = "El teletransporte no te ha movido",
 	.detourThrough = "%s, pasando por %s",
 	.itemsApartOn = "Coma y punto: solo objetos caídos",
 	.itemsApartOff = "Coma y punto: objetos caídos y cosas que usar",
