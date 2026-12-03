@@ -2,9 +2,10 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## Shift+O forgets the automap's rooms too — 2026-12-02 (not released)
+## Shift+O forgets the automap's rooms too — release 1.0.30 (2026-12-02)
 
-Merged as PR #12 together with the Teleport aim (#13): 146 tests pass on SDK 0.4.0, not run live.
+Merged as PR #12 together with the Teleport aim (#13); released together as 1.0.30 (146 tests pass,
+zip SHA-256 `52259600…`, news `../tester-news-1.0.30.txt`). Not run live.
 After a forget, rooms the automap had drawn on that level no longer count as explored until the player
 stands in them (`g_unchartedByForget` in `src/terrain_service.cpp`); the scanner, `h`, the walk
 planner and the overview's percentage follow; cleared with a new game.
@@ -12,7 +13,7 @@ planner and the overview's percentage follow; cleared with a new game.
 **Next step:** a tester's run: forget a half-explored level, then `h` and the scanner's unexplored
 category list its drawn rooms again.
 
-## Teleport aimed as the server lands it — 2026-12-02 (not released)
+## Teleport aimed as the server lands it — release 1.0.30 (2026-12-02)
 
 Amends the 1.0.28 Teleport aim (below). 146 tests pass; built, deployed on loader 1.4.0-beta and
 run live 2026-12-02 17:14-17:16 (Black Marsh): 17 casts, every one moved the player
