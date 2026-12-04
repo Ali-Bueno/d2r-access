@@ -318,6 +318,7 @@ add_executable(D2RAccess WIN32
 	launcher/launcher_main.cpp
 	launcher/launcher_logic.cpp
 	launcher/launcher_log.cpp
+	launcher/launcher_ocr.cpp
 	launcher/launcher_speech.cpp
 	launcher/launcher_system.cpp
 	launcher/launcher_update.cpp
@@ -328,7 +329,13 @@ add_executable(D2RAccess WIN32
 )
 target_include_directories(D2RAccess PRIVATE launcher src "${PRISM_DIR}/include")
 target_compile_definitions(D2RAccess PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
-target_link_libraries(D2RAccess PRIVATE shell32 ole32 advapi32 user32 winhttp bcrypt)
+target_link_libraries(D2RAccess PRIVATE shell32 ole32 advapi32 user32 winhttp bcrypt gdi32 oleaut32 runtimeobject delayimp)
+# The WinRT libraries of its OCR load only when it runs, so a system without them still starts the launcher.
+set(D2R_ACCESS_WINRT_DLLS api-ms-win-core-winrt-l1-1-0.dll api-ms-win-core-winrt-error-l1-1-1.dll)
+list(TRANSFORM D2R_ACCESS_WINRT_DLLS PREPEND "/DELAYLOAD:" OUTPUT_VARIABLE D2R_ACCESS_WINRT_DELAYLOAD)
+target_link_options(D2RAccess PRIVATE ${D2R_ACCESS_WINRT_DELAYLOAD})
+list(JOIN D2R_ACCESS_WINRT_DLLS "\",\"" D2R_ACCESS_WINRT_NAMES)
+set_property(SOURCE launcher/launcher_ocr.cpp APPEND PROPERTY COMPILE_DEFINITIONS "D2R_ACCESS_WINRT_DLLS=\"${D2R_ACCESS_WINRT_NAMES}\"")
 # The launcher's own release tag; empty in a development build, which never updates itself.
 set_property(SOURCE launcher/launcher_update.cpp APPEND PROPERTY COMPILE_DEFINITIONS "D2R_ACCESS_RELEASE=\"${D2R_ACCESS_RELEASE}\"")
 set_target_properties(D2RAccess PROPERTIES

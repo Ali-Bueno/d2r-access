@@ -3,6 +3,7 @@
 #include "launcher_download.h"
 #include "launcher_install.h"
 #include "launcher_log.h"
+#include "launcher_logic.h"
 #include "launcher_speech.h"
 #include "launcher_system.h"
 #include "speech_strings.h"
@@ -10,7 +11,6 @@
 
 #include <windows.h>
 
-#include <cstdio>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -35,13 +35,6 @@ constexpr const wchar_t* WorkFolder       = L"D2RAccessUpdate";
 constexpr const wchar_t* TarRelative      = L"\\tar.exe";
 constexpr const wchar_t* ExtractedFolder  = L"files";
 constexpr const wchar_t* BackupFolder     = L"backup";
-
-std::string Format(const char* pattern, const char* first, const char* second = "") {
-	const int size = std::snprintf(nullptr, 0, pattern, first, second);
-	std::string text(static_cast<std::size_t>(size > 0 ? size : 0), '\0');
-	std::snprintf(text.data(), text.size() + 1, pattern, first, second);
-	return text;
-}
 
 std::optional<Manifest> LatestManifest() {
 	std::string body;

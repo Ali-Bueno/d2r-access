@@ -1,5 +1,6 @@
 #include "launcher_log.h"
 #include "launcher_logic.h"
+#include "launcher_ocr.h"
 #include "launcher_speech.h"
 #include "launcher_system.h"
 #include "launcher_update.h"
@@ -202,18 +203,48 @@ std::optional<Sys::Process> StartGame(Client client, const std::wstring& gameFol
 	}
 }
 
+// What the player is doing with the game window during the validation.
+struct Player {
+	bool seenGame = false; // the game had the focus once: from then on only the player moves it
+	bool away     = false; // in another program after that, so no key is pressed and none is brought forward
+	bool hinted   = false;
+};
+
+// Says the account-linking screen: the address and the code, spelled (docs/launcher.md, "Account linking").
+void SayLinkPrompt(const LinkPrompt& prompt) {
+	const Strings::Table& text = Strings::Current();
+	Speech::SayOverFocus(prompt.code.empty() ? Format(text.launcherLinkPromptNoCode, prompt.url.c_str())
+	                                         : Format(text.launcherLinkPrompt, prompt.url.c_str(), SpellCode(prompt.code).c_str()));
+}
+
 // Presses Escape on a schedule until Settings.json shows a new date and the presses have passed the
-// title screen, the game exits or the time runs out.
+// title screen, the game exits or the time runs out. A link screen read by OCR stops the presses.
 Wait WaitForNewDate(const Sys::Process& game, const std::wstring& settingsPath, std::optional<std::uint64_t> before) {
-	const std::uint64_t deadline = Sys::NowMs() + WaitTimeoutMs;
-	std::optional<std::uint64_t> lastPress, changedAt, firstPressAfter;
-	int pressesAfter = 0;
+	const std::uint64_t start = Sys::NowMs();
+	std::uint64_t activeMs = 0, lastTick = start; // the time the launcher itself waited, the player's own not counted
+	std::optional<std::uint64_t> lastPress, changedAt, firstPressAfter, lastRead;
+	std::optional<LinkPrompt> link;
+	int  linkMissed   = 0;
+	int  pressesAfter = 0;
 	bool held      = false;
 	bool announced = false;
 	bool refused   = false;
+	Player player;
 	Wait result;
 	for (;;) {
 		const std::uint64_t now = Sys::NowMs();
+		const HWND window       = Sys::FindMainWindow(game.id);
+		const bool front        = Sys::ForegroundProcess() == game.id;
+		player.seenGame         = player.seenGame || front;
+		const bool away         = player.seenGame && !front && Sys::ForegroundProcess() != 0;
+		if (away != player.away) {
+			player.away = away;
+			Log::Line(away ? "the player left the game window: no key pressed" : "the player is back in the game window");
+			if (away && !link) Speech::Say(Strings::Current().launcherPaused);
+			if (!away && link) SayLinkPrompt(*link);
+		}
+		if (!away && !link) activeMs += now - lastTick;
+		lastTick = now;
 		if (!changedAt) {
 			const auto text = Sys::ReadTextFile(settingsPath);
 			if (DateChanged(before, text ? ParseLastOnline(*text) : std::nullopt)) {
@@ -231,27 +262,47 @@ Wait WaitForNewDate(const Sys::Process& game, const std::wstring& settingsPath, 
 			}
 		}
 		if (Sys::HasExited(game)) { result = changedAt ? Wait::Validated : Wait::GameExited; break; }
-		if (!changedAt && now >= deadline) { result = Wait::Timeout; break; }
+		if (!changedAt && (activeMs >= WaitTimeoutMs || now - start >= PlayerWaitLimitMs)) { result = Wait::Timeout; break; }
+		if (!changedAt && front && !held && window && (!lastRead || now - *lastRead >= ReadScreenPeriodMs) && Ocr::Available()) {
+			lastRead = now;
+			const auto lines  = Ocr::ReadWindow(window);
+			const auto prompt = lines ? FindLinkPrompt(*lines) : std::nullopt;
+			if (prompt && prompt != link) {
+				Log::Line(std::format("account-linking screen: {}, code {}", prompt->url, prompt->code.empty() ? "not read" : "read"));
+				link = prompt;
+				SayLinkPrompt(*link);
+			}
+			linkMissed = prompt || !lines ? 0 : linkMissed + 1;
+			if (link && linkMissed >= LinkGoneReadings) {
+				Log::Line("account-linking screen closed");
+				link.reset();
+			}
+		}
+		if (!changedAt && !link && !player.hinted && front && activeMs >= ScreenHintAfterMs) {
+			Speech::Say(Strings::Current().launcherScreenHint);
+			player.hinted = true;
+		}
 		switch (NextKeyAction(now, lastPress, held)) {
 		case KeyAction::Press:
-			if (const HWND window = Sys::FindMainWindow(game.id)) {
-				Sys::BringToForeground(window);
-				// Never press into another program when Windows refused to bring the game forward.
-				if (GetForegroundWindow() != window) {
-					if (!refused) Log::Line("Windows did not bring the game forward; no key pressed");
-					refused = true;
-					break;
-				}
-				if (changedAt && ++pressesAfter == 1) firstPressAfter = now;
-				if (!announced) {
-					// Said once the game has the focus, so the screen reader's window title does not cut it.
-					Speech::SayOverFocus(Strings::Current().launcherValidating);
-					announced = true;
-				}
-				Sys::SetEscapeDown(true);
-				held      = true;
-				lastPress = now;
+			// Escape could dismiss the link screen; the player's other window never gets a key.
+			if (link || away || !window) break;
+			if (!front) Sys::BringToForeground(window);
+			// Never press into another program when Windows refused to bring the game forward.
+			if (Sys::ForegroundProcess() != game.id) {
+				if (!refused) Log::Line("Windows did not bring the game forward; no key pressed");
+				refused = true;
+				break;
 			}
+			player.seenGame = true;
+			if (changedAt && ++pressesAfter == 1) firstPressAfter = now;
+			if (!announced) {
+				// Said once the game has the focus, so the screen reader's window title does not cut it.
+				Speech::SayOverFocus(Strings::Current().launcherValidating);
+				announced = true;
+			}
+			Sys::SetEscapeDown(true);
+			held      = true;
+			lastPress = now;
 			break;
 		case KeyAction::Release:
 			Sys::SetEscapeDown(false);

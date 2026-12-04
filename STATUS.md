@@ -2,6 +2,17 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Account linking read, the launcher's focus left alone — not released (2026-12-04)
+
+A tester's Steam account not linked to Battle.net: the validation showed the game's link screen
+(code + `blizzard.com/link`), unreadable, and the launcher pulled the focus back every 1.5 s, so no
+browser could be used. Now the game is brought forward only until it has had the focus once; a player
+elsewhere pauses the presses and the timeout. Windows OCR reads the link screen and says the address
+and the spelled code ([launcher](docs/launcher.md#account-linking)). Verified live: OCR of the real
+game, a `--validate` run with a switch to another window. Not seen: the link screen itself.
+
+**Next step:** the tester's run with an unlinked account: the code heard right, linked, validated.
+
 ## Shift+O forgets the automap's rooms too — release 1.0.30 (2026-12-02)
 
 Merged as PR #12 together with the Teleport aim (#13); released together as 1.0.30 (146 tests pass,

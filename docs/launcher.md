@@ -45,8 +45,14 @@ Shipped in the game folder next to `D2R.exe` and `D2RLoader.exe`. Sources: `laun
    `D2R.exe` or the game's own launcher exe only opens the Battle.net app, reported 2026-11-03):
    wait up to 90 s for the `D2R.exe` it launches and open it by name. None: an error box (install
    or update the game in Battle.net first, or validate by hand: Play, main menu, close), then step 6.
-5. Every 250 ms read `Settings.json`; every 1.5 s focus the game window and hold Escape 600 ms
-   (SendInput, scan code). Escape never activates Play at the main menu. When the date changes, the
+5. Every 250 ms read `Settings.json`; every 1.5 s hold Escape 600 ms in the game window
+   (SendInput, scan code). The window is brought forward only until it has had the focus once: from
+   then on a player in another program is left there (a tester could not reach a browser to link
+   their account, 2026-12-03), no key is pressed, "validation paused" is said once, and the time spent
+   away does not count toward the timeout (whole wait capped at 15 min, `PlayerWaitLimitMs`). Back in
+   the game, the presses resume. With the game in front, no date and no link screen after 45 s of the
+   launcher's own waiting, a sentence says a screen may need the player's screen-reader OCR
+   ("Account linking" below). Escape never activates Play at the main menu. When the date changes, the
    presses go on until two of them have reached the game and 5 s have passed since the first
    (`AfterNewDate`), so the title screen is passed and the online main menu is up; then release,
    `WM_CLOSE`, wait 10 s, `TerminateProcess`, speak "License validated" and start the loader. When no
@@ -61,7 +67,7 @@ Shipped in the game folder next to `D2R.exe` and `D2RLoader.exe`. Sources: `laun
    save, Blizzard and Battle.net folders, and no Blizzard registry key changed. Verified live
    2026-11-16 with `--validate`: date 17 s after `D2R.exe` started, 4 presses and 5.8 s later the game
    closed, the loader reached the main menu with no modal.
-6. Timeout (120 s), the game exiting by itself, or any start failure: close the game. Date 20-30 days
+6. Timeout (120 s of the launcher's own waiting), the game exiting by itself, or any start failure: close the game. Date 20-30 days
    old: speak that the game starts anyway and start the loader. 30 days or more, or no date at all:
    speak to check the internet and try again; no loader.
 
@@ -102,16 +108,46 @@ elsewhere (perhaps an older install; not known). Since then any `Settings.json` 
 "First Time" and the date, and no `steam_appid.txt`: marked, the appid written from the manifest, the
 date 16 s after `D2R.exe` started, the loader started, one launcher run.
 
-Not covered: a Steam account never linked to Battle.net (the game's `AccountLinkingModal`, a code to
-type at a web address) and an account that never accepted the EULA (`EULAModal`, Accept / Cancel).
-Both are online-only, need the player, and could not be reproduced on the user's account.
+Not covered: an account that never accepted the EULA (`EULAModal`, Accept / Cancel): online-only,
+needs the player, not reproducible on the user's account; only the 45 s hint of Flow 5 points at it.
+
+## Account linking
+
+A Steam account never linked to Battle.net gets the game's `AccountLinkingModal` during the
+validation (reported by a tester 2026-12-03): title, description, a code and a web address
+(`blizzard.com/link`), then OK. Layout `game-data/global/ui/Layouts/AccountLinkingModalHD.json`: the
+`UserCode` box sits right on the `Url` box; strings `AccountLinkingRequestTitle`/`AccountLinkingRequest`
+in `local/lng/strings/ui.json`; code and address are filled at run time. The game is unmodded there,
+so the plugin cannot read it: the launcher reads the window with Windows' own OCR
+(`launcher_ocr.cpp`, `Windows.Media.Ocr` through C++/WinRT, no shipped DLL).
+
+- Every 2 s while the date has not changed, the game is in front and Escape is not held: GDI copy of
+  the client area from the screen (shrunk to `OcrEngine::MaxImageDimension`), recognized with the
+  user-profile languages, else `en-US`. `FindLinkPrompt` (`launcher_logic.cpp`, tested): the line
+  holding `/link` or `blizzard.com`, spaces dropped (OCR reads "BATTLE. NET"); the code is the line
+  right above it when only letters, digits and dashes (4–16), upper-cased; otherwise empty and the
+  sentence says to read the code with the screen reader's OCR.
+- Seen: said once with the code spelled; again when the code changes or the player comes back to the
+  game. No Escape while it is up (it could dismiss the modal), the 120 s timeout does not run. Gone
+  after two readings without it; the presses resume.
+- The WinRT libraries (`api-ms-win-core-winrt-l1-1-0`, `…-winrt-error-l1-1-1`) are delay-loaded
+  (`CMakeLists.txt`), loaded first with `__HrLoadAllImportsForDll`; OCR is off under Wine
+  (`Sys::UnderWine`), without them, or with no recognizer language: logged `OCR: …`, the flow runs as
+  before with the 45 s hint. `CoIncrementMTAUsage` keeps the multithreaded apartment for the process:
+  C++/WinRT caches the engine's factory, and a reading after the apartment ended crashed (seen
+  2026-12-04).
+- Verified live 2026-12-04 (Steam copy, windowed 1706x960): about 70 ms a reading; the logos give no
+  text, then "CONECTANDO CON BATTLE. NET", the main menu's buttons and its quit box are read. A
+  `--validate` run with the player switched to another window for 14 s: logged left / back, no focus
+  taken, date and loader as before. The link screen itself not seen: the user's account is linked.
 
 ## Constants
 
 `launcher/launcher_logic.h`: `ValidateAfterDays` 20, `OfflineLimitDays` 30, `EscapeHoldMs` 600,
 `EscapePeriodMs` 1500, `PollMs` 250, `WaitTimeoutMs` 120000, `CloseWaitMs` 10000, `KillWaitMs` 5000,
 `SteamTimeoutMs` 60000, `GameAppearTimeoutMs` 90000, `PressesPastTitle` 2, `MenuSettleMs` 5000,
-`PastTitleTimeoutMs` 30000. `launcher_main.cpp`: `BattleNetLaunch`.
+`PastTitleTimeoutMs` 30000, `ReadScreenPeriodMs` 2000, `LinkGoneReadings` 2, `ScreenHintAfterMs` 45000,
+`PlayerWaitLimitMs` 900000. `launcher_main.cpp`: `BattleNetLaunch`.
 
 ## Log
 

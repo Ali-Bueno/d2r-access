@@ -1,6 +1,8 @@
 #include "launcher_logic.h"
 
+#include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cwctype>
 #include <limits>
 
@@ -186,6 +188,63 @@ KeyAction NextKeyAction(std::uint64_t now, std::optional<std::uint64_t> lastPres
 AfterDate AfterNewDate(std::uint64_t now, std::uint64_t changed, int presses, std::optional<std::uint64_t> firstPress) {
 	if (presses >= PressesPastTitle && firstPress && now - *firstPress >= MenuSettleMs) return AfterDate::MenuReached;
 	return now - changed >= PastTitleTimeoutMs ? AfterDate::NoPress : AfterDate::Wait;
+}
+
+namespace {
+
+// blizzard.com/link, reported by a tester 2026-12-03; either half is enough when OCR misreads the other.
+constexpr std::string_view LinkMarks[] = {"/link", "blizzard.com"};
+constexpr std::size_t MinCodeLength = 4, MaxCodeLength = 16;
+
+std::string WithoutSpaces(std::string_view text) {
+	std::string result;
+	for (const char c : text) if (!std::isspace(static_cast<unsigned char>(c))) result += c;
+	return result;
+}
+
+// An OCR line that can be the code: letters, digits and dashes only, upper-cased.
+std::optional<std::string> AsCode(std::string_view line) {
+	std::string code = WithoutSpaces(line);
+	std::size_t alphanumerics = 0;
+	for (char& c : code) {
+		const auto byte = static_cast<unsigned char>(c);
+		if (std::isalnum(byte)) ++alphanumerics;
+		else if (c != '-') return std::nullopt;
+		c = static_cast<char>(std::toupper(byte));
+	}
+	if (alphanumerics < MinCodeLength || alphanumerics > MaxCodeLength) return std::nullopt;
+	return code;
+}
+
+}
+
+std::optional<LinkPrompt> FindLinkPrompt(const std::vector<std::string>& lines) {
+	for (std::size_t i = 0; i < lines.size(); ++i) {
+		std::string url = WithoutSpaces(lines[i]);
+		std::string lower = url;
+		for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+		if (std::ranges::none_of(LinkMarks, [&](std::string_view mark) { return lower.find(mark) != std::string::npos; })) continue;
+		LinkPrompt prompt{std::move(lower), {}};
+		if (i > 0) prompt.code = AsCode(lines[i - 1]).value_or("");
+		return prompt;
+	}
+	return std::nullopt;
+}
+
+std::string SpellCode(std::string_view code) {
+	std::string spelled;
+	for (const char c : code) {
+		if (!spelled.empty()) spelled += ' ';
+		spelled += c;
+	}
+	return spelled;
+}
+
+std::string Format(const char* pattern, const char* first, const char* second) {
+	const int   size = std::snprintf(nullptr, 0, pattern, first, second);
+	std::string text(static_cast<std::size_t>(size > 0 ? size : 0), '\0');
+	std::snprintf(text.data(), text.size() + 1, pattern, first, second);
+	return text;
 }
 
 }

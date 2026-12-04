@@ -246,6 +246,12 @@ void BringToForeground(HWND window) {
 	if (attached) AttachThreadInput(ownThread, foregroundThread, FALSE);
 }
 
+DWORD ForegroundProcess() {
+	DWORD process = 0;
+	if (const HWND window = GetForegroundWindow()) GetWindowThreadProcessId(window, &process);
+	return process;
+}
+
 void PostCloseToWindows(DWORD processId) {
 	EnumWindows(PostCloseIfOwned, static_cast<LPARAM>(processId));
 }

@@ -129,6 +129,25 @@ void PastTitle() {
 
 }
 
+void LinkScreen() {
+	const std::vector<std::string> modal = {"Battle.net Account Linking", "SteamPlayer",
+		"To link to your Battle.net account, please visit this website and enter the code.", "ab3x 9kq2", "blizzard.com/link"};
+	const auto prompt = FindLinkPrompt(modal);
+	Check(prompt && prompt->url == "blizzard.com/link" && prompt->code == "AB3X9KQ2", "the address and the code right above it, upper-cased");
+	Check(FindLinkPrompt({"ABCD-1234", "https:// Blizzard.com/ Link"}) == LinkPrompt{"https://blizzard.com/link", "ABCD-1234"}, "OCR spaces are dropped, dashes kept");
+	Check(FindLinkPrompt({"To link to your Battle.net account, visit this website.", "blizzard.com/Iink"}) == LinkPrompt{"blizzard.com/iink", ""},
+	      "a misread path still finds the site; no code line gives an empty code");
+	Check(FindLinkPrompt({"SteamPlayer", "To link, visit this website and enter the code.", "blizzard.com/link"})->code.empty(),
+	      "a missed code never takes the player's name above the description");
+	Check(FindLinkPrompt({"ABC", "blizzard.com/link"})->code.empty(), "too short for a code");
+	Check(!FindLinkPrompt({"Press any key", "Battle.net Account Linking", "Diablo II: Resurrected"}), "no address, no link screen");
+	Check(!FindLinkPrompt({}), "nothing read");
+	Check(SpellCode("AB3-X") == "A B 3 - X", "one character at a time");
+	Check(SpellCode("").empty(), "nothing to spell");
+	Check(Format("go to %s, code %s", "a.com", "X Y") == "go to a.com, code X Y", "both values");
+	Check(Format("stays on %s", "1.0") == "stays on 1.0", "one value");
+}
+
 int main() {
 	SettingsDate();
 	NoStore();
@@ -138,6 +157,7 @@ int main() {
 	Arguments();
 	KeySchedule();
 	PastTitle();
+	LinkScreen();
 	FirstRunMark();
 	SteamLibrary();
 	Passed();

@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 // Pure decisions of the D2RAccess launcher; no Win32 here so tests run without the game.
 // Why the launcher exists: docs/launcher.md.
@@ -88,5 +89,27 @@ inline constexpr std::uint64_t PastTitleTimeoutMs = 30'000; // from the new date
 enum class AfterDate { Wait, MenuReached, NoPress };
 // Once the date changed at `changedMs`: whether the presses that reached the game since have passed the title.
 AfterDate AfterNewDate(std::uint64_t nowMs, std::uint64_t changedMs, int presses, std::optional<std::uint64_t> firstPressMs);
+
+// While the date has not changed, the game window is read this often, never during a press (docs/launcher.md, "Account linking").
+inline constexpr std::uint64_t ReadScreenPeriodMs = 2'000;
+inline constexpr int           LinkGoneReadings   = 2;        // the link screen counts as closed after this many readings without it
+inline constexpr std::uint64_t ScreenHintAfterMs  = 45'000;   // with the game in front and no date: a screen may need the player
+inline constexpr std::uint64_t PlayerWaitLimitMs  = 900'000;  // the whole wait, however long the player spends elsewhere or linking
+
+// The account-linking screen as read: the web address, and the code when it could be told apart.
+struct LinkPrompt {
+	std::string url;
+	std::string code;
+	bool operator==(const LinkPrompt&) const = default;
+};
+// The game's AccountLinkingModal among OCR lines, top to bottom: the address line holds "/link" or
+// "blizzard.com", the code is the line right above it when made only of letters, digits and dashes
+// (the layout's UserCode box sits on the Url box: game-data AccountLinkingModalHD.json).
+std::optional<LinkPrompt> FindLinkPrompt(const std::vector<std::string>& lines);
+// The code one character at a time, so a screen reader spells it.
+std::string SpellCode(std::string_view code);
+
+// A pattern with up to two %s.
+std::string Format(const char* pattern, const char* first, const char* second = "");
 
 }

@@ -54,6 +54,8 @@ std::optional<std::string>  BattleNetProductDb();
 // The process' top-level visible window, if it has one yet.
 HWND FindMainWindow(DWORD processId);
 void BringToForeground(HWND window);
+// The process of the window in front; 0 when none is (a focus change in progress).
+DWORD ForegroundProcess();
 void PostCloseToWindows(DWORD processId);
 void SetEscapeDown(bool down);
 
