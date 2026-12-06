@@ -2,17 +2,18 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## An item left in hand said in play — 2026-12-05 (not released)
+## An item left in hand said in play — release 1.0.32 (2026-12-05)
 
 A tester's email: A on items and D on NPCs stopped mid-session, through restarts; an item was in hand,
 and the game keeps it through Save and Exit (measured live). Now said in play on entering a game and
 on closing the inventory with it, and again when D reaches its target
 ([keyboard play](docs/keyboard-play.md#an-item-left-in-hand-said-in-play--2026-12-05)). 146 tests pass;
 built, deployed, heard in the log live. Reply sent to the tester (asked for logs; they confirmed the
-item in hand). Also run live: issue #9's tutorial panel (below) and a `--validate` run (#8).
+item in hand; they most likely quit holding it). Also run live: issue #9's tutorial panel (below) and a
+`--validate` run (#8). Released as 1.0.32 (146 tests pass, zip SHA-256 `8827e590…`, news
+`../tester-news-1.0.32.txt`); the tester was told the game keeps the item in hand and the mod now says it.
 
-**Next step:** release when the user asks; tell the tester the game keeps the item in hand and the
-mod now says it.
+**Next step:** D on an NPC with an item in hand, heard live (not run yet).
 
 ## Account linking read, the launcher's focus left alone — release 1.0.31 (2026-12-04)
 
