@@ -29,7 +29,14 @@ std::optional<uint32_t> FilledSockets(uintptr_t unit);
 // `wholeLevel` reads every loaded room of the player's level, not only the
 // player's room and its neighbours: the scanner's reach, and the reach of what
 // follows a thing the scanner named (the user, 2026-09-28).
-bool Read(uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits = false, bool levelBearings = false, bool wholeLevel = false, bool townNpcs = false);
+//
+// `questBosses` adds the kill quests' bosses from the level's presets while their
+// switch is on (quest_bosses.h): for the scanner, the beacon and the quest loops.
+bool Read(uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits = false, bool levelBearings = false, bool wholeLevel = false, bool townNpcs = false, bool questBosses = false);
+// The kill quests' bosses listed and marked with the quest sound; on by default (a tester,
+// 2026-12-06). docs/quest-bosses.md
+bool QuestBossesListed();
+void SetQuestBossesListed(bool on);
 // Ids of the monsters every Read since the last call found dying or dead.
 std::vector<uint32_t> TakeDeadMonsters();
 // The monster corpses a skill can take that the last Read found in the player's
@@ -48,7 +55,7 @@ UsableCorpses LastUsableCorpses();
 std::optional<uint32_t> LastPlayerClass();
 // Factored for tests over constructed native memory.
 // `roster` is the first party roster entry; zero skips distant party members.
-bool ReadPlayer(uintptr_t player, uintptr_t tables, uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits = false, bool levelBearings = false, bool includeCorpse = true, bool includePlayers = true, uintptr_t roster = 0, bool wholeLevel = false, bool townNpcs = false);
+bool ReadPlayer(uintptr_t player, uintptr_t tables, uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits = false, bool levelBearings = false, bool includeCorpse = true, bool includePlayers = true, uintptr_t roster = 0, bool wholeLevel = false, bool townNpcs = false, bool questBosses = false);
 // Every party roster entry with the corpse ids the client lists for it; false
 // when unreadable or unverified. The second form is factored for tests.
 bool ReadRosterCorpses(uint32_t playerId, std::vector<CorpseMemory::Owner>& owners);

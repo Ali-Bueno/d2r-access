@@ -2,6 +2,7 @@
 #include <D2RLPlugin/api.h>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 // The LvlPrest map (one DS1 file) a room was cut from, and where it lies.
 // Guarded reads only; nothing is retained. docs/places.md#the-map-under-the-player
@@ -27,4 +28,7 @@ bool Available();
 // The map of the active room `activeRoom` (a Room1); false for an outdoor
 // filler cell, which no map owns, or when anything is unreadable.
 bool Read(uintptr_t activeRoom, Map& output, Trace* trace = nullptr);
+// Every map the player's level is cut from, once each, its rooms built or not; false when the
+// level's room list is unreadable. Outdoor filler cells hold none.
+bool ReadLevel(uintptr_t activeRoom, std::vector<Map>& output);
 }

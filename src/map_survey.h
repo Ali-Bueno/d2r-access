@@ -147,7 +147,7 @@ std::vector<Landmark> Survey(const Radar::World& world, const Navigation::Grid& 
 // every other container among them (the user, 2026-09-28), enemies and other
 // players read live because they move, and player corpses, which the corpse
 // memory keeps level-wide. Items on the ground are read on their own.
-struct Scene { std::vector<EntityRadar::Entity> landmarks, enemies, players, corpses, townNpcs; };
+struct Scene { std::vector<EntityRadar::Entity> landmarks, enemies, players, corpses, townNpcs, questBosses; };
 Scene Split(std::vector<EntityRadar::Entity> entities);
 
 // A landmark the level's layout puts in the same place in every game on the

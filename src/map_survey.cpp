@@ -285,7 +285,8 @@ bool KnownLine(const Radar::World& world, Radar::Position target, double distanc
 Scene Split(std::vector<EntityRadar::Entity> entities) {
 	Scene scene;
 	for (auto& entity : entities) {
-		if (entity.category == EntityRadar::Category::Enemy) scene.enemies.push_back(std::move(entity));
+		if (entity.questBoss) scene.questBosses.push_back(std::move(entity));
+		else if (entity.category == EntityRadar::Category::Enemy) scene.enemies.push_back(std::move(entity));
 		else if (entity.category == EntityRadar::Category::Player) scene.players.push_back(std::move(entity));
 		else if (entity.category == EntityRadar::Category::Corpse) scene.corpses.push_back(std::move(entity));
 		else if (entity.kind == EntityRadar::Kind::Npc && entity.placeId) scene.townNpcs.push_back(std::move(entity));

@@ -141,10 +141,10 @@ double HalfFootprint(const EntityRadar::Entity& entity) {
 	return side > 1 ? (side - 1) / 2.0 : 0;
 }
 // Following another player leads through rooms this player has not explored, as full
-// assistance does: the user asked for it on 2026-09-26. So does a town NPC listed unseen.
+// assistance does: the user asked for it on 2026-09-26. So does a town NPC or quest boss listed unseen.
 bool Unrestricted(const EntityRadar::Entity& entity) {
 	return NavigationMode::FullAssistance() || entity.category == EntityRadar::Category::Player
-		|| (MapSurveyService::TownNpcsEverywhere() && entity.kind == EntityRadar::Kind::Npc && entity.placeId);
+		|| (MapSurveyService::TownNpcsEverywhere() && entity.kind == EntityRadar::Kind::Npc && entity.placeId) || entity.questBoss;
 }
 Beacon::Settings SettingsFor(const EntityRadar::Entity& entity) {
 	Beacon::Settings settings = g_settings;
@@ -557,7 +557,7 @@ bool Refresh(Target& target, const Lifecycle& state, uint64_t now) {
 	const bool exit = target.entity.kind == EntityRadar::Kind::Exit && target.entity.placeId != 0;
 	// As far as the scanner reads: what it named may be rooms away.
 	const bool townNpc = target.entity.kind == EntityRadar::Kind::Npc && target.entity.placeId != 0;
-	if (!NativeEntities::Read(state.player, state.session, entities, exit, exit, true, townNpc)) return false;
+	if (!NativeEntities::Read(state.player, state.session, entities, exit, exit, true, townNpc, target.entity.questBoss)) return false;
 	for (const auto& entity : entities)
 		if (EntityRadar::SameTarget(entity, target.entity)) {
 			target.entity = entity;

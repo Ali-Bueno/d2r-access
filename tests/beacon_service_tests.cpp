@@ -172,7 +172,7 @@ bool Read(uint32_t, uint64_t, GroundItems::Snapshot&) { return false; }
 bool ReadLevel(uint32_t, uint64_t, GroundItems::Snapshot&) { return false; }
 }
 namespace D2RAccess::NativeEntities {
-bool Read(uint32_t, uint64_t, std::vector<EntityRadar::Entity>& output, bool, bool, bool, bool) {
+bool Read(uint32_t, uint64_t, std::vector<EntityRadar::Entity>& output, bool, bool, bool, bool, bool) {
 	output = nativeEntities;
 	return entitiesReadable;
 }

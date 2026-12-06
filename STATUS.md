@@ -2,6 +2,19 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Quest bosses on the quest sound — built (2026-12-06)
+
+A tester: Radament, the Countess, Izual and Nihlathak have no quest sound (only the Scroll chest
+does). The server-side read cannot help (an unvisited boss room holds no unit); the map presets
+can't (a maze's far maps hold no presets yet, measured); the map each room is cut from can. Seven
+kill-quest bosses are now listed in the quest category and loop the quest cue at their spawn until
+loaded, while the quest is open; Ctrl+S `quest-bosses` (on). [Quest bosses](docs/quest-bosses.md).
+147 tests pass; deployed. Live: the Arcane Sanctuary found the Summoner's spawn on arrival (quest
+done on yarkey, so not listed).
+
+**Next step:** a character with an open boss quest: the entry listed, looping, silent once the
+boss loads, dropped after the kill.
+
 ## An item left in hand said in play — release 1.0.32 (2026-12-05)
 
 A tester's email: A on items and D on NPCs stopped mid-session, through restarts; an item was in hand,

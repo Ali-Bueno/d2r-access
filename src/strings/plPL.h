@@ -303,6 +303,8 @@ inline constexpr Table plPL {
 	.durabilityAlertsOff = "Komunikaty wytrzymałości: wyłączone",
 	.townNpcsEverywhereOn = "Postacie i wyjścia w mieście widoczne z każdego miejsca",
 	.townNpcsEverywhereOff = "Postacie i wyjścia w mieście widoczne po zobaczeniu",
+	.questBossesOn = "Bossowie zadań widoczni z dźwiękiem zadania",
+	.questBossesOff = "Bossowie zadań niewidoczni",
 	.unexploredSpreadOn = "Niezbadane obszary wymieniane po jednym w każdym kierunku",
 	.unexploredSpreadOff = "Niezbadane obszary wymieniane od najbliższego",
 	.unexploredEverywhereOn = "Wszystkie niezbadane obszary wymieniane, także dalekie",

@@ -11,8 +11,10 @@
 #include "native_level_areas.h"
 #include "native_level_exits.h"
 #include "preset_map_layout.h"
+#include "native_preset_map.h"
 #include "town_npcs.h"
 #include "npc_spawn_rules.h"
+#include "quest_bosses.h"
 #include "cairn_stones.h"
 #include "tomb_symbols.h"
 #include "quest_seals.h"
@@ -396,6 +398,66 @@ void AddTownNpcs(uintptr_t room, uintptr_t level, const std::vector<uintptr_t>& 
 		if (!NpcName(tables, monster).empty()) summary += " " + std::to_string(monster) + "x" + std::to_string(count);
 	{ std::lock_guard lock(g_townPresetsMutex); g_townPresets = std::move(summary); g_goneTownNpcs = std::move(gone); }
 	TownNpcs::Merge(spawns, liveNpcs, [&](uint32_t monster) { return NpcName(tables, monster); }, entities);
+}
+std::atomic<bool> g_questBosses{true};
+std::mutex g_questBossMutex;
+QuestBosses::Defeated g_questDefeated;
+uint64_t g_questBossLogSession = 0;
+std::unordered_set<std::string> g_questBossLogged; // each level's preset summary, logged once a game
+// A kill quest's boss among the loaded monsters: where it stands alive, or kept as
+// defeated for the rest of the game once seen dying or dead.
+void NoteQuestBoss(uintptr_t unit, uintptr_t room, uint64_t session, std::vector<QuestBosses::Live>& live) {
+	uint32_t classId = 0, mode = 0;
+	uintptr_t data = 0;
+	uint16_t rarity = 0;
+	if (!Peek(unit + UnitClass, classId) || std::none_of(QuestBosses::Bosses.begin(), QuestBosses::Bosses.end(),
+			[&](const QuestBosses::Boss& boss) { return boss.rows->monster == classId; })
+		|| !Peek(unit + UnitMode, mode)) return;
+	if (Peek(unit + UnitData, data) && data) (void)Peek(data + MonRarityFlags, rarity);
+	const auto boss = QuestBosses::LiveUnit(classId, (rarity & MonSuperUnique) != 0);
+	if (!boss) return;
+	if (mode == MonsterDeath || mode == MonsterDead) {
+		std::lock_guard lock(g_questBossMutex);
+		g_questDefeated.Note(session, *boss);
+	} else if (Radar::Position at; DynamicPosition(unit, room, at)) live.push_back({*boss, at});
+}
+// The kill quests' bosses this level's maps place, their rooms built or not (docs/quest-bosses.md).
+// The spawns are walked again at most this often: the level's maps do not change while the
+// player stays, and the walk covers every room of the level.
+constexpr uint64_t QuestBossSpawnRefreshMs = 2000;
+struct QuestBossSpawns { uint64_t session = 0, readMs = 0; uintptr_t level = 0; std::vector<QuestBosses::Spawn> spawns; };
+QuestBossSpawns g_questBossSpawns; // under g_questBossMutex
+void AddQuestBosses(uintptr_t room, uintptr_t level, const std::vector<QuestBosses::Live>& live, uint64_t session,
+	std::vector<EntityRadar::Entity>& entities) {
+	const auto name = [](size_t boss) { return UiText::Clean(Localization::Text(QuestBosses::Bosses[boss].rows->nameKey)); };
+	const auto defeated = [session](size_t boss) { return g_questDefeated.Has(session, boss); };
+	const uint64_t now = GetTickCount64();
+	std::lock_guard lock(g_questBossMutex);
+	auto& cached = g_questBossSpawns;
+	if (cached.session != session || cached.level != level || now - cached.readMs >= QuestBossSpawnRefreshMs) {
+		uint32_t levelId = 0;
+		std::vector<NativePresetMap::Map> maps;
+		// Towns hold Nihlathak's town marker; no kill quest's boss is in a town.
+		if (!Peek(level + LevelId, levelId) || Generated::FindLevelFlags(static_cast<int32_t>(levelId)).town
+			|| !NativePresetMap::ReadLevel(room, maps)) return;
+		std::vector<QuestBosses::MapPiece> pieces;
+		for (const auto& map : maps) pieces.push_back({map.path, map.tileX, map.tileY});
+		cached = {session, now, level, QuestBosses::Spawns(pieces)};
+		if (session != g_questBossLogSession) { g_questBossLogSession = session; g_questBossLogged.clear(); }
+		std::string summary;
+		for (const auto& spawn : cached.spawns) {
+			const int row = QuestBosses::Bosses[spawn.boss].questRow;
+			char text[160]{};
+			std::snprintf(text, sizeof(text), " %s at %.0f,%.0f (quest row %d %s)", QuestBosses::Bosses[spawn.boss].rows->nameKey,
+				spawn.position.x, spawn.position.y, row, QuestBosses::Open(NativeQuestFlags::Read(row)) ? "open" : "done");
+			summary += text;
+		}
+		if (!summary.empty() && g_logContext) {
+			summary = "[quest-bosses] level " + std::to_string(levelId) + " (" + std::to_string(maps.size()) + " maps):" + summary;
+			if (g_questBossLogged.insert(summary).second) AsyncLog::Info(g_logContext, summary.c_str());
+		}
+	}
+	QuestBosses::Add(cached.spawns, live, NativeQuestFlags::Read, defeated, name, entities);
 }
 // A player's corpse, own or another's: its inventory's link ID names the owner,
 // the same test the game's corpse pickup makes (docs/player-corpse-re.md). The
@@ -860,7 +922,7 @@ std::optional<uint32_t> FilledSockets(uintptr_t unit) {
 		|| !Peek(inventory + InventoryItemCount, count) || count > MaxSockets) return std::nullopt;
 	return count;
 }
-bool ReadPlayer(uintptr_t player, uintptr_t tablesAddress, uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits, bool levelBearings, bool includeCorpse, bool includePlayers, uintptr_t roster, bool wholeLevel, bool townNpcs) {
+bool ReadPlayer(uintptr_t player, uintptr_t tablesAddress, uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits, bool levelBearings, bool includeCorpse, bool includePlayers, uintptr_t roster, bool wholeLevel, bool townNpcs, bool questBosses) {
 	const NativeMemory::ReadScope scope;
 	output.clear();
 	uint32_t type = 0, id = 0;
@@ -914,6 +976,7 @@ bool ReadPlayer(uintptr_t player, uintptr_t tablesAddress, uint32_t playerId, ui
 	std::vector<EntityRadar::Entity> entities;
 	const auto pierce = PlayerPierce(player);
 	std::vector<TownNpcs::Live> liveNpcs;
+	std::vector<QuestBosses::Live> liveBosses;
 	std::vector<uint32_t> loadedPlayers; // any mode: the roster must not place a loaded unit again
 	std::unordered_set<uint32_t> pets;
 	if (const auto all = NativePets::All()) for (const auto& pet : *all) pets.insert(pet.id);
@@ -936,7 +999,7 @@ bool ReadPlayer(uintptr_t player, uintptr_t tablesAddress, uint32_t playerId, ui
 			if (!Peek(unit + UnitType, unitType)) { if (past) break; return false; }
 			if (uint32_t unitId = 0; unitType == GroundItemLayout::PlayerType && Peek(unit + UnitId, unitId)) loadedPlayers.push_back(unitId);
 			EntityRadar::Entity entity;
-			if (unitType == MonsterType) NoteDead(unit);
+			if (unitType == MonsterType) { NoteDead(unit); NoteQuestBoss(unit, candidateRoom, session, liveBosses); }
 			if (Radar::Position at; readCorpses && !past && unitType == MonsterType
 				&& UsableCorpse(unit, tablesAddress, tables.monsterCount, tables.monsters) && DynamicPosition(unit, candidateRoom, at))
 				if (uint32_t corpseId = 0; Peek(unit + UnitId, corpseId)) {
@@ -997,6 +1060,7 @@ bool ReadPlayer(uintptr_t player, uintptr_t tablesAddress, uint32_t playerId, ui
 	if (townNpcs && levelStruct)
 		AddTownNpcs(room, levelStruct, std::vector<uintptr_t>(rooms.begin(), rooms.begin() + ring), tables, liveNpcs, session,
 			roster && OthersInGame(roster, playerId), entities);
+	if (questBosses && g_questBosses && levelStruct) AddQuestBosses(room, levelStruct, liveBosses, session, entities);
 	if (includePlayers && roster && OthersInGame(roster, playerId)) ReadLoadedPlayers(rooms, level, playerId, loadedPlayers, entities);
 	if (uint32_t levelId = 0; includePlayers && roster && level && Peek(level + LevelId, levelId))
 		ReadRoster(roster, playerId, levelId, loadedPlayers, entities);
@@ -1020,13 +1084,15 @@ std::optional<uint32_t> LastPlayerClass() {
 	return playerClass == NoClass ? std::nullopt : std::optional<uint32_t>(playerClass);
 }
 
-bool Read(uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits, bool levelBearings, bool wholeLevel, bool townNpcs) {
+bool Read(uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>& output, bool distantExits, bool levelBearings, bool wholeLevel, bool townNpcs, bool questBosses) {
 	uintptr_t player = 0, tables = 0;
 	if (!g_base || !NativeGroundItems::RuntimeRoots(player, tables)) { output.clear(); return false; }
 	uintptr_t roster = 0;
 	if (g_rosterSupported && !Peek(g_base + RosterHead, roster)) roster = 0;
-	return ReadPlayer(player, tables, playerId, session, output, distantExits, levelBearings, g_corpsesSupported, g_playersSupported, roster, wholeLevel, townNpcs);
+	return ReadPlayer(player, tables, playerId, session, output, distantExits, levelBearings, g_corpsesSupported, g_playersSupported, roster, wholeLevel, townNpcs, questBosses);
 }
+bool QuestBossesListed() { return g_questBosses.load(); }
+void SetQuestBossesListed(bool on) { g_questBosses = on; }
 
 bool ReadLayout(uint32_t playerId, bool neighbours, NativeLevelExits::Layout& layout) {
 	const NativeMemory::ReadScope scope;

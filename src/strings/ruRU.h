@@ -303,6 +303,8 @@ inline constexpr Table ruRU {
 	.durabilityAlertsOff = "Оповещения о прочности: выключено",
 	.townNpcsEverywhereOn = "Жители и выходы города в списке из любой точки",
 	.townNpcsEverywhereOff = "Жители и выходы города в списке после встречи",
+	.questBossesOn = "Боссы заданий в списке со звуком задания",
+	.questBossesOff = "Боссы заданий не в списке",
 	.unexploredSpreadOn = "Неисследованные области по одной в каждом направлении",
 	.unexploredSpreadOff = "Неисследованные области от ближайшей",
 	.unexploredEverywhereOn = "Все неисследованные области, включая дальние",

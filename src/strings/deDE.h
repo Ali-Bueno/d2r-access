@@ -303,6 +303,8 @@ inline constexpr Table deDE {
 	.durabilityAlertsOff = "Haltbarkeitsansagen aus",
 	.townNpcsEverywhereOn = "Stadt-NPCs und Ausgänge überall in der Stadt gelistet",
 	.townNpcsEverywhereOff = "Stadt-NPCs und Ausgänge erst gelistet, wenn gesehen",
+	.questBossesOn = "Questbosse mit dem Questklang gelistet",
+	.questBossesOff = "Questbosse nicht gelistet",
 	.unexploredSpreadOn = "Unerkundete Gebiete abwechselnd nach Richtung aufgelistet",
 	.unexploredSpreadOff = "Unerkundete Gebiete nach Entfernung aufgelistet",
 	.unexploredEverywhereOn = "Alle unerkundeten Gebiete aufgelistet, auch entfernte",

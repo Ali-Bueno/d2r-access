@@ -303,6 +303,8 @@ inline constexpr Table zhTW {
 	.durabilityAlertsOff = "耐久度提示已關閉",
 	.townNpcsEverywhereOn = "城鎮NPC和出口在城內任何地方都會列出",
 	.townNpcsEverywhereOff = "城鎮NPC和出口見到後才列出",
+	.questBossesOn = "任務首領以任務音效列出",
+	.questBossesOff = "不列出任務首領",
 	.unexploredSpreadOn = "未探索區域按方向輪流列出",
 	.unexploredSpreadOff = "未探索區域按距離由近到遠列出",
 	.unexploredEverywhereOn = "列出所有未探索區域，包括遠處的",

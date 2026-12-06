@@ -303,6 +303,8 @@ inline constexpr Table enUS {
 	.durabilityAlertsOff = "Durability alerts off",
 	.townNpcsEverywhereOn = "Town NPCs and exits listed from anywhere in town",
 	.townNpcsEverywhereOff = "Town NPCs and exits listed once seen",
+	.questBossesOn = "Quest bosses listed with the quest sound",
+	.questBossesOff = "Quest bosses not listed",
 	.unexploredSpreadOn = "Unexplored areas listed one per direction in turn",
 	.unexploredSpreadOff = "Unexplored areas listed nearest first",
 	.unexploredEverywhereOn = "Every unexplored area listed, far ones included",

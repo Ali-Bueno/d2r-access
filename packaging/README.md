@@ -290,6 +290,7 @@ The in-game switches are in the Ctrl+S list (BACK+RB on the controller), in grou
 - **Weapon set number** (on): the weapon swap also says "Weapon set 1" or "2".
 - **Skill hotkeys** (on): on the keyboard, F1 to F8 say the skill they select, only when it changes.
 - **Town NPCs listed from anywhere in town** (on): every town NPC can be scanned and followed from anywhere in town, even before you have seen them.
+- **Quest bosses** (Navigation, on): Blood Raven, the Countess, Radament, the Summoner, Izual, Shenk and Nihlathak are in the scanner's quest category from anywhere in their level until their quest is done, even before you have seen them, and play the quest sound where they wait. Once the boss is near, its own enemy sound takes over; once it dies it leaves the list.
 - **Inventory edge bump** (on): a knock when the inventory cursor hits the edge, or leaves the backpack or its equipment slots for the vendor or stash.
 - **Silver items** (on): items whose name the game draws in silver (socketed or ethereal) say "silver" after the name, as magic items say "magic".
 - **Sockets and item level on the ground** are D2RLoader's own options, not this list's: with Show Ground Sockets and Display Item Levels on in its settings (the gear below Play, the Game tab), a ground item says them after its name, as "Gnarled Staff, silver, 52, Sockets: 2".

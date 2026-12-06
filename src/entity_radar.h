@@ -96,6 +96,7 @@ struct Entity {
 	std::string owner; // a town portal's owner as the game names them, empty for anything else (docs/portals.md)
 	bool ownCorpse = false; // the local player's own corpse, by its inventory's owner link (docs/player-corpse-re.md)
 	bool immobile = false; // a monster that never moves (Generated::ImmobileMonster): the auto-walk's wall
+	bool questBoss = false; // a kill quest's boss listed from the level's presets (docs/quest-bosses.md)
 };
 // A party roster entry's town portal unit ids (EntityLayout::RosterPortal / RosterRemotePortal).
 struct RosterPortals { std::string owner; uint32_t local = 0, remote = 0; };
@@ -131,6 +132,9 @@ inline bool QuestWay(uint32_t from, uint32_t to) {
 inline constexpr int TowerQuestRow = 5;
 inline constexpr uint16_t QuestStartedBits = 0x007C, QuestDoneBits = 0x8001;
 inline bool QuestRunning(uint16_t flags) { return (flags & QuestStartedBits) && !(flags & QuestDoneBits); }
+// A quest's goal met: bit 1 its reward pending, bit 13 its primary goal done (docs/quests.md).
+inline constexpr uint16_t QuestRewardPendingBit = 0x0002, QuestPrimaryGoalBit = 0x2000;
+inline constexpr uint16_t QuestGoalMetBits = QuestDoneBits | QuestRewardPendingBit | QuestPrimaryGoalBit;
 inline bool QuestSource(const Entity& entity) {
 	return (entity.kind == Kind::Object && (entity.questObject || entity.unreadTome))
 		|| (entity.kind == Kind::Exit && entity.category == Category::Quest);

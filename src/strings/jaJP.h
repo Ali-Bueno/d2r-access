@@ -303,6 +303,8 @@ inline constexpr Table jaJP {
 	.durabilityAlertsOff = "耐久度の通知 オフ",
 	.townNpcsEverywhereOn = "町のNPCと出口を町中どこからでも表示",
 	.townNpcsEverywhereOff = "町のNPCと出口は見つけてから表示",
+	.questBossesOn = "クエストボスをクエスト音付きで表示",
+	.questBossesOff = "クエストボスを表示しない",
 	.unexploredSpreadOn = "未探索のエリアを方向ごとに一つずつ表示",
 	.unexploredSpreadOff = "未探索のエリアを近い順に表示",
 	.unexploredEverywhereOn = "遠くも含め、すべての未探索エリアを表示",

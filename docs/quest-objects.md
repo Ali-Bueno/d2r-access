@@ -16,6 +16,9 @@ While an object below is still a quest step:
   statues, NPCs and chests (`EntityRadar::UseBefore`). Comma and full stop
   still choose anything.
 
+The bosses of kill quests (Blood Raven, the Countess, Radament, the Summoner, Izual, Shenk,
+Nihlathak) are listed and looped the same way from the level's maps: [quest bosses](quest-bosses.md).
+
 The quest-step modes come from `tools/gen_lootables.py` (`QUEST_MECHANISM_FNS`,
 read by `Generated::QuestMechanismStep`). In any other mode the object is an
 ordinary object if the game still lets it be selected, and gone if it doesn't.

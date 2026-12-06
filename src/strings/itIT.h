@@ -303,6 +303,8 @@ inline constexpr Table itIT {
 	.durabilityAlertsOff = "Annunci di durabilità: disattivo",
 	.townNpcsEverywhereOn = "PNG e uscite della città elencati ovunque",
 	.townNpcsEverywhereOff = "PNG e uscite della città elencati una volta visti",
+	.questBossesOn = "Boss delle missioni elencati con il suono delle missioni",
+	.questBossesOff = "Boss delle missioni non elencati",
 	.unexploredSpreadOn = "Aree inesplorate elencate una per direzione",
 	.unexploredSpreadOff = "Aree inesplorate elencate dalla più vicina",
 	.unexploredEverywhereOn = "Tutte le aree inesplorate elencate, anche le lontane",

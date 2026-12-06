@@ -341,7 +341,7 @@ void LogTownNpcs(const D2RL::PluginContext* context, const Lifecycle& state, con
 
 bool Collect(const Lifecycle& state, const Radar::World& world, Scene& scene) {
 	std::vector<EntityRadar::Entity> entities;
-	if (!NativeEntities::Read(state.player, state.session, entities, true, true, true, true)) return false;
+	if (!NativeEntities::Read(state.player, state.session, entities, true, true, true, true, true)) return false;
 	// The map's own landmarks with no unit: the desert's cliff stairs (a tester, 2026-10-17).
 	const auto mapLandmarks = PlaceService::MapLandmarks();
 	entities.insert(entities.end(), mapLandmarks.begin(), mapLandmarks.end());
@@ -596,6 +596,8 @@ bool CurrentSurvey(std::vector<MapSurvey::Landmark>& landmarks, int& level) {
 	catalogued.insert(catalogued.end(), scene.players.begin(), scene.players.end());
 	const auto townNpcs = g_townNpcs.Listed(state.level, scene.townNpcs, g_fullAssistance || g_townNpcsEverywhere);
 	catalogued.insert(catalogued.end(), townNpcs.begin(), townNpcs.end());
+	// A kill quest's boss is listed from its spawn, seen or not, as a town NPC is (docs/quest-bosses.md).
+	catalogued.insert(catalogued.end(), scene.questBosses.begin(), scene.questBosses.end());
 	// Corpses from anywhere on the level: once seen, one stays until its place is seen without it.
 	const auto corpses = g_corpses.Entities(state.level);
 	catalogued.insert(catalogued.end(), corpses.begin(), corpses.end());

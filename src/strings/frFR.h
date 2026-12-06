@@ -303,6 +303,8 @@ inline constexpr Table frFR {
 	.durabilityAlertsOff = "Annonces de durabilité : désactivé",
 	.townNpcsEverywhereOn = "PNJ et sorties de la ville listés de partout",
 	.townNpcsEverywhereOff = "PNJ et sorties de la ville listés une fois vus",
+	.questBossesOn = "Boss de quête listés avec le son de quête",
+	.questBossesOff = "Boss de quête non listés",
 	.unexploredSpreadOn = "Zones inexplorées listées une par direction",
 	.unexploredSpreadOff = "Zones inexplorées listées de la plus proche à la plus lointaine",
 	.unexploredEverywhereOn = "Toutes les zones inexplorées listées, même lointaines",
