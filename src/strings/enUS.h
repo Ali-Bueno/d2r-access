@@ -337,6 +337,7 @@ inline constexpr Table enUS {
 	.itemQualities = {"", "low quality", "", "superior", "magic", "set", "rare", "unique", "crafted"},
 	.terrainPlaces = {"north corner", "northwest edge", "west corner", "northeast edge", "centre", "southwest edge", "east corner", "southeast edge", "south corner"},
 	.itemInHand          = "Item in hand. Choose a space or a compatible equipment slot to place it",
+	.itemInHandWorld     = "Item in hand. While you hold it, you cannot talk to people or use items. Open the inventory to place it",
 	.itemReleased        = "You are no longer holding an item",
 	.entityCueOrdinaryEnabled = "Ordinary enemy cues on",
 	.entityCueOrdinaryDisabled = "Ordinary enemy cues off",

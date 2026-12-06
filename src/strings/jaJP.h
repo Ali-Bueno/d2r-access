@@ -337,6 +337,7 @@ inline constexpr Table jaJP {
 	.itemQualities = {"", "粗悪", "", "上質", "魔法", "セット", "レア", "ユニーク", "クラフト"},
 	.terrainPlaces = {"北の角", "北西の端", "西の角", "北東の端", "中央", "南西の端", "東の角", "南東の端", "南の角"},
 	.itemInHand          = "アイテムを持っています。置きたいマス、または対応する装備スロットを選んでください",
+	.itemInHandWorld     = "アイテムを持っています。持っている間は、話しかけることもアイテムを使うこともできません。インベントリを開いて置いてください",
 	.itemReleased        = "アイテムを持っていません",
 	.entityCueOrdinaryEnabled = "通常の敵の音の合図をオン",
 	.entityCueOrdinaryDisabled = "通常の敵の音の合図をオフ",

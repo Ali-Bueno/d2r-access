@@ -2,6 +2,18 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## An item left in hand said in play — 2026-12-05 (not released)
+
+A tester's email: A on items and D on NPCs stopped mid-session, through restarts; an item was in hand,
+and the game keeps it through Save and Exit (measured live). Now said in play on entering a game and
+on closing the inventory with it, and again when D reaches its target
+([keyboard play](docs/keyboard-play.md#an-item-left-in-hand-said-in-play--2026-12-05)). 146 tests pass;
+built, deployed, heard in the log live. Reply sent to the tester (asked for logs; they confirmed the
+item in hand). Also run live: issue #9's tutorial panel (below) and a `--validate` run (#8).
+
+**Next step:** release when the user asks; tell the tester the game keeps the item in hand and the
+mod now says it.
+
 ## Account linking read, the launcher's focus left alone — release 1.0.31 (2026-12-04)
 
 A tester's Steam account not linked to Battle.net: the validation showed the game's link screen
@@ -228,8 +240,8 @@ name live.
 
 | Report | State | Where |
 |---|---|---|
-| #9: A does nothing in the main menu; arrows leave `D2RLoaderTutorialPanel` for buttons under it | fixed: the tutorial is the whole keyboard menu until Got It, like a modal. Not heard live (this PC saw the tutorial long ago) | [keyboard play](docs/keyboard-play.md#every-menu-walked--2026-11-04) |
-| #8: 30-day modal on every start, though the launcher validated | after the new date the validation now presses on past the title screen and waits for the online main menu before closing; logs when Windows will not bring the game forward. Verified live with `--validate`; the modal itself does not reproduce here | [launcher](docs/launcher.md#flow) |
+| #9: A does nothing in the main menu; arrows leave `D2RLoaderTutorialPanel` for buttons under it | fixed: the tutorial is the whole keyboard menu until Got It, like a modal. Run live 2026-12-05 19:34-19:35 (`tutorialSeen` reset in `d2rloader/data/state.json`): the arrows kept to its 3 buttons, A on Got It closed it, the cursor went back to the main menu, A on Create New opened class selection | [keyboard play](docs/keyboard-play.md#every-menu-walked--2026-11-04) |
+| #8: 30-day modal on every start, though the launcher validated | after the new date the validation now presses on past the title screen and waits for the online main menu before closing; logs when Windows will not bring the game forward. Verified live with `--validate` (again on 1.0.31, 2026-12-05 19:36: date changed, title passed in 4 presses, game closed, exit 0); the modal itself does not reproduce here | [launcher](docs/launcher.md#flow) |
 
 Later the same day, a ROG Ally tester's keyboard report and a Den of Evil report (in 1.0.18; 141 tests pass):
 

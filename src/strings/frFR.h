@@ -337,6 +337,7 @@ inline constexpr Table frFR {
 	.itemQualities = {"", "qualité inférieure", "", "supérieure", "magique", "ensemble", "rare", "unique", "façonné"},
 	.terrainPlaces = {"coin nord", "bord nord-ouest", "coin ouest", "bord nord-est", "centre", "bord sud-ouest", "coin est", "bord sud-est", "coin sud"},
 	.itemInHand          = "Objet en main. Choisissez une case ou un emplacement d’équipement compatible pour le placer",
+	.itemInHandWorld     = "Objet en main. Tant que vous le tenez, vous ne pouvez ni parler à quelqu’un ni utiliser d’objets. Ouvrez l’inventaire pour le placer",
 	.itemReleased        = "Vous ne tenez plus d’objet",
 	.entityCueOrdinaryEnabled = "Signaux des ennemis ordinaires activés",
 	.entityCueOrdinaryDisabled = "Signaux des ennemis ordinaires désactivés",

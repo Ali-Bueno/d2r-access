@@ -337,6 +337,7 @@ inline constexpr Table zhTW {
 	.itemQualities = {"", "次等", "", "上等", "魔法", "套裝", "稀有", "獨特", "手工打造"},
 	.terrainPlaces = {"北角", "西北邊", "西角", "東北邊", "中央", "西南邊", "東角", "東南邊", "南角"},
 	.itemInHand          = "手上有物品。請選擇一個空位或相容的裝備欄位來放置",
+	.itemInHandWorld     = "手上有物品。持有期間無法與他人交談或使用物品。請打開物品欄放下它",
 	.itemReleased        = "你已不再持有物品",
 	.entityCueOrdinaryEnabled = "普通敵人提示音已開啟",
 	.entityCueOrdinaryDisabled = "普通敵人提示音已關閉",

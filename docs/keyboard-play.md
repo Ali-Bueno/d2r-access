@@ -1103,3 +1103,23 @@ circling or swinging about ten cells north and south (to the Barricaded Door at 
 Log: `[keyboard] walk: blocked, no ground covered|wandering round one spot|no nearer, at x,y, last
 order x,y, N steps left (...)`, then `[keyboard] walk: refused toward x,y from x,y: N cells newly
 shut (M kept), planning again|nothing new to plan round`. Not tried live yet.
+
+## An item left in hand, said in play — 2026-12-05
+
+A tester (email, 1.0.31): "keyboard interaction stopped mid-session" and stayed stopped through
+restarts, a settings reset and a deleted `Settings.json`: A on inventory items did nothing and D on
+Warriv sent the talk command (`[actions] interact with: command 0x2F`) without a dialogue. An item
+was in hand; once it was put down everything worked. MEASURED live 2026-12-05 21:2x (yarkey, Kurast
+Docks): the game keeps the item in hand through Save and Exit, into the next game. The mod said
+"Item in hand" only inside the inventory. The tester's follow-up (21:35): they most likely quit while
+still holding it, so it is the save keeping the hand, not an item coming back after being put down.
+
+**As built** (`src/keyboard_service.cpp` `WatchHand`, string `itemInHandWorld`, 13 locales): in play
+(no panel up), checked every 500 ms, the first time 4 s after entering a game so the level's name
+and the difficulty news, which interrupt, are said first; said once each time the hand fills: on
+entering a game with it, on closing the inventory with it. D said again when it reaches its target
+with an item in hand (interrupting). Log: `[keyboard] item in hand in play` / `on use`. Not tied to
+`hand-speech`: it explains why A and D do nothing. The item is not moved for the player.
+Heard in the log live: closing the inventory with the Tome of Identify, and entering a game with it
+after Save and Exit (queued after "Entrando en los Muelles de Kurast" and the difficulty news).
+Not run: D on an NPC with an item in hand.

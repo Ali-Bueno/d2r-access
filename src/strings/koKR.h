@@ -337,6 +337,7 @@ inline constexpr Table koKR {
 	.itemQualities = {"", "저급", "", "고급", "마법", "세트", "희귀", "고유", "제작"},
 	.terrainPlaces = {"북쪽 모서리", "북서쪽 가장자리", "서쪽 모서리", "북동쪽 가장자리", "중앙", "남서쪽 가장자리", "동쪽 모서리", "남동쪽 가장자리", "남쪽 모서리"},
 	.itemInHand          = "아이템을 들고 있습니다. 놓을 칸이나 알맞은 장비 칸을 선택하십시오",
+	.itemInHandWorld     = "아이템을 들고 있습니다. 들고 있는 동안에는 대화하거나 아이템을 사용할 수 없습니다. 소지품을 열어 내려놓으십시오",
 	.itemReleased        = "더 이상 아이템을 들고 있지 않습니다",
 	.entityCueOrdinaryEnabled = "일반 적 소리 신호 켜짐",
 	.entityCueOrdinaryDisabled = "일반 적 소리 신호 꺼짐",

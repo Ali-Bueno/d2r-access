@@ -337,6 +337,7 @@ inline constexpr Table ptBR {
 	.itemQualities = {"", "qualidade inferior", "", "superior", "mágico", "de conjunto", "raro", "único", "artesanal"},
 	.terrainPlaces = {"canto norte", "borda noroeste", "canto oeste", "borda nordeste", "centro", "borda sudoeste", "canto leste", "borda sudeste", "canto sul"},
 	.itemInHand          = "Item na mão. Escolha um espaço ou um slot de equipamento compatível para colocá-lo",
+	.itemInHandWorld     = "Item na mão. Enquanto você o segurar, não pode falar com ninguém nem usar itens. Abra o inventário para colocá-lo",
 	.itemReleased        = "Você não está mais segurando um item",
 	.entityCueOrdinaryEnabled = "Sinais de inimigos comuns ativados",
 	.entityCueOrdinaryDisabled = "Sinais de inimigos comuns desativados",

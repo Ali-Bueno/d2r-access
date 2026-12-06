@@ -337,6 +337,7 @@ inline constexpr Table plPL {
 	.itemQualities = {"", "niskiej jakości", "", "dobrej jakości", "magiczny", "z zestawu", "rzadki", "unikatowy", "wytworzony"},
 	.terrainPlaces = {"północny róg", "północno-zachodnia krawędź", "zachodni róg", "północno-wschodnia krawędź", "środek", "południowo-zachodnia krawędź", "wschodni róg", "południowo-wschodnia krawędź", "południowy róg"},
 	.itemInHand          = "Przedmiot w ręce. Wybierz pole lub pasujące miejsce w wyposażeniu, aby go umieścić",
+	.itemInHandWorld     = "Przedmiot w ręce. Dopóki go trzymasz, nie możesz z nikim rozmawiać ani używać przedmiotów. Otwórz ekwipunek, aby go umieścić",
 	.itemReleased        = "Nie trzymasz już żadnego przedmiotu",
 	.entityCueOrdinaryEnabled = "Sygnały zwykłych wrogów włączone",
 	.entityCueOrdinaryDisabled = "Sygnały zwykłych wrogów wyłączone",

@@ -35,6 +35,7 @@
 #include "ground_item_text.h"
 #include "input_direction.h"
 #include "interaction_reader.h"
+#include "inventory_cursor.h"
 #include "inventory_arrival_service.h"
 #include "keyboard_menu.h"
 #include "detour_service.h"
@@ -134,6 +135,33 @@
 
 namespace D2RAccess::KeyboardService {
 namespace {
+// An item left in hand stays there, through a save and into the next game, and while it is held the
+// game neither opens an NPC nor takes A on an item; the sighted see it on the pointer (a tester,
+// 2026-12-05: "keyboard interaction stopped", gone once the item was put down). Said once in play
+// for each time the hand fills: on entering a game with it, on closing the inventory with it.
+constexpr uint64_t HandCheckMs = 500;
+// After the level's name and the difficulty news a new game opens with, which interrupt.
+constexpr uint64_t HandFirstCheckMs = 4000;
+uint64_t g_handCheckAt = 0;
+bool g_handSaid = false;
+uint64_t g_handSession = 0;
+
+bool Holding(const D2RL::PluginContext* context) { return InventoryCursor::HoldingItem(context).value_or(false); }
+
+void SayHand(const D2RL::PluginContext* context, bool interrupt, const char* why) {
+	AsyncLog::InfoF(context, "[keyboard] item in hand %s", why);
+	ScreenReader::Speak(Strings::Current().itemInHandWorld, interrupt);
+}
+
+void WatchHand(const D2RL::PluginContext* context, uint64_t session, bool inPlay, uint64_t now) {
+	if (session != g_handSession) { g_handSession = session; g_handSaid = false; g_handCheckAt = now + HandFirstCheckMs; }
+	if (!inPlay || now < g_handCheckAt) return;
+	g_handCheckAt = now + HandCheckMs;
+	const bool holding = Holding(context);
+	if (holding && !g_handSaid) SayHand(context, false, "in play");
+	g_handSaid = holding;
+}
+
 using Kind = D2RL::Lifecycle::GameplayEventKind;
 using EntityRadar::Entity;
 using NativeActions::Hand;
@@ -1201,6 +1229,7 @@ void Walk(const Lifecycle& state, uint64_t now) {
 		if (g_mode == Mode::Interact) {
 			AsyncLog::InfoF(g_context, "[keyboard] use id=%u unit=%u name=%s", g_target.id, g_target.unit, name.c_str());
 			End("used", false);
+			if (Holding(g_context)) SayHand(g_context, true, "on use");
 			if (g_target.padClass) WatchPad(state, g_target, scene.world.player, now);
 			(void)NativeActions::Interact(static_cast<Unit>(g_target.unit), g_target.id);
 		} else if (g_mode == Mode::Walk && g_target.kind == EntityRadar::Kind::Exit) {
@@ -2974,6 +3003,7 @@ void Tick(const D2RL::PluginContext* context) {
 	{ std::lock_guard lock(g_mutex); state = g_state; }
 	const bool inPlay = state.ready && RadarUi::InPlay();
 	g_playing = inPlay;
+	WatchHand(context, state.session, inPlay, now);
 	if (const char* button = g_press.exchange(nullptr); button && !KeyboardMenu::Press(context, button))
 		ScreenReader::Speak(Strings::Current().unavailable, true);
 	if (g_sort.exchange(false) && !KeyboardMenu::Sort(context)) ScreenReader::Speak(Strings::Current().unavailable, true);

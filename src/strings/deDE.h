@@ -337,6 +337,7 @@ inline constexpr Table deDE {
 	.itemQualities = {"", "minderwertig", "", "hochwertig", "magisch", "Set", "selten", "einzigartig", "gefertigt"},
 	.terrainPlaces = {"Nordecke", "Nordwestrand", "Westecke", "Nordostrand", "Mitte", "Südwestrand", "Ostecke", "Südostrand", "Südecke"},
 	.itemInHand          = "Gegenstand in der Hand. Wählt ein freies Feld oder einen passenden Ausrüstungsplatz, um ihn abzulegen",
+	.itemInHandWorld     = "Gegenstand in der Hand. Solange Ihr ihn haltet, könnt Ihr weder mit jemandem sprechen noch Gegenstände benutzen. Öffnet das Inventar, um ihn abzulegen",
 	.itemReleased        = "Ihr haltet keinen Gegenstand mehr",
 	.entityCueOrdinaryEnabled = "Signale für gewöhnliche Gegner ein",
 	.entityCueOrdinaryDisabled = "Signale für gewöhnliche Gegner aus",

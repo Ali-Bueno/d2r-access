@@ -337,6 +337,7 @@ inline constexpr Table esMX {
 	.itemQualities = {"", "calidad inferior", "", "superior", "mágico", "de conjunto", "raro", "único", "fabricado"},
 	.terrainPlaces = {"esquina norte", "borde noroeste", "esquina oeste", "borde noreste", "centro", "borde suroeste", "esquina este", "borde sureste", "esquina sur"},
 	.itemInHand          = "Objeto en mano. Elige una casilla o una ranura de equipo compatible para colocarlo",
+	.itemInHandWorld     = "Objeto en mano. Mientras lo tengas, no puedes hablar con nadie ni usar objetos. Abre el inventario para colocarlo",
 	.itemReleased        = "Ya no sujetas ningún objeto",
 	.entityCueOrdinaryEnabled = "Señales de enemigos comunes activadas",
 	.entityCueOrdinaryDisabled = "Señales de enemigos comunes desactivadas",
