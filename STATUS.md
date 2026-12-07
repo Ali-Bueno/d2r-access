@@ -2,16 +2,18 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## Act IV quest log: Hell's Forge and Terror's End — 2026-12-07 (not released)
+## Act IV quest log: Hell's Forge and Terror's End — release 1.0.34 (2026-12-07)
 
 bfbeast: both read "Empty" in Act IV, active or done. Cause: the catalog had them swapped. Act IV's
 classic icons follow display order (`a4q2` = soulstone, `a4q3` = Diablo, decoded), but its string
 keys don't (`qstsa4q2` = Terror's End), so each pane named "the other" quest and the stale-pane
 guard rejected it. Fixed in `tools/gen_quest_catalog.py` (`ICON_STRING_EXCEPTIONS`), catalog
 regenerated, test added ([quests](docs/quests.md#which-quest-a-button-stands-for)). 147 tests pass;
-built and deployed. Not heard live (no Act IV character on hand).
+built and deployed. Not heard live (no Act IV character on hand). Released as 1.0.34 with loader
+1.4.1-beta (147 tests pass, zip SHA-256 `d4d56183…`, news `../tester-news-1.0.34.txt`; reply to
+bfbeast ready in `../reply-bfbeast-2026-12-07.txt`).
 
-## Loader 1.4.1-beta — 2026-12-07
+## Loader 1.4.1-beta — release 1.0.34 (2026-12-07)
 
 Recommended by bfbeast. GitHub `D2RLoader/D2RLoader` `v1.4.1-beta`, published 2026-12-07, zip
 SHA-256 `7c7bae39…` (matches GitHub's digest). Kept in `../loader-backups/1.4.1-beta/`, installed;
