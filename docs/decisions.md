@@ -3,6 +3,18 @@
 Dated log of design decisions and explicitly rejected alternatives, newest first. Short entries —
 the *how* lives in the linked docs, this page only records the *why* and what was turned down.
 
+## 2026-12-07 — Loader 1.4.1-beta adopted, SDK kept at 0.4.0
+
+A tester recommended the update. 1.4.1-beta keeps plugin ABI 5, so the plugin was not moved to
+SDK 0.5.0. Its breaking changes touch nothing the mod uses: four D2RCore functions moved from
+private ordinals 1155, 1353, 1204 and 1202 to public exports 2008–2011, and `MaxReplyBytes` went
+from 512 to 256. It adds nothing the mod needs. Live, two checks failed; both were re-measured,
+not loosened. The stash page body moved to D2RCore 0x23EF50 and is byte for byte 1.4.0's but for
+RIP-relative operands. In the skill grid, 1.4.1 sends one call in CursorUpdate (0x234820) and
+RefreshHover (0x8676E0) to its own replacement of the game's 0x14E5C0. The stash keeps every
+known body; the skill grid holds the 1.4.1 hashes only, since the package always carries its
+loader. On an older loader the skill cursor falls back to the game's own.
+
 ## 2026-11-28 — The Monastery Gate is passed through, to its gate
 
 bfbeast: Tamoe's "Monastery Gate" exit should lead to the gate into the Outer Cloister and that gate

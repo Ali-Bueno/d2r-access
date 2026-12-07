@@ -35,7 +35,9 @@ The adapter now includes the same hover refresh before selecting the target.
 It passes false for the optional movement sound and never dispatches a click.
 `FocusManager` is read from `PanelManager+0xD0` as in `0x846020`. The added call is
 guarded by the entire 2,050-byte function fingerprint:
-`0x3933341E0BAB49A8`. Existing gesture/release guards remain in place.
+`0x3933341E0BAB49A8` (loader up to 1.4.0), `0x92FFBAF6AFA0AB6C` on 1.4.1-beta, whose
+D2RCore takes over one call inside it (to the game's `0x14E5C0`); the cursor update at `0x234820`
+changed the same way. Existing gesture/release guards remain in place.
 
 ## Accessible control help
 

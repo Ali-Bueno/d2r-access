@@ -2,7 +2,7 @@
 # installer, then publish both as the latest GitHub release. See docs/test-releases.md.
 #Requires -Version 7
 param(
-	[string]$LoaderDir = (Join-Path $PSScriptRoot "..\..\loader-backups\1.4.0-beta"),
+	[string]$LoaderDir = (Join-Path $PSScriptRoot "..\..\loader-backups\1.4.1-beta"),
 	[string]$InstallerDir = (Join-Path $PSScriptRoot "..\..\..\..\tools\mod-installer"),
 	[string]$NewsFile,
 	# A numbered release (1.0, 1.0.1, 1.1): its tag, which the plugin speaks at start and the launcher's

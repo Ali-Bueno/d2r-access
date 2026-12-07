@@ -84,10 +84,13 @@ bool Initialize(const D2RL::PluginContext* context) {
 	NativeCursorGesture::ResetTracking();
 	if (!context || !NativeWidgets::SupportsTree()) return false;
 	const auto base = context->exeBase;
-	if (!Verify(base, CursorUpdateRva, 758, 0x86934E582330B085ULL)
+	// D2RLoader 1.4.1-beta sends one call in each of CursorUpdate (+0x1A) and RefreshHover (+0x2B)
+	// to its own D2RCore replacement of the game's 0x14E5C0 (a mode-flag test); nothing else differs
+	// (2026-12-07, live bytes against the 1.3.1 dump). Hashes are those of the shipped loader.
+	if (!Verify(base, CursorUpdateRva, 758, 0x8FACED44F48A9C99ULL)
 		|| !Verify(base, CursorResetRva, 110, 0xC61EB6D7B85C9703ULL)
 		|| !Verify(base, CursorPositionRva, 142, 0x516E55B8938F9F06ULL)
-		|| !Verify(base, RefreshHoverRva, 2050, 0x3933341E0BAB49A8ULL)
+		|| !Verify(base, RefreshHoverRva, 2050, 0x92FFBAF6AFA0AB6CULL)
 		|| !Verify(base, SelectRva, 209, 0xDBCE05A4C6AE6ED0ULL)) {
 		AsyncLog::Warn(context, "[skill-grid] Native code mismatch; cursor navigation retained.");
 		return false;

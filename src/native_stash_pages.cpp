@@ -17,9 +17,10 @@ constexpr Evidence Checks[]{{0x23BCF0, 1505, 0x0606B958AEEBD4E8ULL}};
 constexpr uintptr_t HandlerCallRva = 0x23C2A8;
 // The loader body, one per D2RCore build. 1.4.0-beta (D2RCore RVA 0x23EAD0, 332 bytes) has the same
 // arguments, getter calls at the same offsets and the same page fields; only its last store of the
-// tab id became a call (2026-12-02, disassembly against 1.3.1).
+// tab id became a call (2026-12-02, disassembly against 1.3.1). 1.4.1-beta (D2RCore RVA 0x23EF50)
+// is byte for byte the 1.4.0 body but for its RIP-relative operands (2026-12-07, live read).
 struct Body { size_t size; uint64_t hash; };
-constexpr Body KnownBodies[]{{317, 0x11116ABEB33A3AAAULL}, {332, 0x68230689BFCD8A22ULL}};
+constexpr Body KnownBodies[]{{317, 0x11116ABEB33A3AAAULL}, {332, 0x68230689BFCD8A22ULL}, {332, 0x7F4B1FB6F0DFF5C6ULL}};
 constexpr size_t MaxBodySize = 332;
 // Inside that body: indirect calls to the page-count and season getters.
 constexpr uintptr_t CountCallOffset = 0x2B, SeasonCallOffset = 0x3D;
