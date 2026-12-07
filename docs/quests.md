@@ -181,6 +181,16 @@ Act III `Quest15` maps to quest 4 (The Golden Bird), and `Quest12` to quest 1
 (Lam Esen's Tome). HD icon numbers instead follow display positions; using those
 produced the missing-quest bug above. Do not derive string keys from HD icons.
 
+**Act IV is the exception (2026-12-07).** bfbeast: Hell's Forge and Terror's End read "Empty"
+whether active or done, only in Act IV. There the classic icons follow display order too:
+`MENU\a4q2.dc6` (on `Quest19`, the second button) pictures Mephisto's soulstone, and
+`MENU\a4q3.dc6` (`Quest20`) pictures Diablo. Both were decoded from CASC with the act 1 palette.
+The strings run the other way: `qstsa4q2` = Terror's End, `qstsa4q3` = Hell's Forge. The catalog
+named each button after the other quest, so the stale-pane guard rejected both real panes.
+`ICON_STRING_EXCEPTIONS` in the generator swaps them back, and `quest-log` checks
+`Quest19` → `qstsa4q3` and `Quest20` → `qstsa4q2`. Acts II and V icons agree with their strings
+(no report); Acts I and III were confirmed live in 2026-09.
+
 `tools/gen_quest_catalog.py` turns that into `src/generated/quest_catalog.h` (27 quests: 6/6/6/3/6
 across acts I–V). Re-run it after a CASC re-extract, like the other generators.
 

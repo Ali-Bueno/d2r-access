@@ -2,8 +2,9 @@
 //
 // The classic quest-log MENU icon encodes the quest's act and number
 // (Quest3 -> MENU\\a1q4). HD QuestIcons instead encode display position.
-// The act/number pair below comes from the classic icon. The
-// keys address the game's own string table and are resolved at runtime with
+// The act/number pair below comes from the classic icon, except Act IV's
+// second and third, whose icons follow display order (see the generator).
+// The keys address the game's own string table and are resolved at runtime with
 // Localization::Text(key), so the text is always in the player's language.
 //
 // stepKeys are the quest's objective lines in the order the game ships them.
@@ -148,13 +149,13 @@ inline constexpr const char* Steps_Quest18[] = {
 	"qstsa4q13a", // Habla con el espíritu de Izual.
 	"qstsa4q13", // Visita a Tyrael para recibir una recompensa.
 };
-inline constexpr const char* Steps_Quest19[] = {
+inline constexpr const char* Steps_Quest20[] = {
 	"qstsa4q21", // Encuentra a Diablo en su santuario.
 	"qstsa4q22", // Mata a Diablo.
 	"qstsa4q23", // Rompe los %d sellos restantes.
 	"qstsa4q24", // Rompe el sello final.
 };
-inline constexpr const char* Steps_Quest20[] = {
+inline constexpr const char* Steps_Quest19[] = {
 	"qstsa4q31", // Lleva la piedra de alma de Mefisto a la Fragua del Infierno.
 	"qstsa4q32", // Destruye la piedra de alma de Mefisto en la Fragua del Infierno.
 	"qstsa4q33", // Utiliza el martillo de la Fragua del Infierno en la fragua.
@@ -223,8 +224,8 @@ inline constexpr Quest Quests[] = {
 	{ "Quest16", 3, 5, "qstsa3q5", Steps_Quest16, 4 }, // El Templo Ennegrecido
 	{ "Quest17", 3, 6, "qstsa3q6", Steps_Quest17, 4 }, // El guardián
 	{ "Quest18", 4, 1, "qstsa4q1", Steps_Quest18, 4 }, // El ángel caído
-	{ "Quest19", 4, 2, "qstsa4q2", Steps_Quest19, 4 }, // El fin del terror
-	{ "Quest20", 4, 3, "qstsa4q3", Steps_Quest20, 4 }, // La Fragua del Infierno
+	{ "Quest20", 4, 2, "qstsa4q2", Steps_Quest20, 4 }, // El fin del terror
+	{ "Quest19", 4, 3, "qstsa4q3", Steps_Quest19, 4 }, // La Fragua del Infierno
 	{ "Quest21", 5, 1, "qstsa5q1", Steps_Quest21, 4 }, // Asedio a Harrogath
 	{ "Quest22", 5, 2, "qstsa5q2", Steps_Quest22, 5 }, // Rescate en el Monte Arreat
 	{ "Quest23", 5, 3, "qstsa5q3", Steps_Quest23, 6 }, // Prisión de hielo

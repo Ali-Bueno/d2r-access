@@ -10,7 +10,14 @@ Two facts come straight out of the game's own files, so nothing here is guessed:
   table under "qstsa<act>q<quest>" and "qstsa<act>q<quest><step>"
   (game-data/local/lng/strings/quests.json).
 
-Act 5 quest 1 is the one irregular case: its title is "qstsa5q1" but Blizzard
+Act IV is the one act where the classic icon number is not the string key: its
+icons follow display order. MENU\a4q2 (the second button) pictures Mephisto's
+soulstone, Hell's Forge, whose strings are "qstsa4q3"; MENU\a4q3 pictures
+Diablo, Terror's End, "qstsa4q2" (both icons decoded 2026-12-07; a tester heard
+both buttons read "Empty" because each pane named the other quest).
+ICON_STRING_EXCEPTIONS carries that swap.
+
+Act 5 quest 1 is the other irregular case: its title is "qstsa5q1" but Blizzard
 spelled its step keys "qsta5q1<step>" (no second 's'). Both prefixes are
 collected so the table stays faithful to the shipped data.
 
@@ -32,6 +39,8 @@ OUTPUT = ROOT / "src" / "generated" / "quest_catalog.h"
 PANELS = ("QuestLogPanelExpansion", "QuestLogPanelOriginal")
 ICON = re.compile(r"MENU[\\/]a(\d+)q(\d+)$", re.IGNORECASE)
 BUTTON_TYPE = "QuestLogButtonWidget"
+# (act, icon number) -> (act, string-table quest number), where the two differ.
+ICON_STRING_EXCEPTIONS = {(4, 2): (4, 3), (4, 3): (4, 2)}
 
 
 def load_json(path: Path):
@@ -52,7 +61,8 @@ def quest_buttons() -> dict[str, tuple[int, int]]:
             match = ICON.search(widget.get("filename") or "")
             if not name or not match:
                 raise SystemExit(f"{panel}: quest button {name!r} has no act/quest icon")
-            act, number = int(match.group(1)), int(match.group(2))
+            act, number = ICON_STRING_EXCEPTIONS.get(
+                (int(match.group(1)), int(match.group(2))), (int(match.group(1)), int(match.group(2))))
             if found.setdefault(name, (act, number)) != (act, number):
                 raise SystemExit(f"{name} maps to two different quests across panels")
     return found
@@ -90,8 +100,9 @@ def main() -> None:
     lines.append("//")
     lines.append("// The classic quest-log MENU icon encodes the quest's act and number")
     lines.append("// (Quest3 -> MENU\\\\a1q4). HD QuestIcons instead encode display position.")
-    lines.append("// The act/number pair below comes from the classic icon. The")
-    lines.append("// keys address the game's own string table and are resolved at runtime with")
+    lines.append("// The act/number pair below comes from the classic icon, except Act IV's")
+    lines.append("// second and third, whose icons follow display order (see the generator).")
+    lines.append("// The keys address the game's own string table and are resolved at runtime with")
     lines.append("// Localization::Text(key), so the text is always in the player's language.")
     lines.append("//")
     lines.append("// stepKeys are the quest's objective lines in the order the game ships them.")

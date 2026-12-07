@@ -42,6 +42,11 @@ int main() {
 		"Quest15 is The Golden Bird in the classic layout");
 	Check(Quest("Quest12").act == 3 && Quest("Quest12").number == 1,
 		"Quest12 is Lam Esen's Tome in the classic layout");
+	Check(std::string(Quest("Quest18").titleKey) == "qstsa4q1", "Quest18 is The Fallen Angel");
+	Check(std::string(Quest("Quest19").titleKey) == "qstsa4q3",
+		"Quest19 is Hell's Forge: its icon a4q2 shows the soulstone, its strings are q3");
+	Check(std::string(Quest("Quest20").titleKey) == "qstsa4q2",
+		"Quest20 is Terror's End: its icon a4q3 shows Diablo, its strings are q2");
 	Check(QuestLog::ForWidget("Quest27") == nullptr, "unknown widgets are not quests");
 	Check(QuestLog::ForWidget("") == nullptr, "an unnamed widget is not a quest");
 	Check(QuestLog::ForWidget("Cancel") == nullptr, "other panel controls are not quests");
