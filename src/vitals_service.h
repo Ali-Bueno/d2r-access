@@ -25,6 +25,9 @@ void SetDurabilityAlerts(bool enabled);
 // Experience within the level, said by the life report (BACK+X, Mod+X).
 bool ExperienceReport();
 void SetExperienceReport(bool enabled);
+// Ctrl+S `life-experience`, off: the life key (Z) says the experience after the life.
+bool LifeExperience();
+void SetLifeExperience(bool enabled);
 // Poison, freezing, chill, stun, slowing and curses as they begin and end.
 bool StatusAlerts();
 void SetStatusAlerts(bool enabled);

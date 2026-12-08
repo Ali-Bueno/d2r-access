@@ -77,7 +77,7 @@ std::vector<D2RL::Input::ActionHandle> g_actions;
 std::vector<D2RL::Lifecycle::ListenerHandle> g_listeners;
 std::atomic<Command> g_command{Command::None};
 bool g_enabled = true;
-bool g_movementAlerts = true, g_ammoAlerts = true, g_durabilityAlerts = true, g_experienceReport = true, g_statusAlerts = true, g_minionReport = false;
+bool g_movementAlerts = true, g_ammoAlerts = true, g_durabilityAlerts = true, g_experienceReport = true, g_lifeExperience = false, g_statusAlerts = true, g_minionReport = false;
 // The mercenary in BACK+X, off since BACK+RT says it (a tester, 2026-10-14).
 bool g_mercenaryReport = false;
 // BACK+RT's party members before the mercenary and the summons (a tester, 2026-10-30).
@@ -538,6 +538,19 @@ void StepCompanions(const D2RL::PluginContext* context) {
 	ScreenReader::Speak(text, true);
 }
 
+// "Experience N percent to level M", empty at the highest level or when it cannot be read.
+std::string ExperienceSentence(const D2RL::PluginContext* context) {
+	const auto experience = g_statusSupported ? NativeStatus::PlayerExperience() : std::nullopt;
+	if (!experience) return {};
+	AsyncLog::InfoF(context, "[vitals] experience level=%d total=%llu start=%llu next=%llu percent=%d maximum=%d",
+		experience->level, static_cast<unsigned long long>(experience->total), static_cast<unsigned long long>(experience->levelStart),
+		static_cast<unsigned long long>(experience->nextLevel), experience->percent, experience->maximum);
+	if (experience->maximum || experience->percent < 0) return {};
+	char phrase[100]{};
+	std::snprintf(phrase, sizeof(phrase), Strings::Current().experienceToLevel, experience->percent, experience->level + 1);
+	return phrase;
+}
+
 void Report(const D2RL::PluginContext* context, Command what = Command::Report) {
 	Tutorial::Post(Tutorial::Signal::Vitals);
 	const auto& strings = Strings::Current();
@@ -553,8 +566,16 @@ void Report(const D2RL::PluginContext* context, Command what = Command::Report) 
 	if (what == Command::Life || what == Command::Mana) {
 		const bool wantsLife = what == Command::Life;
 		const int percent = wantsLife ? life : mana;
-		if (percent >= 0) ScreenReader::Speak(FormattedPercent(wantsLife ? strings.vitalsLife : strings.vitalsMana, percent), true);
-		else HintOrbText(wantsLife ? 1U : 2U, true);
+		// Z with Ctrl+S life-experience on: the experience too, which only the controller's report said (a tester, 2026-12-08).
+		const std::string experience = wantsLife && g_lifeExperience ? ExperienceSentence(context) : std::string();
+		if (percent >= 0) {
+			std::string text = FormattedPercent(wantsLife ? strings.vitalsLife : strings.vitalsMana, percent);
+			Append(text, experience);
+			ScreenReader::Speak(text, true);
+		} else {
+			HintOrbText(wantsLife ? 1U : 2U, true);
+			if (!experience.empty()) ScreenReader::Speak(experience, false);
+		}
 		return;
 	}
 	const unsigned missing = (life < 0 ? 1U : 0U) | (mana < 0 ? 2U : 0U);
@@ -574,16 +595,7 @@ void Report(const D2RL::PluginContext* context, Command what = Command::Report) 
 	}
 	Append(text, AmmoReport(context));
 	// The bar between the orbs a sighted player always sees (a tester, 2026-10-13).
-	if (const auto experience = g_statusSupported && g_experienceReport ? NativeStatus::PlayerExperience() : std::nullopt) {
-		AsyncLog::InfoF(context, "[vitals] experience level=%d total=%llu start=%llu next=%llu percent=%d maximum=%d",
-			experience->level, static_cast<unsigned long long>(experience->total), static_cast<unsigned long long>(experience->levelStart),
-			static_cast<unsigned long long>(experience->nextLevel), experience->percent, experience->maximum);
-		if (!experience->maximum && experience->percent >= 0) {
-			char phrase[100]{};
-			std::snprintf(phrase, sizeof(phrase), strings.experienceToLevel, experience->percent, experience->level + 1);
-			Append(text, phrase);
-		}
-	}
+	if (g_experienceReport) Append(text, ExperienceSentence(context));
 	Append(text, DurabilityReport(context));
 	if (g_statusSupported && g_mercenaryReport) {
 		const auto mercenary = NativeStatus::MercenaryLife();
@@ -948,6 +960,8 @@ bool DurabilityAlerts() { return g_durabilityAlerts; }
 void SetDurabilityAlerts(bool enabled) { g_durabilityAlerts = enabled; }
 bool ExperienceReport() { return g_experienceReport; }
 void SetExperienceReport(bool enabled) { g_experienceReport = enabled; }
+bool LifeExperience() { return g_lifeExperience; }
+void SetLifeExperience(bool enabled) { g_lifeExperience = enabled; }
 bool StatusAlerts() { return g_statusAlerts; }
 void SetStatusAlerts(bool enabled) { g_statusAlerts = enabled; }
 bool MinionsReported() { return g_minionReport; }

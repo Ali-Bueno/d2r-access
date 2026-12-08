@@ -43,6 +43,7 @@ In a menu:
 | key | what |
 |---|---|
 | arrows | move the mod's cursor: to the nearest control that way, and by item inside a grid. A held arrow repeats |
+| Tab, Shift+Tab | the next, the previous item or skill, as a list ([Tab's list](#tabs-list-and-the-way-back--2026-12-08)) |
 | left, right | on a slider or an option that steps: change its value. On a box of text: move in what is typed |
 | A | left click where the cursor is |
 | D | right click where the cursor is (W until the user moved it, 2026-09-27) |
@@ -987,6 +988,7 @@ accident is changed; the pad's behaviour stays as it is.
   longer of the mod's 500 ms and Windows' delay, then the longer of 180 ms and Windows' rate;
   FilterKeys' repeat and bounce times count when it is on (`key_repeat.h`, tested). Ctrl+S
   `menu-arrow-repeat` (Items and menus, on) turns the repeat off: a held arrow steps once.
+- **Tab's list and the way back: see [below](#tabs-list-and-the-way-back--2026-12-08).**
 - **A bounce or a brushed neighbour stepped.** Ctrl+S `menu-arrow-guard` (Items and menus, off):
   the same arrow pressed again within 250 ms of coming up does nothing (`GuardBounceMs`, chosen, not
   measured), nor does an arrow pressed while another is down or with another in the same update,
@@ -1123,3 +1125,25 @@ with an item in hand (interrupting). Log: `[keyboard] item in hand in play` / `o
 Heard in the log live: closing the inventory with the Tome of Identify, and entering a game with it
 after Save and Exit (queued after "Entrando en los Muelles de Kurast" and the difficulty news).
 Not run: D on an NPC with an item in hand.
+
+## Tab's list and the way back — 2026-12-08
+
+A keyboard-only tester, by email (2026-12-06, 2026-12-08): walking the inventory cell by cell and the
+skill tree's zigzag by the nearest rule loses the place, and "down and back up does not return me to
+where I was" in the stat and skill points, the shop and the inventory.
+
+- **Tab, Shift+Tab** (Ctrl+S `menu-tab-list`, Items and menus, on) step through what holds something
+  as a list: each item of a grid of items (empty cells skipped), each equipment slot that holds an
+  item, each skill of the skill tree and of the list for a hand (`MenuCursor::List`, tested). The
+  panels go from the left (the stash or the shop before the inventory), each in reading order: rows
+  top first, a row left first, a thing whose middle is less than half the row's first thing's height
+  below it on the same row; a grid's items by their top-left cell. Past either end it goes round.
+  From a place not on the list, Tab goes to the first and Shift+Tab to the last. Tab is the key of
+  `keyboard-target-next` (next monster in play); with the switch off it is the game's in a menu, as
+  before. NOT YET HEARD LIVE: whether the loader delivers it in every panel.
+- **The way back** (Ctrl+S `menu-arrow-return`, Items and menus, **off**, so the rule of
+  [the nearest thing that way](#the-nearest-thing-that-way) is unchanged by default): the arrow
+  opposite to the last step made returns to where that step came from, as a link that comes before
+  the rest, and the path is retraced step by step: down, down, up, up ends where it began
+  (`g_path` in `src/keyboard_menu.cpp`, the last 64 steps). Tab, a tab and a menu change forget it. The cost noted above stands with it on: a place reached only by the step that
+  the way back replaces is missed while the switch is on; Tab's list still reaches every item and skill.

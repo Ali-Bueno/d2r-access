@@ -45,6 +45,8 @@ struct Target {
 	uintptr_t group = 0; // things of one kind that stand together, as the skills of a skill tree
 	Rect frame;          // a row of a list that scrolls: what it is seen through; no size otherwise
 	bool aside = false;  // not where a menu is entered: its way out, a button of the loader's
+	bool listed = false; // on Tab's list: a control that holds an item or is a skill; a grid's items
+	uintptr_t panel = 0; // the panel it is drawn in, which orders Tab's list
 };
 struct Place {
 	uintptr_t widget = 0;
@@ -58,6 +60,7 @@ struct Link {
 	Direction direction = Direction::Left;
 };
 
+Direction Opposite(Direction direction);
 const Target* Find(std::span<const Target> targets, uintptr_t widget);
 // Where the place is drawn: the control, the whole item, or the empty cell.
 Rect RectOf(const Target& target, const Place& place);
@@ -89,4 +92,10 @@ std::vector<Place> Reachable(std::span<const Target> targets, const Place& from,
 // step back returns. A place that does not lead back to where the menu is
 // entered is given a step to the nearest place that does.
 std::vector<Link> Mend(std::span<const Target> targets);
+// Tab's list: the things listed, panel by panel from the left, each panel in reading order
+// (rows top first, a row left first) and a grid's items in reading order (the tester, 2026-12-06).
+std::vector<Place> List(std::span<const Target> targets);
+// The place `delta` along the list from `from`, round past either end. From a place
+// not on the list, the first for a step forward and the last for a step back.
+Place ListStep(std::span<const Target> targets, const Place& from, int delta);
 }

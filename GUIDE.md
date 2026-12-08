@@ -49,7 +49,7 @@ of the package's `README.html`.
 
 | Action | Xbox | PlayStation | Keyboard | What it does |
 |---|---|---|---|---|
-| Vitals readout | Mod+X | Mod+Square | Z (life), X (mana) | Reads life, mana, experience to next level, active skills, ammo counts, worn-out equipment and usable corpses in range |
+| Vitals readout | Mod+X | Mod+Square | Z (life), X (mana) | Reads life, mana, experience to next level, active skills, ammo counts, worn-out equipment and usable corpses in range. On the keyboard Z says life and X mana only; Ctrl+S `life-experience` (Alerts, off) makes Z say the experience after the life |
 | Party vitals | Mod+RT | Mod+R2 | Shift+Z | Each press cycles through your current party, announcing their life percentage or head count (for summons). Party in this context refers to mercenaries, summons and human players (in multiplayer) |
 | Read skill bar 1 | Mod+LT | Mod+L2 | — | Lists your currently equipped skills on your first skill bar by button |
 | Read skill bar 2 | Hold LT | Hold L2 | — | Lists your currently equipped skills on your second skill bar by button |
@@ -114,7 +114,8 @@ running out of potions and can replenish your stock from the world.
 | Open player menu | Press Menu | Press Options | I, C, T, Q | Opens the player menu. Normally defaults to the inventory screen, but if pressed directly after leveling up or receiving a quest update, the game takes you to the menu it wants you to see (stats/skills/quest). On the keyboard each page has its key: I inventory, C character, T skills, Q quests |
 | Page through player menu | LB/RB | L1/R1 | Home/End | Opens the various pages in the player menu. LB moves left, RB moves right and the menu wraps at the end |
 | Page through sub-windows | LT/RT | L2/R2 | Page Up/Page Down | Several windows have more windows in them, most prominently the skills and options pages. LT/RT switches through them. |
-| Move cursor/focus | Directional pad | Directional buttons | Arrows | Your main way of interacting with menu screens, this lets you "see" what's in each |
+| Move cursor/focus | Directional pad | Directional buttons | Arrows | Your main way of interacting with menu screens, this lets you "see" what's in each. On the keyboard an arrow goes to the nearest thing that way; Ctrl+S `menu-arrow-return` (Items and menus, off) makes the opposite arrow go back to where you came from |
+| Next / previous item or skill | | | Tab / Shift+Tab | On the keyboard, in the inventory, stash, shop and skill tree: the items (empty cells skipped) and skills one after another as a list, panel by panel from the left, each in reading order, going round at the end. Ctrl+S `menu-tab-list` (Items and menus, on) |
 | Press buttons/adjust sliders in menus | A button and directional pad | Cross button and directional buttons | A, and Left/Right on a slider | |
 | Read tool tips/info windows | Right stick up | Right stick up | J | Many things in Diablo II have more info than can be crammed into a quick focus window. RS up reads, for example, full item descriptions. On the keyboard, Shift+Up/Down read the tooltip line by line |
 | Read character information | Right stick down | Right stick down | Shift+Down (Shift+Up goes back) | Works both on the "Character" and "Mercenary" pages of the player menu and will read your vital statistics line by line |

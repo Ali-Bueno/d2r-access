@@ -29,6 +29,7 @@
 //   backslash                say it again (Home says it again in play).
 //   Delete                   on a character of the list, the game's own delete button: the arrows
 //                            would reach it only by choosing every row on the way.
+//   Tab, Shift+Tab           the next and previous item or skill, as a list (Ctrl+S menu-tab-list).
 //   Shift+S                  the list of skills for the left hand, in play as
 //                            well (the user, 2026-09-27). The game's own S opens
 //                            the right hand's. The hand is said as the list opens.
@@ -46,7 +47,7 @@
 namespace D2RAccess::KeyboardMenu {
 // The last four are the shared stash's pages: Alt+PageUp/PageDown by one, Ctrl+Shift by ten (docs/stash-pages.md).
 enum class Act { ClickLeft, ClickRight, TabPrevious, TabNext, MenuPrevious, MenuNext, SayAgain, Detail,
-	PagePrevious, PageNext, PageBack, PageForward, DeleteRow };
+	PagePrevious, PageNext, PageBack, PageForward, DeleteRow, ListPrevious, ListNext };
 
 // After KeyboardService::Tick and before the readers, so what is read is
 // where the cursor ends up.
@@ -66,6 +67,14 @@ void SetArrowRepeat(bool on);
 // bounces on a key or brushes the next one. Any thread.
 bool ArrowGuard();
 void SetArrowGuard(bool on);
+// Ctrl+S `menu-tab-list`, on: Tab and Shift+Tab step through the items and skills of the menu as a
+// list, empty cells skipped (MenuCursor::List). Off, Tab is the game's in a menu. Any thread.
+bool TabList();
+void SetTabList(bool on);
+// Ctrl+S `menu-arrow-return`, off: the arrow opposite to the last step made returns to where it
+// came from, retracing the path step by step, so down, down, up, up leads back. Any thread.
+bool ArrowReturn();
+void SetArrowReturn(bool on);
 // True while the cursor is on a box of text. The keys that type, alone or with
 // Shift, are the box's then, and so are the left and right arrows; up and down
 // leave the box. Any thread.

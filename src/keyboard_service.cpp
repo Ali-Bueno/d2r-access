@@ -2362,11 +2362,14 @@ std::vector<SettingsList::Group> SettingGroups() {
 		{GameTextReader::Enabled, GameTextReader::SetEnabled, phrase(&T::gameTextEnabled, &T::gameTextDisabled), true, "game-text"},
 		{KeyboardMenu::ArrowRepeat, KeyboardMenu::SetArrowRepeat, phrase(&T::menuArrowRepeatOn, &T::menuArrowRepeatOff), false, "menu-arrow-repeat"},
 		{KeyboardMenu::ArrowGuard, KeyboardMenu::SetArrowGuard, phrase(&T::menuArrowGuardOn, &T::menuArrowGuardOff), false, "menu-arrow-guard"},
+		{KeyboardMenu::ArrowReturn, KeyboardMenu::SetArrowReturn, phrase(&T::menuArrowReturnOn, &T::menuArrowReturnOff), false, "menu-arrow-return"},
+		{KeyboardMenu::TabList, KeyboardMenu::SetTabList, phrase(&T::menuTabListOn, &T::menuTabListOff), false, "menu-tab-list"},
 	}});
 	groups.push_back({GroupName(G::Alerts), {
 		{[] { return VitalsService::Enabled(); }, [](bool on) { VitalsService::SetEnabled(on); }, phrase(&T::vitalsEnabled, &T::vitalsDisabled), true, "vitals"},
 		ManaAlerts(),
 		{VitalsService::ExperienceReport, VitalsService::SetExperienceReport, phrase(&T::experienceReportOn, &T::experienceReportOff), false, "experience-report"},
+		{VitalsService::LifeExperience, VitalsService::SetLifeExperience, phrase(&T::lifeExperienceOn, &T::lifeExperienceOff), false, "life-experience"},
 		{VitalsService::StatusAlerts, VitalsService::SetStatusAlerts, phrase(&T::statusAlertsOn, &T::statusAlertsOff), false, "status-alerts"},
 		{VitalsService::LowLifeSound, VitalsService::SetLowLifeSound, phrase(&T::lowLifeOn, &T::lowLifeOff), false, "low-life-sound"},
 		LowLifeThreshold(),
@@ -2813,7 +2816,8 @@ auto __cdecl OnAction(const D2RL::PluginContext*, const D2RL::Input::ActionEvent
 			: command == Command::Transmute ? TransmuteButton : nullptr;
 		const bool menuKey = button || command == Command::ClickLeft || command == Command::ClickRight
 			|| command == Command::ReadPrevious || command == Command::ReadNext || command == Command::Repeat || command == Command::Stop
-			|| command == Command::ReadDetail || command == Command::StashPagePrevious || command == Command::StashPageNext;
+			|| command == Command::ReadDetail || command == Command::StashPagePrevious || command == Command::StashPageNext
+			|| ((command == Command::TargetNext || command == Command::TargetPrevious) && KeyboardMenu::TabList());
 		if (menuKey || command == Command::Sort || command == Command::FillBelt) {
 			if (!pressed) return D2RL::Input::ActionResult::Ignored;
 			if (command == Command::Sort) g_sort = true;
@@ -2823,6 +2827,7 @@ auto __cdecl OnAction(const D2RL::PluginContext*, const D2RL::Input::ActionEvent
 				: command == Command::ReadPrevious ? Act::TabPrevious : command == Command::ReadNext ? Act::TabNext
 				: command == Command::ReadDetail ? Act::Detail
 				: command == Command::StashPagePrevious ? Act::PagePrevious : command == Command::StashPageNext ? Act::PageNext
+				: command == Command::TargetNext ? Act::ListNext : command == Command::TargetPrevious ? Act::ListPrevious
 				: command == Command::Repeat ? Act::MenuPrevious : Act::MenuNext);
 			return D2RL::Input::ActionResult::Handled;
 		}

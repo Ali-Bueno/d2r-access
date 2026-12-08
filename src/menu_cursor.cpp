@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <climits>
 #include <cstdlib>
 #include <iterator>
 #include <tuple>
@@ -13,14 +14,6 @@ constexpr Direction All[] = {Direction::Left, Direction::Right, Direction::Up, D
 bool IsGrid(const Target& target) { return target.grid.width > 0 && target.grid.height > 0; }
 bool Drawn(const Target& target) { return target.widget && target.rect.width > 0 && target.rect.height > 0; }
 bool Horizontal(Direction direction) { return direction == Direction::Left || direction == Direction::Right; }
-Direction Opposite(Direction direction) {
-	switch (direction) {
-	case Direction::Left:  return Direction::Right;
-	case Direction::Right: return Direction::Left;
-	case Direction::Up:    return Direction::Down;
-	default:               return Direction::Up;
-	}
-}
 
 // The space between two spans of one axis, 0 where they overlap or touch.
 int64_t Space(int64_t firstStart, int64_t firstLength, int64_t secondStart, int64_t secondLength) {
@@ -137,6 +130,15 @@ Rect RectOf(const Target& target, const Place& place) {
 	const int right = Edge(target.rect.x, target.rect.width, target.grid.width, place.anchor.x + width);
 	const int bottom = Edge(target.rect.y, target.rect.height, target.grid.height, place.anchor.y + height);
 	return {left, top, right - left, bottom - top};
+}
+
+Direction Opposite(Direction direction) {
+	switch (direction) {
+	case Direction::Left:  return Direction::Right;
+	case Direction::Right: return Direction::Left;
+	case Direction::Up:    return Direction::Down;
+	default:               return Direction::Up;
+	}
 }
 
 Place Settle(std::span<const Target> targets, const Place& place, bool byCell) {
@@ -341,5 +343,58 @@ std::vector<Link> Mend(std::span<const Target> targets) {
 		links.push_back({all[to], all[from], Opposite(direction)});
 	}
 	return links;
+}
+
+std::vector<Place> List(std::span<const Target> targets) {
+	std::vector<const Target*> listed;
+	for (const auto& target : targets)
+		if (target.listed && Drawn(target) && Beyond(target) == 0 && (!IsGrid(target) || !target.grid.items.empty())) listed.push_back(&target);
+	// Panels from the left, by the left-most thing listed in each.
+	const auto leftOf = [&listed](uintptr_t panel) {
+		int left = INT_MAX;
+		for (const auto* target : listed) if (target->panel == panel) left = std::min(left, target->rect.x);
+		return left;
+	};
+	std::stable_sort(listed.begin(), listed.end(), [](const Target* a, const Target* b) {
+		return 2 * a->rect.y + a->rect.height < 2 * b->rect.y + b->rect.height;
+	});
+	std::vector<std::pair<int, const Target*>> order; // a row number, top to bottom, within each panel
+	std::vector<uintptr_t> panels;
+	for (const auto* target : listed) if (std::find(panels.begin(), panels.end(), target->panel) == panels.end()) panels.push_back(target->panel);
+	std::stable_sort(panels.begin(), panels.end(), [&leftOf](uintptr_t a, uintptr_t b) { return leftOf(a) < leftOf(b); });
+	int row = 0;
+	for (const uintptr_t panel : panels) {
+		const Target* rowFirst = nullptr;
+		for (const auto* target : listed) {
+			if (target->panel != panel) continue;
+			// One row while the middles are less than half the row's first apart.
+			const int middle = 2 * target->rect.y + target->rect.height;
+			if (!rowFirst || middle - (2 * rowFirst->rect.y + rowFirst->rect.height) >= rowFirst->rect.height) { rowFirst = target; ++row; }
+			order.emplace_back(row, target);
+		}
+	}
+	std::stable_sort(order.begin(), order.end(), [](const auto& a, const auto& b) {
+		return std::pair(a.first, a.second->rect.x) < std::pair(b.first, b.second->rect.x);
+	});
+	std::vector<Place> places;
+	for (const auto& [unused, target] : order) {
+		if (!IsGrid(*target)) { places.push_back({target->widget, {}, {}}); continue; }
+		auto items = target->grid.items;
+		std::sort(items.begin(), items.end(), [](const GridJump::Item& a, const GridJump::Item& b) { return std::pair(a.y, a.x) < std::pair(b.y, b.x); });
+		for (const auto& item : items) places.push_back({target->widget, {item.x, item.y}, {item.x, item.y}});
+	}
+	return places;
+}
+
+Place ListStep(std::span<const Target> targets, const Place& from, int delta) {
+	const auto list = List(targets);
+	if (list.empty()) return from;
+	const auto at = std::find_if(list.begin(), list.end(), [&from](const Place& place) {
+		return place.widget == from.widget && place.anchor == from.anchor;
+	});
+	const auto count = static_cast<int64_t>(list.size());
+	if (at == list.end()) return delta > 0 ? list.front() : list.back();
+	const int64_t index = ((at - list.begin()) + delta % count + count) % count;
+	return list[static_cast<size_t>(index)];
 }
 }

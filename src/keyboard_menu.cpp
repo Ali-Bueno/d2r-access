@@ -165,6 +165,9 @@ std::vector<Entry> g_entries;
 std::vector<Target> g_targets;
 // The steps made for what the arrows alone would miss, and the menu they were made for.
 std::vector<MenuCursor::Link> g_links;
+// The arrow steps made, each kept as its way back: the opposite arrow retraces them (menu-arrow-return).
+std::vector<MenuCursor::Link> g_path;
+constexpr size_t MaxPath = 64; // steps kept; older ones are forgotten
 std::vector<Target> g_mended;
 std::string g_menu;         // the open panels by name, to tell one menu from the next
 Place g_place;
@@ -228,9 +231,10 @@ Watched g_watched[] = {
 	{VK_NEXT, Act::TabNext, With::Nothing}, {VK_HOME, Act::MenuPrevious, With::Nothing}, {VK_END, Act::MenuNext, With::Nothing},
 	{VK_OEM_5, Act::SayAgain, With::Nothing}, {'J', Act::Detail, With::Nothing}, {VK_DELETE, Act::DeleteRow, With::Nothing},
 };
-constexpr size_t Acts = 13;
+constexpr size_t Acts = 15;
 constexpr const char* ActNames[Acts] = {"left click", "right click", "previous tab", "next tab", "previous menu", "next menu",
-	"say again", "description", "previous page", "next page", "ten pages back", "ten pages forward", "delete row"};
+	"say again", "description", "previous page", "next page", "ten pages back", "ten pages forward", "delete row",
+	"previous on the list", "next on the list"};
 std::atomic<uint64_t> g_delivered[Acts]{};
 std::atomic<uint32_t> g_pending{0};
 
@@ -250,6 +254,10 @@ std::atomic<uint32_t> g_arrowTaps{0};
 std::atomic<bool> g_arrowRepeat{true};
 // Ctrl+S `menu-arrow-guard`, off: a bounced arrow and a neighbouring arrow brushed do nothing (key_repeat.h).
 std::atomic<bool> g_arrowGuard{false};
+// Ctrl+S `menu-tab-list`, on: Tab and Shift+Tab walk the items and skills as a list (a tester, 2026-12-06).
+std::atomic<bool> g_tabList{true};
+// Ctrl+S `menu-arrow-return`, off: the opposite arrow undoes the step just made (a tester, 2026-12-08).
+std::atomic<bool> g_arrowReturn{false};
 KeyRepeat::Timing g_repeat;
 std::atomic<uint64_t> g_repeatRead{0};
 HHOOK g_letterHook = nullptr;
@@ -381,6 +389,8 @@ bool AddCells(Entry entry, GridJump::Grid grid) {
 	if (!first || !last || (grid.width * grid.height > 1 && *first == *last) || !OnScreen(*first) || !OnScreen(*last)) return false;
 	entry.cells = true;
 	g_targets.push_back({entry.widget, ToRect(Union(*first, *last)), std::move(grid)});
+	g_targets.back().listed = entry.kind == Kind::InventoryGrid;
+	g_targets.back().panel = entry.panel;
 	g_entries.push_back(std::move(entry));
 	return true;
 }
@@ -475,6 +485,9 @@ void Collect(uintptr_t widget, uintptr_t panel, uintptr_t tab, uintptr_t view, i
 			// So do the "+" of the attributes, or a step passes from one to the column beside them.
 			const uintptr_t group = skill ? NativeUi::Parent(widget) : type.kind == Kind::StatButton ? entry.panel : view;
 			g_targets.push_back({widget, ToRect(*rect), {}, group});
+			g_targets.back().listed = skill || type.kind == Kind::InventoryItem
+				|| (type.kind == Kind::InventorySlot && NativeUi::EquipmentItemPresence(widget) == NativeUi::ItemPresence::Occupied);
+			g_targets.back().panel = panel;
 			g_targets.back().aside = WayOut(entry.name) || entry.name.starts_with(LoaderPrefix) || entry.name.starts_with(SwapPrefix);
 			g_entries.push_back(entry);
 		}
@@ -516,7 +529,7 @@ void Thin() {
 
 bool Same(const std::vector<Target>& first, const std::vector<Target>& second) {
 	return std::equal(first.begin(), first.end(), second.begin(), second.end(), [](const Target& a, const Target& b) {
-		return a.widget == b.widget && a.rect == b.rect && a.group == b.group && a.grid.width == b.grid.width && a.grid.height == b.grid.height
+		return a.widget == b.widget && a.rect == b.rect && a.group == b.group && a.listed == b.listed && a.panel == b.panel && a.grid.width == b.grid.width && a.grid.height == b.grid.height
 			&& std::equal(a.grid.items.begin(), a.grid.items.end(), b.grid.items.begin(), b.grid.items.end(),
 				[](const GridJump::Item& one, const GridJump::Item& other) {
 					return one.x == other.x && one.y == other.y && one.width == other.width && one.height == other.height;
@@ -918,6 +931,7 @@ void Release(const D2RL::PluginContext* context, const char* reason) {
 	ModalReader::SetKeyMenu(false);
 	g_landed = false;
 	g_place = {};
+	g_path.clear();
 	g_scrolling = {};
 	g_edge = {};
 	g_covered.clear();
@@ -1243,7 +1257,13 @@ void Step(const D2RL::PluginContext* context, uint64_t now, Direction direction)
 	if (direction == Direction::Left || direction == Direction::Right)
 		if (const auto* entry = EntryOf(g_place.widget); entry && Adjust(context, now, *entry, direction == Direction::Right)) return;
 	const bool holding = InventoryCursor::HoldingItem(context).value_or(false);
-	auto next = MenuCursor::Move(g_targets, g_place, direction, holding, g_links);
+	const Place from = g_place;
+	auto links = g_links;
+	Place back;
+	if (!g_arrowReturn.load()) g_path.clear();
+	else if (!g_path.empty() && g_path.back().direction == direction && (back = MenuCursor::Settle(g_targets, g_path.back().to, holding)).widget)
+		links.push_back({g_path.back().from, back, direction});
+	auto next = MenuCursor::Move(g_targets, g_place, direction, holding, links);
 	// A bar of tabs is come to on the open tab, wherever the step came from.
 	if (const auto* bar = next.widget != g_place.widget ? EntryOf(next.widget) : nullptr; bar && bar->kind == Kind::Tabs && bar->cells)
 		if (const int open = NativeUi::SelectedTab(bar->widget); open >= 0) next = {bar->widget, {open, 0}, {open, 0}};
@@ -1260,6 +1280,33 @@ void Step(const D2RL::PluginContext* context, uint64_t now, Direction direction)
 	}
 	if (next == g_place) {
 		// Nothing that way: where the cursor is, again.
+		SayAgain(context, now);
+		return;
+	}
+	if (!Land(context, now, next) || g_place != next || !g_arrowReturn.load()) return;
+	if (back.widget && next == back) {
+		g_path.pop_back();
+	} else {
+		if (g_path.size() >= MaxPath) g_path.erase(g_path.begin());
+		g_path.push_back({next, from, MenuCursor::Opposite(direction)});
+	}
+}
+
+// Tab and Shift+Tab: the next and previous item or skill (MenuCursor::List).
+void StepList(const D2RL::PluginContext* context, uint64_t now, int delta) {
+	if (!g_engaged) {
+		g_engaged = true;
+		AsyncLog::Info(context, "[cursor] taken by Tab");
+		Refresh(context, now);
+	}
+	g_entered = false;
+	g_titleUntil = 0;
+	g_logBuild = true;
+	Refresh(context, now);
+	g_path.clear();
+	const auto next = MenuCursor::ListStep(g_targets, g_place, delta);
+	AsyncLog::InfoF(context, "[cursor] %s on the list: %zu listed", delta > 0 ? "next" : "previous", MenuCursor::List(g_targets).size());
+	if (!next.widget || next == g_place) {
 		SayAgain(context, now);
 		return;
 	}
@@ -1364,6 +1411,7 @@ void SayTab(uint64_t now, const std::string& name, bool onTab, bool readerSays =
 }
 
 void StepTab(const D2RL::PluginContext* context, uint64_t now, int delta) {
+	g_path.clear();
 	Refresh(context, now);
 	// A bar of tabs first: the stash, the shop, the quest log, the waypoints, the options.
 	for (const auto& entry : g_entries) {
@@ -1418,6 +1466,7 @@ void StepPage(int delta, int pages) {
 }
 
 void StepMenu(const D2RL::PluginContext* context, uint64_t now, int delta) {
+	g_path.clear();
 	// The menu that is open: the one opened last.
 	int open = -1;
 	const auto& panels = PanelState::OpenPanels();
@@ -1507,6 +1556,8 @@ void Do(const D2RL::PluginContext* context, uint64_t now, Act act) {
 	case Act::MenuNext:     StepMenu(context, now, 1); break;
 	case Act::SayAgain:     SayAgain(context, now); break;
 	case Act::DeleteRow:    DeleteRow(context, now); break;
+	case Act::ListPrevious: StepList(context, now, -1); break;
+	case Act::ListNext:     StepList(context, now, 1); break;
 	// The pad's right stick up: the description of what the cursor is on, for
 	// a player with autodetail off (the user, 2026-09-28).
 	case Act::Detail:
@@ -1583,6 +1634,10 @@ void WatchEnter(const D2RL::PluginContext* context, uint64_t now, bool typing) {
 bool Active() { return g_active.load(); }
 bool Engaged() { return g_active.load() && g_engaged; }
 bool ArrowRepeat() { return g_arrowRepeat.load(); }
+bool TabList() { return g_tabList.load(); }
+void SetTabList(bool on) { g_tabList = on; }
+bool ArrowReturn() { return g_arrowReturn.load(); }
+void SetArrowReturn(bool on) { g_arrowReturn = on; }
 bool ArrowGuard() { return g_arrowGuard.load(); }
 void SetArrowGuard(bool on) {
 	g_arrowGuard = on;

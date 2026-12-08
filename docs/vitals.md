@@ -140,7 +140,8 @@ entry **Durability alerts** defaults to "cannot be cut off" (the tester's reques
 to queue). The sweep runs before the orbs in the tick, so a critical life alert of the same tick
 queues behind it instead of being erased. BACK+X always adds what the doll shows now, right after
 the experience, with the alerts off too; the keyboard's Z and X read life and mana alone, so it has
-no such line. Log: `[vitals] worn item low|broken at body location N`.
+no such line. Z adds the experience sentence after the life with Ctrl+S `life-experience` (Alerts, off;
+a keyboard-only tester, 2026-12-08, who otherwise had no way to hear it). Log: `[vitals] worn item low|broken at body location N`.
 
 ## Experience (2026-10-13)
 

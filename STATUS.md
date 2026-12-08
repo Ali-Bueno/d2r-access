@@ -2,6 +2,18 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Tab's list, the arrows' way back, experience on Z — unreleased (2026-12-08)
+
+A keyboard-only tester's two emails (2026-12-06, 2026-12-08). Tab / Shift+Tab in a menu step through
+items (empty cells skipped), worn equipment and skills as a list (Ctrl+S `menu-tab-list`, on); the
+opposite arrow returns where the step came from (`menu-arrow-return`, off: the nearest rule stays the
+default); Z adds the experience after the life (`life-experience`, off)
+([Tab's list](docs/keyboard-play.md#tabs-list-and-the-way-back--2026-12-08), [vitals](docs/vitals.md)).
+147 tests pass (list order tested); built and deployed. Not run live.
+
+**Next step:** live: Tab in the inventory beside the stash, the shop and the skill tree (does the loader
+deliver it in each), the way back on the stat points, Z with the switch on; then release.
+
 ## Act IV quest log: Hell's Forge and Terror's End — release 1.0.34 (2026-12-07)
 
 bfbeast: both read "Empty" in Act IV, active or done. Cause: the catalog had them swapped. Act IV's

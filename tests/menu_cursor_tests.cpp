@@ -352,6 +352,40 @@ int main() {
 		targets.push_back(key);
 		Check(MenuCursor::Move(targets, {Heading, {}, {}}, Direction::Down, false).widget == Name + Rows, "down from a heading lands on the first column");
 	}
+	{
+		// Tab's list: the stash's items first (its panel is further left), then the equipment worn
+		// row by row, then the inventory's items in reading order; what holds nothing is skipped.
+		constexpr uintptr_t InvPanel = 900, StashPanel = 901;
+		auto targets = Inventory({10, 4, {{3, 0, 1, 3}, {1, 0, 2, 2}, {0, 2, 1, 1}}});
+		for (auto& target : targets) {
+			target.panel = InvPanel;
+			target.listed = target.widget == Head || target.widget == ::Right || target.widget == Torso || target.widget == Belt || target.widget == Items;
+		}
+		Target stash{Stash, {-1200, 100, 1000, 1000}, {10, 10, {{2, 1, 1, 1}}}};
+		stash.listed = true;
+		stash.panel = StashPanel;
+		targets.push_back(stash);
+		const std::vector<Place> expected{{Stash, {2, 1}, {2, 1}}, {Head, {}, {}}, {::Right, {}, {}}, {Torso, {}, {}}, {Belt, {}, {}},
+			{Items, {1, 0}, {1, 0}}, {Items, {3, 0}, {3, 0}}, {Items, {0, 2}, {0, 2}}};
+		Check(MenuCursor::List(targets) == expected, "Tab's list is panel by panel, row by row, items in reading order");
+		Check(MenuCursor::ListStep(targets, {Head, {}, {}}, 1) == Place{::Right, {}, {}}, "Tab goes to the next on the list");
+		Check(MenuCursor::ListStep(targets, {Torso, {}, {}}, -1) == Place{::Right, {}, {}}, "Shift+Tab to the one before");
+		Check(MenuCursor::ListStep(targets, {Items, {0, 2}, {0, 2}}, 1) == expected.front(), "past the last it goes round to the first");
+		Check(MenuCursor::ListStep(targets, expected.front(), -1) == expected.back(), "and before the first to the last");
+		Check(MenuCursor::ListStep(targets, {Gold, {}, {}}, 1) == expected.front()
+			&& MenuCursor::ListStep(targets, {Gold, {}, {}}, -1) == expected.back(), "from what is not on the list, the first or the last");
+		Check(MenuCursor::ListStep(targets, {Items, {2, 1}, {2, 1}}, 1) == expected.front(), "an empty cell is not on the list");
+		const std::vector<Target> none{{Gold, {100, 1250, 300, 60}, {}}};
+		Check(MenuCursor::ListStep(none, {Gold, {}, {}}, 1) == Place{Gold, {}, {}}, "with nothing listed the cursor stays");
+	}
+	{
+		// Skills drawn a few pixels off their row still read as one row, left first.
+		constexpr uintptr_t A = 950, B = 951, C = 952, D = 953;
+		std::vector<Target> tree{{C, {300, 210, 60, 60}}, {B, {300, 0, 60, 60}}, {A, {100, 8, 60, 60}}, {D, {100, 200, 60, 60}}};
+		for (auto& skill : tree) { skill.listed = true; skill.group = 1; skill.panel = 1; }
+		const std::vector<Place> read{{A, {}, {}}, {B, {}, {}}, {D, {}, {}}, {C, {}, {}}};
+		Check(MenuCursor::List(tree) == read, "a skill tree is listed row by row, left first");
+	}
 	Passed();
 	return 0;
 }
