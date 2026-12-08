@@ -9,11 +9,12 @@ items (empty cells skipped), worn equipment and skills as a list (Ctrl+S `menu-t
 opposite arrow returns where the step came from (`menu-arrow-return`, off: the nearest rule stays the
 default); Z adds the experience after the life (`life-experience`, off)
 ([Tab's list](docs/keyboard-play.md#tabs-list-and-the-way-back--2026-12-08), [vitals](docs/vitals.md)).
-147 tests pass (list order tested); built and deployed. Not run live. Released as 1.0.35 (zip SHA-256
+147 tests pass (list order tested). Live after release (yarkey): Tab in the inventory and the skill tree,
+the way back in the skill tree, Z with the experience; not run: stash, shop, a worn item on the list
+([details](docs/keyboard-play.md#tabs-list-and-the-way-back--2026-12-08)). Released as 1.0.35 (zip SHA-256
 `1de89376…`, news `../tester-news-1.0.35.txt`); the tester was answered by email the same day.
 
-**Next step:** live: Tab in the inventory beside the stash, the shop and the skill tree (does the loader
-deliver it in each), the way back on the stat points, Z with the switch on; the tester's report.
+**Next step:** the tester's report; Tab beside the stash and in a shop, with a character who wears items.
 
 ## Act IV quest log: Hell's Forge and Terror's End — release 1.0.34 (2026-12-07)
 

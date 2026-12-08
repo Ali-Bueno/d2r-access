@@ -1140,10 +1140,14 @@ where I was" in the stat and skill points, the shop and the inventory.
   below it on the same row; a grid's items by their top-left cell. Past either end it goes round.
   From a place not on the list, Tab goes to the first and Shift+Tab to the last. Tab is the key of
   `keyboard-target-next` (next monster in play); with the switch off it is the game's in a menu, as
-  before. NOT YET HEARD LIVE: whether the loader delivers it in every panel.
+  before. Live 2026-12-08 (yarkey, Lut Gholein): the loader delivers Tab and Shift+Tab in the inventory
+  (`[cursor] next on the list: 15 listed`, the grid's items in reading order, round past the end) and
+  the skill tree (10 skills of the page, row by row). With an item in hand Tab still moves. Not run:
+  the stash, a shop, a worn item on the list (yarkey wears nothing; an axe he cannot use stayed in hand).
 - **The way back** (Ctrl+S `menu-arrow-return`, Items and menus, **off**, so the rule of
   [the nearest thing that way](#the-nearest-thing-that-way) is unchanged by default): the arrow
   opposite to the last step made returns to where that step came from, as a link that comes before
   the rest, and the path is retraced step by step: down, down, up, up ends where it began
-  (`g_path` in `src/keyboard_menu.cpp`, the last 64 steps). Tab, a tab and a menu change forget it. The cost noted above stands with it on: a place reached only by the step that
+  (`g_path` in `src/keyboard_menu.cpp`, the last 64 steps). Tab, a tab and a menu change forget it.
+  Live 2026-12-08: in the skill tree down, down, right, then left, up, up ended on Howl, where it began. The cost noted above stands with it on: a place reached only by the step that
   the way back replaces is missed while the switch is on; Tab's list still reaches every item and skill.

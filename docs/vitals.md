@@ -141,7 +141,8 @@ to queue). The sweep runs before the orbs in the tick, so a critical life alert 
 queues behind it instead of being erased. BACK+X always adds what the doll shows now, right after
 the experience, with the alerts off too; the keyboard's Z and X read life and mana alone, so it has
 no such line. Z adds the experience sentence after the life with Ctrl+S `life-experience` (Alerts, off;
-a keyboard-only tester, 2026-12-08, who otherwise had no way to hear it). Log: `[vitals] worn item low|broken at body location N`.
+a keyboard-only tester, 2026-12-08, who otherwise had no way to hear it). Live 2026-12-08: "Vida 100 por
+ciento. Experiencia 32 por ciento hacia el nivel 25". Log: `[vitals] worn item low|broken at body location N`.
 
 ## Experience (2026-10-13)
 
