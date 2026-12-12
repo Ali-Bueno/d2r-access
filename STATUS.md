@@ -2,17 +2,18 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## Quest bosses once perceived — built 2026-12-12, not released
+## Quest bosses once perceived — release 1.0.36 (2026-12-12)
 
 bfbeast (2026-12-11, logs `long-range-Shenk.7z`): on a fresh Act V map Shenk was listed at 191 steps
 from just outside Harrogath. Not a bug in the read: 1.0.33 listed a kill quest's boss from its spawn on
 arrival. Now listed once its unit has been loaded this game (any monster's range), then kept at its spawn;
 Ctrl+S `quest-bosses-everywhere` (off) for the old way ([quest bosses](docs/quest-bosses.md#behaviour),
 [decisions](docs/decisions.md)). 147 tests pass (`Perception` added); built and deployed. Not heard live.
-Reply ready in `../reply-bfbeast-2026-12-12.txt`.
+Released as 1.0.36 (147 tests pass, zip SHA-256 `5ce3e402…`, news
+`../tester-news-1.0.36.txt`); reply to bfbeast ready in `../reply-bfbeast-2026-12-12.txt`.
 
 **Next step:** live, a boss of an open quest: not listed on arrival, listed once near, kept after
-walking away; then release.
+walking away.
 
 ## Tab's list, the arrows' way back, experience on Z — release 1.0.35 (2026-12-08)
 
