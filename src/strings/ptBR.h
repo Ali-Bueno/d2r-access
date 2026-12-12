@@ -305,6 +305,8 @@ inline constexpr Table ptBR {
 	.townNpcsEverywhereOff = "NPCs e saídas da cidade listados depois de vistos",
 	.questBossesOn = "Chefes de missão listados com o som de missão",
 	.questBossesOff = "Chefes de missão não listados",
+	.questBossesEverywhereOn = "Chefes de missão listados de qualquer lugar da área",
+	.questBossesEverywhereOff = "Chefes de missão listados ao serem vistos",
 	.unexploredSpreadOn = "Áreas inexploradas listadas uma por direção",
 	.unexploredSpreadOff = "Áreas inexploradas listadas da mais próxima",
 	.unexploredEverywhereOn = "Todas as áreas inexploradas listadas, inclusive as distantes",

@@ -305,6 +305,8 @@ inline constexpr Table frFR {
 	.townNpcsEverywhereOff = "PNJ et sorties de la ville listés une fois vus",
 	.questBossesOn = "Boss de quête listés avec le son de quête",
 	.questBossesOff = "Boss de quête non listés",
+	.questBossesEverywhereOn = "Boss de quête listés depuis toute leur zone",
+	.questBossesEverywhereOff = "Boss de quête listés une fois vus",
 	.unexploredSpreadOn = "Zones inexplorées listées une par direction",
 	.unexploredSpreadOff = "Zones inexplorées listées de la plus proche à la plus lointaine",
 	.unexploredEverywhereOn = "Toutes les zones inexplorées listées, même lointaines",

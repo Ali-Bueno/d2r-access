@@ -305,6 +305,8 @@ inline constexpr Table ruRU {
 	.townNpcsEverywhereOff = "Жители и выходы города в списке после встречи",
 	.questBossesOn = "Боссы заданий в списке со звуком задания",
 	.questBossesOff = "Боссы заданий не в списке",
+	.questBossesEverywhereOn = "Боссы заданий в списке из любой точки области",
+	.questBossesEverywhereOff = "Боссы заданий в списке, когда замечены",
 	.unexploredSpreadOn = "Неисследованные области по одной в каждом направлении",
 	.unexploredSpreadOff = "Неисследованные области от ближайшей",
 	.unexploredEverywhereOn = "Все неисследованные области, включая дальние",

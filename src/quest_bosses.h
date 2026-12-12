@@ -45,8 +45,8 @@ bool Open(std::optional<uint16_t> flags);
 // One identity for a boss's entry, its unit loaded or not, apart from every place identity.
 uint64_t Identity(size_t boss);
 
-// The bosses seen dying or dead in one game, kept by its session.
-class Defeated {
+// Bosses noted in one game, kept by its session: seen alive (Seen) or seen dying or dead (Defeated).
+class Noted {
 public:
 	void Note(uint64_t session, size_t boss);
 	bool Has(uint64_t session, size_t boss) const;
@@ -54,8 +54,16 @@ private:
 	uint64_t session_ = 0;
 	std::vector<size_t> bosses_;
 };
+using Defeated = Noted;
+using Seen = Noted;
 
 struct Live { size_t boss = 0; Radar::Position position; };  // a boss's loaded unit, alive
+// The spawns of the bosses the player has perceived: the boss's unit loaded now or once this
+// game, the range at which any monster is listed. `everywhere` keeps every spawn, seen or not
+// (Ctrl+S quest-bosses-everywhere).
+std::vector<Spawn> Perceived(const std::vector<Spawn>& spawns, const std::vector<Live>& live,
+	const std::function<bool(size_t boss)>& seen, bool everywhere);
+
 using QuestFlags = std::function<std::optional<uint16_t>(int row)>;
 using NameOf = std::function<std::string(size_t boss)>;
 

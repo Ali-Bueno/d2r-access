@@ -305,6 +305,8 @@ inline constexpr Table enUS {
 	.townNpcsEverywhereOff = "Town NPCs and exits listed once seen",
 	.questBossesOn = "Quest bosses listed with the quest sound",
 	.questBossesOff = "Quest bosses not listed",
+	.questBossesEverywhereOn = "Quest bosses listed from anywhere in their level",
+	.questBossesEverywhereOff = "Quest bosses listed once seen",
 	.unexploredSpreadOn = "Unexplored areas listed one per direction in turn",
 	.unexploredSpreadOff = "Unexplored areas listed nearest first",
 	.unexploredEverywhereOn = "Every unexplored area listed, far ones included",

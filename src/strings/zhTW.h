@@ -305,6 +305,8 @@ inline constexpr Table zhTW {
 	.townNpcsEverywhereOff = "城鎮NPC和出口見到後才列出",
 	.questBossesOn = "任務首領以任務音效列出",
 	.questBossesOff = "不列出任務首領",
+	.questBossesEverywhereOn = "在區域內任何位置列出任務首領",
+	.questBossesEverywhereOff = "看到後才列出任務首領",
 	.unexploredSpreadOn = "未探索區域按方向輪流列出",
 	.unexploredSpreadOff = "未探索區域按距離由近到遠列出",
 	.unexploredEverywhereOn = "列出所有未探索區域，包括遠處的",

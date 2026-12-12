@@ -305,6 +305,8 @@ inline constexpr Table deDE {
 	.townNpcsEverywhereOff = "Stadt-NPCs und Ausgänge erst gelistet, wenn gesehen",
 	.questBossesOn = "Questbosse mit dem Questklang gelistet",
 	.questBossesOff = "Questbosse nicht gelistet",
+	.questBossesEverywhereOn = "Questbosse überall in ihrem Gebiet gelistet",
+	.questBossesEverywhereOff = "Questbosse gelistet, sobald gesehen",
 	.unexploredSpreadOn = "Unerkundete Gebiete abwechselnd nach Richtung aufgelistet",
 	.unexploredSpreadOff = "Unerkundete Gebiete nach Entfernung aufgelistet",
 	.unexploredEverywhereOn = "Alle unerkundeten Gebiete aufgelistet, auch entfernte",

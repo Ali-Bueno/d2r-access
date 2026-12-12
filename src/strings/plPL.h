@@ -305,6 +305,8 @@ inline constexpr Table plPL {
 	.townNpcsEverywhereOff = "Postacie i wyjścia w mieście widoczne po zobaczeniu",
 	.questBossesOn = "Bossowie zadań widoczni z dźwiękiem zadania",
 	.questBossesOff = "Bossowie zadań niewidoczni",
+	.questBossesEverywhereOn = "Bossowie zadań widoczni z całego obszaru",
+	.questBossesEverywhereOff = "Bossowie zadań widoczni po zobaczeniu",
 	.unexploredSpreadOn = "Niezbadane obszary wymieniane po jednym w każdym kierunku",
 	.unexploredSpreadOff = "Niezbadane obszary wymieniane od najbliższego",
 	.unexploredEverywhereOn = "Wszystkie niezbadane obszary wymieniane, także dalekie",

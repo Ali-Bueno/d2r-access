@@ -88,6 +88,21 @@ void Entries() {
 	QuestBosses::Add({}, {{Izual, there}}, Flags({}), NoneDefeated, Name, unplaced);
 	Check(unplaced.empty(), "a boss this level does not place is not listed");
 }
+
+void Perception() {
+	const Radar::Position spawn{100, 200}, there{130, 210};
+	const std::vector<QuestBosses::Spawn> spawns{{Shenk, spawn}, {Izual, there}};
+	const auto unseen = [](size_t) { return false; };
+	Check(QuestBosses::Perceived(spawns, {}, unseen, false).empty(), "a boss never loaded is not listed from afar");
+	const auto loaded = QuestBosses::Perceived(spawns, {{Shenk, there}}, unseen, false);
+	Check(loaded.size() == 1 && loaded.front().boss == Shenk, "its unit loaded, it is");
+	const auto remembered = QuestBosses::Perceived(spawns, {}, [](size_t boss) { return boss == Izual; }, false);
+	Check(remembered.size() == 1 && remembered.front().boss == Izual, "once seen, kept at its spawn after its unit unloads");
+	Check(QuestBosses::Perceived(spawns, {}, unseen, true).size() == 2, "everywhere lists every spawn, seen or not");
+	QuestBosses::Seen seen;
+	seen.Note(1, Shenk);
+	Check(seen.Has(1, Shenk) && !seen.Has(2, Shenk), "seen in one game only");
+}
 }
 
 int main() {
@@ -95,6 +110,7 @@ int main() {
 	LiveUnits();
 	QuestState();
 	Entries();
+	Perception();
 	Passed();
 	return 0;
 }

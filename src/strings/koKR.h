@@ -305,6 +305,8 @@ inline constexpr Table koKR {
 	.townNpcsEverywhereOff = "마을 NPC와 출구는 본 뒤에 표시",
 	.questBossesOn = "퀘스트 보스를 퀘스트 소리와 함께 표시",
 	.questBossesOff = "퀘스트 보스 표시 안 함",
+	.questBossesEverywhereOn = "퀘스트 보스를 지역 어디서나 표시",
+	.questBossesEverywhereOff = "퀘스트 보스를 본 뒤에 표시",
 	.unexploredSpreadOn = "미탐험 지역을 방향마다 하나씩 나열",
 	.unexploredSpreadOff = "미탐험 지역을 가까운 순으로 나열",
 	.unexploredEverywhereOn = "먼 곳을 포함한 모든 미탐험 지역 나열",

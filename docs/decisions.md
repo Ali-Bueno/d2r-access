@@ -3,6 +3,18 @@
 Dated log of design decisions and explicitly rejected alternatives, newest first. Short entries —
 the *how* lives in the linked docs, this page only records the *why* and what was turned down.
 
+## 2026-12-12 — Quest bosses listed once perceived, not from anywhere in the level
+
+bfbeast (2026-12-11, log): on a fresh Act V map the scanner listed Shenk at 191 steps from just
+outside Harrogath, a place never visited. Release 1.0.33 listed a kill quest's boss from its spawn
+on arrival, by design; a sighted player does not see the boss before coming near. A boss is now
+listed once its unit has been loaded this game, the range at which every monster is listed, and
+kept at its spawn after that, with the quest sound, as a seen quest object is kept. The whole-level
+listing a tester asked for on 2026-12-06 stays as an opt-in (`quest-bosses-everywhere`, off).
+Rejected: a distance radius (a number with no counterpart in the game) and the explored rooms (the
+spawn of an outdoor level's boss is often in a room revealed before the boss is in sight).
+[Quest bosses](quest-bosses.md#behaviour).
+
 ## 2026-12-07 — Loader 1.4.1-beta adopted, SDK kept at 0.4.0
 
 A tester recommended the update. 1.4.1-beta keeps plugin ABI 5, so the plugin was not moved to

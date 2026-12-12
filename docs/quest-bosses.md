@@ -48,14 +48,21 @@ people that already have it.
 ## Behaviour (built 2026-12-06)
 
 In a level whose maps place one of these bosses, the scanner lists the boss in the **quest**
-category under the game's own name, from anywhere in the level, while the quest is open: its record
+category under the game's own name once the player has perceived it, while the quest is open: its record
 row has none of bits 0, 1, 13 and 15 (`EntityRadar::QuestGoalMetBits`); unreadable flags count as
 open, and the quest need not have begun. At the spawn it loops the quest cue. Once the boss's unit is
 loaded the entry follows it and goes quiet, since its enemy cue sounds; the entry keeps one identity
 (`QuestBosses::Identity`), so an L3 beacon stays on it, and the beacon may lead through unexplored
 rooms as for town NPCs. Seen dying or dead, it is dropped for the rest of the game
 (`QuestBosses::Defeated`, by session), as the flags may lag. Never in a town (Harrogath holds
-Nihlathak's town marker). The level's maps are walked again at most every 2 s
+Nihlathak's town marker).
+
+**Perceived** (since 2026-12-12) means the boss's unit has been loaded this game, the range at which
+every monster is listed (`QuestBosses::Perceived`, `QuestBosses::Seen` by session). After that the
+entry stays at the spawn while the unit is unloaded, as a seen quest object is kept. Before, the boss
+was listed on arriving in the level: bfbeast heard Shenk at 191 steps from just outside Harrogath, on a
+map never visited ([decisions](decisions.md)). Ctrl+S, Navigation, `quest-bosses-everywhere` (off)
+lists it from the spawn on arrival, as before. The level's maps are walked again at most every 2 s
 (`QuestBossSpawnRefreshMs`). Switch: Ctrl+S, Navigation, `quest-bosses` (on by default).
 
 - A loaded unit is a boss by its MonStats class, plus the superunique flag (`MonsterData+0x1A`) for a

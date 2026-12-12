@@ -305,6 +305,8 @@ inline constexpr Table esMX {
 	.townNpcsEverywhereOff = "PNJ y salidas del pueblo listados al verlos",
 	.questBossesOn = "Jefes de misión listados con el sonido de misión",
 	.questBossesOff = "Jefes de misión no listados",
+	.questBossesEverywhereOn = "Jefes de misión listados desde cualquier lugar de su zona",
+	.questBossesEverywhereOff = "Jefes de misión listados al verlos",
 	.unexploredSpreadOn = "Zonas sin explorar listadas una por dirección",
 	.unexploredSpreadOff = "Zonas sin explorar listadas de la más cercana a la más lejana",
 	.unexploredEverywhereOn = "Todas las zonas sin explorar listadas, también las lejanas",

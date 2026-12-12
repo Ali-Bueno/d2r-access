@@ -305,6 +305,8 @@ inline constexpr Table jaJP {
 	.townNpcsEverywhereOff = "町のNPCと出口は見つけてから表示",
 	.questBossesOn = "クエストボスをクエスト音付きで表示",
 	.questBossesOff = "クエストボスを表示しない",
+	.questBossesEverywhereOn = "クエストボスをエリア内のどこからでも表示",
+	.questBossesEverywhereOff = "クエストボスを見てから表示",
 	.unexploredSpreadOn = "未探索のエリアを方向ごとに一つずつ表示",
 	.unexploredSpreadOff = "未探索のエリアを近い順に表示",
 	.unexploredEverywhereOn = "遠くも含め、すべての未探索エリアを表示",

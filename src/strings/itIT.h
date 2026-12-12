@@ -305,6 +305,8 @@ inline constexpr Table itIT {
 	.townNpcsEverywhereOff = "PNG e uscite della città elencati una volta visti",
 	.questBossesOn = "Boss delle missioni elencati con il suono delle missioni",
 	.questBossesOff = "Boss delle missioni non elencati",
+	.questBossesEverywhereOn = "Boss delle missioni elencati da tutta la loro zona",
+	.questBossesEverywhereOff = "Boss delle missioni elencati una volta visti",
 	.unexploredSpreadOn = "Aree inesplorate elencate una per direzione",
 	.unexploredSpreadOff = "Aree inesplorate elencate dalla più vicina",
 	.unexploredEverywhereOn = "Tutte le aree inesplorate elencate, anche le lontane",

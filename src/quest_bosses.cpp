@@ -55,13 +55,23 @@ bool Open(std::optional<uint16_t> flags) { return !flags || !(*flags & EntityRad
 
 uint64_t Identity(size_t boss) { return IdentityBase + boss; }
 
-void Defeated::Note(uint64_t session, size_t boss) {
+void Noted::Note(uint64_t session, size_t boss) {
 	if (session != session_) { session_ = session; bosses_.clear(); }
 	if (std::find(bosses_.begin(), bosses_.end(), boss) == bosses_.end()) bosses_.push_back(boss);
 }
 
-bool Defeated::Has(uint64_t session, size_t boss) const {
+bool Noted::Has(uint64_t session, size_t boss) const {
 	return session == session_ && std::find(bosses_.begin(), bosses_.end(), boss) != bosses_.end();
+}
+
+std::vector<Spawn> Perceived(const std::vector<Spawn>& spawns, const std::vector<Live>& live,
+	const std::function<bool(size_t boss)>& seen, bool everywhere) {
+	std::vector<Spawn> kept;
+	for (const auto& spawn : spawns)
+		if (everywhere || seen(spawn.boss)
+			|| std::any_of(live.begin(), live.end(), [&](const Live& loaded) { return loaded.boss == spawn.boss; }))
+			kept.push_back(spawn);
+	return kept;
 }
 
 void Add(const std::vector<Spawn>& spawns, const std::vector<Live>& live, const QuestFlags& flags,

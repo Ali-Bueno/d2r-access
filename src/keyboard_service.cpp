@@ -2336,6 +2336,7 @@ std::vector<SettingsList::Group> SettingGroups() {
 		{MapSurveyService::PadSteps, MapSurveyService::SetPadSteps, phrase(&T::padStepsOn, &T::padStepsOff), false, "pad-steps"},
 		{MapSurveyService::TownNpcsEverywhere, MapSurveyService::SetTownNpcsEverywhere, phrase(&T::townNpcsEverywhereOn, &T::townNpcsEverywhereOff), false, "town-npcs-everywhere"},
 		{NativeEntities::QuestBossesListed, NativeEntities::SetQuestBossesListed, phrase(&T::questBossesOn, &T::questBossesOff), false, "quest-bosses"},
+		{NativeEntities::QuestBossesEverywhere, NativeEntities::SetQuestBossesEverywhere, phrase(&T::questBossesEverywhereOn, &T::questBossesEverywhereOff), false, "quest-bosses-everywhere"},
 		{MapSurveyService::UnexploredSpread, MapSurveyService::SetUnexploredSpread, phrase(&T::unexploredSpreadOn, &T::unexploredSpreadOff), false, "unexplored-spread"},
 		{MapSurveyService::UnexploredEverywhere, MapSurveyService::SetUnexploredEverywhere, phrase(&T::unexploredEverywhereOn, &T::unexploredEverywhereOff), false, "unexplored-everywhere"},
 		{MapSurveyService::DoorwaysListed, MapSurveyService::SetDoorwaysListed, phrase(&T::doorwaysListedOn, &T::doorwaysListedOff), false, "doorways-listed"},

@@ -37,6 +37,9 @@ bool Read(uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>&
 // 2026-12-06). docs/quest-bosses.md
 bool QuestBossesListed();
 void SetQuestBossesListed(bool on);
+// Listed from the spawn before the boss's unit was ever loaded (off: once perceived).
+bool QuestBossesEverywhere();
+void SetQuestBossesEverywhere(bool on);
 // Ids of the monsters every Read since the last call found dying or dead.
 std::vector<uint32_t> TakeDeadMonsters();
 // The monster corpses a skill can take that the last Read found in the player's

@@ -400,8 +400,10 @@ void AddTownNpcs(uintptr_t room, uintptr_t level, const std::vector<uintptr_t>& 
 	TownNpcs::Merge(spawns, liveNpcs, [&](uint32_t monster) { return NpcName(tables, monster); }, entities);
 }
 std::atomic<bool> g_questBosses{true};
+std::atomic<bool> g_questBossesEverywhere{false}; // listed from the spawn before the boss is ever loaded
 std::mutex g_questBossMutex;
 QuestBosses::Defeated g_questDefeated;
+QuestBosses::Seen g_questSeen; // loaded alive once this game: listed from then on, wherever the player is
 uint64_t g_questBossLogSession = 0;
 std::unordered_set<std::string> g_questBossLogged; // each level's preset summary, logged once a game
 // A kill quest's boss among the loaded monsters: where it stands alive, or kept as
@@ -419,7 +421,11 @@ void NoteQuestBoss(uintptr_t unit, uintptr_t room, uint64_t session, std::vector
 	if (mode == MonsterDeath || mode == MonsterDead) {
 		std::lock_guard lock(g_questBossMutex);
 		g_questDefeated.Note(session, *boss);
-	} else if (Radar::Position at; DynamicPosition(unit, room, at)) live.push_back({*boss, at});
+	} else if (Radar::Position at; DynamicPosition(unit, room, at)) {
+		live.push_back({*boss, at});
+		std::lock_guard lock(g_questBossMutex);
+		g_questSeen.Note(session, *boss);
+	}
 }
 // The kill quests' bosses this level's maps place, their rooms built or not (docs/quest-bosses.md).
 // The spawns are walked again at most this often: the level's maps do not change while the
@@ -457,7 +463,11 @@ void AddQuestBosses(uintptr_t room, uintptr_t level, const std::vector<QuestBoss
 			if (g_questBossLogged.insert(summary).second) AsyncLog::Info(g_logContext, summary.c_str());
 		}
 	}
-	QuestBosses::Add(cached.spawns, live, NativeQuestFlags::Read, defeated, name, entities);
+	// Listed once perceived, as any monster is: a sighted player does not see the boss before
+	// its unit is loaded (bfbeast, 2026-12-11: Shenk heard from outside Harrogath).
+	const auto seen = [session](size_t boss) { return g_questSeen.Has(session, boss); };
+	QuestBosses::Add(QuestBosses::Perceived(cached.spawns, live, seen, g_questBossesEverywhere), live, NativeQuestFlags::Read,
+		defeated, name, entities);
 }
 // A player's corpse, own or another's: its inventory's link ID names the owner,
 // the same test the game's corpse pickup makes (docs/player-corpse-re.md). The
@@ -1093,6 +1103,8 @@ bool Read(uint32_t playerId, uint64_t session, std::vector<EntityRadar::Entity>&
 }
 bool QuestBossesListed() { return g_questBosses.load(); }
 void SetQuestBossesListed(bool on) { g_questBosses = on; }
+bool QuestBossesEverywhere() { return g_questBossesEverywhere.load(); }
+void SetQuestBossesEverywhere(bool on) { g_questBossesEverywhere = on; }
 
 bool ReadLayout(uint32_t playerId, bool neighbours, NativeLevelExits::Layout& layout) {
 	const NativeMemory::ReadScope scope;
