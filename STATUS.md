@@ -13,8 +13,17 @@
 
 148 tests pass (`CorpseSkillClasses`, `warp-guard` added); built and deployed. Not heard live. Released as 1.0.37 (zip SHA-256 `7bf9ec37…`, news `../tester-news-1.0.37.txt`).
 
-**Next step:** live: a Warlock with a hurt demon near corpses (rattle, then silent at full life); D
-pressed twice fast on a town portal (one warp, log `a way out is still being taken`).
+The tester again (2026-12-14 02:34 their time, "still happening"): same client asserts, preceded 60 ms
+earlier by `BC_ASSERT: m_registryIsMutable` (D2EntitySystem.cpp:49); the player already in town is
+warped to 4496,4666, a room the client does not have. Their version and `d2r-access.log` not seen yet.
+Live here, 2026-12-13 (YARKEY, Lut Gholein ↔ Sewers 1 stairs): about 110 D presses at 6 a second, one
+use per crossing, the rest `left alone, a way out is still being taken`; back and forth every ~1.6 s,
+no assert in `d2rloader.log`. A town portal not tried (the tome's right click cast nothing). Seen on
+the way: Shift+Home to the sewer stairs from the dock steps ends "blocked" at 5211,5156.
+
+**Next step:** the tester's `d2r-access.log` and version around the crash; if on 1.0.37, a town portal
+spammed live (Sewers 1 → town), and suspect the 1.5 s settle (`WarpGuard::SettleMs`). Still: a Warlock
+with a hurt demon near corpses.
 
 ## Quest bosses once perceived — release 1.0.36 (2026-12-12)
 
