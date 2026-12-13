@@ -301,6 +301,8 @@ inline constexpr Evidence UsableCorpseChecks[] = {
 	{0x2F6370, 96, 0x5854EA1B418EE4BAULL},  // active states at stat list +0xAF0 when +0x1C < 0
 	{0x34B870, 59, 0xF5A91004595DA706ULL},  // stat list Unit+0x88
 };
-// charstats.txt row of the Necromancer, the class whose skills use corpses.
-inline constexpr uint32_t NecromancerClass = 2;
+// charstats.txt rows of the classes whose skills take a corpse by the core rule (SelectProc 1-3).
+inline constexpr uint32_t NecromancerClass = 2, WarlockClass = 7;
+// Engorge (skills.txt 379, pettype "demon") feeds a corpse to this PetType row: the summoned demons.
+inline constexpr int EngorgePetType = 20;
 }

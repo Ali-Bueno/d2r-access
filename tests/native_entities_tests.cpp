@@ -167,6 +167,19 @@ struct Fixture {
 
 // Lut Gholein: a unique NPC's spawn stands in for its unit while the unit is not
 // read, unless the spawn is around the player, where the unit would be read.
+void CorpseSkillClasses() {
+	using EntityLayout::EngorgePetType;
+	const NativePets::Pet hurtDemon{.id = 5, .owner = 42, .type = EngorgePetType, .life = 60};
+	const NativePets::Pet wholeDemon{.id = 6, .owner = 42, .type = EngorgePetType, .life = 100};
+	const NativePets::Pet hurtHireling{.id = 7, .owner = 42, .type = 7, .life = 30};
+	const NativePets::Pet othersDemon{.id = 8, .owner = 43, .type = EngorgePetType, .life = 10};
+	Check(NativeEntities::CorpseSkillReady(EntityLayout::NecromancerClass, 42, {}), "a Necromancer can always take a corpse");
+	Check(!NativeEntities::CorpseSkillReady(EntityLayout::WarlockClass, 42, {wholeDemon, hurtHireling, othersDemon}),
+		"a Warlock's Engorge waits for one of the player's own demons to be hurt");
+	Check(NativeEntities::CorpseSkillReady(EntityLayout::WarlockClass, 42, {wholeDemon, hurtDemon}), "a hurt demon readies Engorge");
+	Check(!NativeEntities::CorpseSkillReady(EntityLayout::NecromancerClass + 1, 42, {hurtDemon}), "another class has no corpse cue");
+}
+
 void TownNpcStandIns() {
 	using namespace LevelExitLayout;
 	Fixture town;
@@ -897,6 +910,7 @@ int main() {
 	foreignEx.At(ExtendedLevel, nearLevel.Address());
 	Check(across.Read(entities) && across.Find(entities, 77), "a neighbour room of this level is still walked");
 	TownNpcStandIns();
+	CorpseSkillClasses();
 	Passed();
 	return 0;
 }

@@ -2,6 +2,7 @@
 #include "corpse_memory.h"
 #include "entity_radar.h"
 #include "native_level_exits.h"
+#include "native_pets.h"
 #include <D2RLPlugin/api.h>
 #include <cstdint>
 #include <optional>
@@ -46,7 +47,7 @@ std::vector<uint32_t> TakeDeadMonsters();
 // room and its neighbours (a tester, 2026-10-14), whatever the class, as a Barbarian
 // and a Warlock have corpse skills too; none when the rule could not be verified.
 struct UsableCorpses {
-	bool necromancer = false; // the rattle and the count are for this class only
+	bool skillReady = false; // the rattle and the count: a class whose corpse skill can take one now
 	uint32_t playerId = 0;
 	uint64_t readMs = 0; // when, as GetTickCount64 counts: a failed read leaves the last one
 	Radar::Position player;
@@ -54,6 +55,9 @@ struct UsableCorpses {
 	std::vector<uint32_t> ids; // the unit id of each of `corpses`
 };
 UsableCorpses LastUsableCorpses();
+// A Necromancer always; a Warlock while one of the player's demons is hurt, as Engorge
+// heals them and the game offers a corpse only then (bfbeast, 2026-12-13).
+bool CorpseSkillReady(uint32_t playerClass, uint32_t playerId, const std::vector<NativePets::Pet>& pets);
 // The player's charstats.txt row (7 the Warlock) as the last Read found it; nothing before one.
 std::optional<uint32_t> LastPlayerClass();
 // Factored for tests over constructed native memory.

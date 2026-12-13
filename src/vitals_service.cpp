@@ -460,7 +460,7 @@ std::string Minions(const D2RL::PluginContext* context) {
 		}
 		AsyncLog::InfoF(context, "[vitals] minions: %zu pets -> \"%s\"", ids.size(), text.c_str());
 	}
-	if (const auto usable = NativeEntities::LastUsableCorpses(); usable.necromancer && usable.playerId == id
+	if (const auto usable = NativeEntities::LastUsableCorpses(); usable.skillReady && usable.playerId == id
 		&& usable.readMs + EntityCues::CorpsesFreshMs >= GetTickCount64()) {
 		const auto count = EntityCues::CorpsesWithin(usable.player, usable.corpses, EntityCueService::Range());
 		Append(text, FormattedPercent(strings.usableCorpses, static_cast<int>(count)));

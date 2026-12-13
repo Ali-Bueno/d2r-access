@@ -989,13 +989,14 @@ bool ReadPlayer(uintptr_t player, uintptr_t tablesAddress, uint32_t playerId, ui
 	std::vector<QuestBosses::Live> liveBosses;
 	std::vector<uint32_t> loadedPlayers; // any mode: the roster must not place a loaded unit again
 	std::unordered_set<uint32_t> pets;
-	if (const auto all = NativePets::All()) for (const auto& pet : *all) pets.insert(pet.id);
+	const auto allPets = NativePets::All();
+	if (allPets) for (const auto& pet : *allPets) pets.insert(pet.id);
 	UsableCorpses usable;
 	uint32_t playerClass = 0;
 	const bool classRead = Peek(player + UnitClass, playerClass);
 	if (classRead) g_playerClass = playerClass;
 	const bool readCorpses = g_usableCorpsesSupported && classRead && DynamicPosition(player, room, usable.player);
-	usable.necromancer = readCorpses && playerClass == NecromancerClass;
+	usable.skillReady = readCorpses && CorpseSkillReady(playerClass, playerId, allPets ? *allPets : std::vector<NativePets::Pet>{});
 	usable.playerId = playerId;
 	usable.readMs = GetTickCount64();
 	for (size_t r = 0; r < rooms.size(); ++r) {
@@ -1084,6 +1085,10 @@ bool ReadPlayer(uintptr_t player, uintptr_t tablesAddress, uint32_t playerId, ui
 std::vector<uint32_t> TakeDeadMonsters() {
 	std::lock_guard lock(g_deadMutex);
 	return std::exchange(g_deadMonsters, {});
+}
+bool CorpseSkillReady(uint32_t playerClass, uint32_t playerId, const std::vector<NativePets::Pet>& pets) {
+	return playerClass == NecromancerClass || (playerClass == WarlockClass && std::any_of(pets.begin(), pets.end(),
+		[&](const NativePets::Pet& pet) { return pet.owner == playerId && pet.type == EngorgePetType && pet.life >= 0 && pet.life < 100; }));
 }
 UsableCorpses LastUsableCorpses() {
 	std::lock_guard lock(g_usableMutex);

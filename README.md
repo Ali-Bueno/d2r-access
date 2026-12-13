@@ -236,7 +236,7 @@ pause the game and when the window loses focus. Each family has its own switch a
   and up to three enemies, with bosses, elites and ranged enemies given priority. A rising ping
   says an enemy is within melee reach by the game's own rule ([attack reach](docs/attack-reach.md)),
   and a short beep says the game's target landed on an enemy ([crosshair](docs/crosshair.md)).
-- A Necromancer hears a bone rattle toward usable corpses.
+- A Necromancer hears a bone rattle toward usable corpses; so does a Warlock while one of their summoned demons is hurt, for Engorge.
 
 Navigation and loot sounds come from game state, never from the text, so they work in every
 language ([audio language audit](docs/audio-language-audit.md)).

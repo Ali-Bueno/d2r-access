@@ -284,8 +284,8 @@ void Tick(const D2RL::PluginContext* context) {
 			EntityCueAudio::Play(EntityCueAudio::Sound::OwnCorpse, {own->right, own->front});
 			return;
 		}
-	// A Necromancer's usable corpses (a tester, 2026-10-14): a rattle toward the nearest as some become available.
-	if (const auto usable = NativeEntities::LastUsableCorpses(); usable.necromancer && usable.playerId == state.player
+	// Usable corpses for a Necromancer, or a Warlock's Engorge (bfbeast, 2026-12-13): a rattle toward the nearest as some become available.
+	if (const auto usable = NativeEntities::LastUsableCorpses(); usable.skillReady && usable.playerId == state.player
 		&& usable.readMs + EntityCues::CorpsesFreshMs >= now) {
 		const auto repeatMs = static_cast<uint64_t>(EntityCues::CorpseRepeatMs[static_cast<size_t>(g_corpseRepeat.load())]);
 		const auto corpses = g_corpses.Update(usable.player, usable.corpses, g_settings.range, now, repeatMs);

@@ -192,6 +192,10 @@ potion, 5 find item and 6 grim ward. The thunk order suggests 1→`0x965E0`, 2�
 3→`0x96600`; this is inferred. Live check: log the 8 qwords at `exeBase+0x2294F30` and the dword at
 `+0x2294F74` once.
 
+**Engorge** (Warlock, skill 379) is SelectProc 1 like Corpse Explosion, so the core rule. bfbeast
+(2026-12-13): corpses are offered only while a summoned demon is hurt; the mod gates on the player's
+own `demon` pets (PetType 20) below 100 life (`NativeEntities::CorpseSkillReady`).
+
 ## 5. Mod integration and existing enumeration
 
 * `native_entities.cpp:692`. Every type-1 unit in the room ring passes through `NoteDead`
