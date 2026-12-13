@@ -2,7 +2,7 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## Engorge's corpses; a portal used twice — unreleased (2026-12-13)
+## Engorge's corpses; a portal used twice — release 1.0.37 (2026-12-13)
 
 - bfbeast: a Warlock's Engorge got no corpse rattle. Now a Warlock hears it (and BACK+X counts) while
   one of their own summoned demons is hurt, when the game offers the corpse
@@ -11,7 +11,7 @@
 - A tester: D pressed twice on a town portal closed the game. A way out D used is not used again until
   the level change settles (`WarpGuard`, [keyboard actions](docs/keyboard-actions.md#a-way-out-used-twice-2026-12-13)).
 
-148 tests pass (`CorpseSkillClasses`, `warp-guard` added); built and deployed. Not heard live; not released.
+148 tests pass (`CorpseSkillClasses`, `warp-guard` added); built and deployed. Not heard live. Released as 1.0.37 (zip SHA-256 `7bf9ec37…`, news `../tester-news-1.0.37.txt`).
 
 **Next step:** live: a Warlock with a hurt demon near corpses (rattle, then silent at full life); D
 pressed twice fast on a town portal (one warp, log `a way out is still being taken`).
