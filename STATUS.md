@@ -2,6 +2,20 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Engorge's corpses; a portal used twice — unreleased (2026-12-13)
+
+- bfbeast: a Warlock's Engorge got no corpse rattle. Now a Warlock hears it (and BACK+X counts) while
+  one of their own summoned demons is hurt, when the game offers the corpse
+  ([decisions](docs/decisions.md), [RE](docs/summons-and-corpses-re.md#4-usable-corpses)). Druid: no
+  corpse skill to aim (Carrion Vine eats by itself).
+- A tester: D pressed twice on a town portal closed the game. A way out D used is not used again until
+  the level change settles (`WarpGuard`, [keyboard actions](docs/keyboard-actions.md#a-way-out-used-twice-2026-12-13)).
+
+148 tests pass (`CorpseSkillClasses`, `warp-guard` added); built and deployed. Not heard live; not released.
+
+**Next step:** live: a Warlock with a hurt demon near corpses (rattle, then silent at full life); D
+pressed twice fast on a town portal (one warp, log `a way out is still being taken`).
+
 ## Quest bosses once perceived — release 1.0.36 (2026-12-12)
 
 bfbeast (2026-12-11, logs `long-range-Shenk.7z`): on a fresh Act V map Shenk was listed at 191 steps

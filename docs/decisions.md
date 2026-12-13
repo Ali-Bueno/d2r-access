@@ -3,6 +3,23 @@
 Dated log of design decisions and explicitly rejected alternatives, newest first. Short entries —
 the *how* lives in the linked docs, this page only records the *why* and what was turned down.
 
+## 2026-12-13 — A Warlock's Engorge gets the corpse rattle; D waits out a warp
+
+- **Engorge** (bfbeast): the usable-corpse rattle and BACK+X count were the Necromancer's only.
+  Engorge (skills.txt 379, SelectProc 1, the Corpse Explosion rule) takes the same corpses, but the
+  game offers one only while a demon is hurt (bfbeast's test), so a Warlock gets both while one of
+  their own `demon` pets (PetType 20; not the bound demon, which Engorge's `pettype` does not name) is
+  below full life. Chosen over "always for a Warlock": the rattle would then point at corpses the
+  game refuses. Barbarian (Find Potion/Item, Grim Ward) still not: their rule is their own (2026-10-14).
+  The Druid has no corpse skill: Carrion Vine's vine eats corpses by itself (`VineCycler` is a
+  monster skill), so nothing to aim.
+- **A second D on a portal closed the game** (a tester's log: `!DungeonTestRoomTown`, "Tried to warp
+  to a room we didn't know about", "Could not get act!"). D sends the game's use command directly,
+  so a second press mid-warp asked for a second warp. Now a way out D used (portal, stairs, passage;
+  not a waypoint, which only opens its menu) is not used again until the level has changed and
+  1.5 s passed, or 5 s without a change (`WarpGuard`). Silent: the warp itself is the feedback.
+  Rejected: a debounce on D for everything (a chest or an item twice is harmless and wanted).
+
 ## 2026-12-12 — Quest bosses listed once perceived, not from anywhere in the level
 
 bfbeast (2026-12-11, log): on a fresh Act V map the scanner listed Shenk at 191 steps from just

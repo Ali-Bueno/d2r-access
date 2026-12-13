@@ -49,6 +49,7 @@
 #include "modal_reader.h"
 #include "mod_sounds.h"
 #include "native_actions.h"
+#include "warp_guard.h"
 #include "panel_state.h"
 #include "native_belt_fill.h"
 #include "native_class_choice.h"
@@ -215,7 +216,7 @@ constexpr uint64_t SwapAnswerMs = 700; // a swap the game has not made by then w
 constexpr uint64_t BackMs = 1500;     // how long one fall back may take before the fight goes on
 constexpr double RangedReach = 24;    // a shot or a spell is loosed from this near: see docs/keyboard-actions.md
 
-struct Lifecycle { bool ready = false; uint32_t player = 0; uint64_t session = 0; int level = 0, cameFrom = 0, revision = 0; };
+struct Lifecycle { bool ready = false; uint32_t player = 0; uint64_t session = 0, levelChangedMs = 0; int level = 0, cameFrom = 0, revision = 0; };
 std::mutex g_mutex;
 Lifecycle g_state;
 const D2RL::PluginContext* g_context = nullptr;
@@ -1192,6 +1193,25 @@ bool Reroute(const Scene& scene, uint64_t now) {
 	return true;
 }
 
+// When D last used a way out (WarpGuard).
+std::atomic<uint64_t> g_warpUsedMs{0};
+// A way that takes the player elsewhere: a portal, stairs, a passage; a waypoint only opens its menu.
+bool Warps(const Entity& target) {
+	return target.kind == EntityRadar::Kind::Exit && target.category != EntityRadar::Category::Waypoint;
+}
+bool WarpBusy(const Lifecycle& state, const Entity& target, uint64_t now) {
+	return Warps(target) && WarpGuard::Busy(now, g_warpUsedMs.load(), state.levelChangedMs);
+}
+// The game's use of the target; a second way out while the first is being taken is not sent.
+void UseTarget(const Lifecycle& state, uint64_t now) {
+	if (WarpBusy(state, g_target, now)) {
+		AsyncLog::InfoF(g_context, "[keyboard] %s not used: a way out is still being taken", g_target.name.c_str());
+		return;
+	}
+	if (Warps(g_target)) g_warpUsedMs = now;
+	(void)NativeActions::Interact(static_cast<Unit>(g_target.unit), g_target.id);
+}
+
 void Walk(const Lifecycle& state, uint64_t now) {
 	const auto& strings = Strings::Current();
 	Scene scene;
@@ -1231,7 +1251,7 @@ void Walk(const Lifecycle& state, uint64_t now) {
 			End("used", false);
 			if (Holding(g_context)) SayHand(g_context, true, "on use");
 			if (g_target.padClass) WatchPad(state, g_target, scene.world.player, now);
-			(void)NativeActions::Interact(static_cast<Unit>(g_target.unit), g_target.id);
+			UseTarget(state, now);
 		} else if (g_mode == Mode::Walk && g_target.kind == EntityRadar::Kind::Exit) {
 			// An exit is taken, not stood beside: stairs or a doorway are used as
 			// D uses them; an area border is walked on across.
@@ -1243,7 +1263,7 @@ void Walk(const Lifecycle& state, uint64_t now) {
 			else ScreenReader::Speak(Format(strings.beaconArrived, name.c_str()), true);
 			if (g_target.unit != Entity::NoUnit) {
 				AsyncLog::InfoF(g_context, "[keyboard] take exit id=%u unit=%u name=%s", g_target.id, g_target.unit, name.c_str());
-				(void)NativeActions::Interact(static_cast<Unit>(g_target.unit), g_target.id);
+				UseTarget(state, now);
 			} else {
 				const Position beyond = Beyond(scene.world.player, g_target.position);
 				AsyncLog::InfoF(g_context, "[keyboard] cross into %s: on to %.0f,%.0f", name.c_str(), beyond.x, beyond.y);
@@ -1409,6 +1429,10 @@ void BeginUse(const Lifecycle& state) {
 		fewest = steps;
 	}
 	if (!nearest) { ScreenReader::Speak(strings.interactNothing, true); return; }
+	if (WarpBusy(state, *nearest, GetTickCount64())) {
+		AsyncLog::InfoF(g_context, "[keyboard] use: %s left alone, a way out is still being taken", nearest->name.c_str());
+		return;
+	}
 	End("use", false);
 	g_target = *nearest;
 	g_mode = Mode::Interact;
@@ -2883,6 +2907,7 @@ void __cdecl OnGameplay(const D2RL::PluginContext*, const D2RL::Lifecycle::Gamep
 		// The level left is the way back; the first level of a game has none.
 		g_state.cameFrom = event->previousValue > 0 ? event->previousValue : 0;
 		g_state.level = event->currentValue;
+		g_state.levelChangedMs = GetTickCount64();
 	}
 	++g_state.revision;
 }
