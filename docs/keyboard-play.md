@@ -1170,4 +1170,6 @@ the `wall-bump` switch on. The log of that day's session has it: the stick's pus
   `WallBump::Detector` and its contact test (terrain only, so a monster in the way stays silent), the repeat setting (`wall-bump-repeat`), the pan, and the radar's wall ahead.
 
 Log: `[wall-bump] position=x,y push=x,y ...` with the arrows against a wall. Tested by
-`wall-slide-service-tests`; not heard live yet.
+`wall-slide-service-tests`. Live 2026-12-14 (the user, Rogue Encampment): two arrow contacts, one
+thud each (`push=0.71,-0.71`, the arrows' exact diagonal), and the pad's bump unchanged
+(`push=0.74,-0.67`). Not tried: a monster in the way.

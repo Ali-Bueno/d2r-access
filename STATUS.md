@@ -10,10 +10,11 @@ arrow with no step that way now counts the push itself (`WallSlideService::Count
 while held; the stick's detector, contact test, repeat setting and pan do the rest
 ([keyboard play](docs/keyboard-play.md#a-wall-the-arrows-run-into--2026-12-14),
 [radar readings](docs/radar-readings.md)). 148 tests pass (`wall-slide-service-tests` extended);
-built and deployed. Not heard live.
+built and deployed. Live 2026-12-14 (the user, Rogue Encampment): the arrows thud, once per contact
+(`[wall-bump] ... push=0.71,-0.71 attempts=10`, then 141 on the next contact), and the pad still does
+(`push=0.74,-0.67 attempts=2706`).
 
-**Next step:** live: an arrow held into a wall thuds once (log `[wall-bump]`), a monster in the way
-does not.
+**Next step:** live: a monster in the way of a held arrow stays silent.
 
 ## Engorge's corpses; a portal used twice — release 1.0.37 (2026-12-13)
 
