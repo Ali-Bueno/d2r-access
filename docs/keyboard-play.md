@@ -1151,3 +1151,25 @@ where I was" in the stat and skill points, the shop and the inventory.
   (`g_path` in `src/keyboard_menu.cpp`, the last 64 steps). Tab, a tab and a menu change forget it.
   Live 2026-12-08: in the skill tree down, down, right, then left, up, up ended on Howl, where it began. The cost noted above stands with it on: a place reached only by the step that
   the way back replaces is missed while the switch is on; Tab's list still reaches every item and skill.
+
+## A wall the arrows run into — 2026-12-14
+
+The user: walking into a wall with the arrow keys gave no wall bump; with the controller it did,
+the `wall-bump` switch on. The log of that day's session has it: the stick's pushes logged
+`[wall-bump] position=...`, the arrows only `[actions] run to: x,y` and nothing at the wall.
+
+- **Cause, read in the code:** the bump's evidence is the game refusing a move
+  (`WallSlideService::LastBlocked`), counted by the hook on the stick's directional solver. The
+  arrows never reach that solver: each look (`Step`, every `StepMs`) orders a walk to a point no
+  farther than the body walks straight, and with no step that way it orders nothing, so the game
+  refuses nothing.
+- **Now:** that look counts the push itself (`WallSlideService::CountRefusal`, with the arrows'
+  world heading), and until the next look every tick of the same held arrows counts it again, as a
+  held stick retries every frame; one count per look would leave gaps longer than the bump's
+  `releaseMs` (300) whenever a tick runs late, and thud again. Everything after is the stick's:
+  `WallBump::Detector` and its contact test (terrain only, so a monster in the way stays silent), the repeat setting (`wall-bump-repeat`), the pan, and the radar's wall ahead.
+
+Log: `[wall-bump] position=x,y push=x,y ...` with the arrows against a wall. Tested by
+`wall-slide-service-tests`. Live 2026-12-14 (the user, Rogue Encampment): two arrow contacts, one
+thud each (`push=0.71,-0.71`, the arrows' exact diagonal), and the pad's bump unchanged
+(`push=0.74,-0.67`). Not tried: a monster in the way.

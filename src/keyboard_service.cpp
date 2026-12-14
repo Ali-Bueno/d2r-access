@@ -301,7 +301,8 @@ CombatTarget::Settings g_targets;
 std::vector<uint64_t> g_refused; // rooms an exploring walk gave up on, this level
 uint64_t g_nextAct = 0, g_nextStep = 0, g_nextStrike = 0, g_nextGear = 0;
 bool g_stepping = false;    // a held arrow is walking the character
-bool g_closing = false;     // a fight is walking up to its monster
+Position g_pushing{};       // the way a held arrow found no step at its last look; zero when it found one
+bool g_closing = false;    // a fight is walking up to its monster
 bool g_backing = false;     // a ranged fight is falling back from one
 bool g_struck = true;       // a blow was struck since the last fall back
 Position g_backTo;
@@ -1894,9 +1895,20 @@ Position Heading() {
 	return length > 0.01 ? Position{heading.x / length, heading.y / length} : Position{};
 }
 
+// The push into a wall, refused by the mod since the game is given no order to refuse:
+// the wall bump and the radar's wall ahead hear it as they hear the stick's.
+void Push(Position heading) { WallSlideService::CountRefusal(static_cast<float>(heading.x), static_cast<float>(heading.y)); }
+
 void Step(const Lifecycle& state, Position heading, uint64_t now) {
-	if (now < g_nextStep) return;
+	if (now < g_nextStep) {
+		// Between looks the push goes on every tick, as a held stick retries every frame:
+		// one look every StepMs, slowed by a long tick, would outlast the bump's releaseMs
+		// and thud again.
+		if (heading.x == g_pushing.x && heading.y == g_pushing.y) Push(heading);
+		return;
+	}
 	g_nextStep = now + StepMs;
+	g_pushing = {};
 	Radar::World world;
 	if (!NativeWorld::Read(state.player, state.session, state.level, world)) return;
 	// As far that way as the body walks straight, so a wall stops the walk at the wall.
@@ -1909,6 +1921,9 @@ void Step(const Lifecycle& state, Position heading, uint64_t now) {
 	}
 	// No step that way at all: a marker left beside the character is one of
 	// the things that does it, and no order is given here for the game to refuse.
+	// The bump's own contact test keeps a creature in the way silent: only terrain thuds.
+	g_pushing = heading;
+	Push(heading);
 	if (now >= g_nextBeside) {
 		g_nextBeside = now + StuckMs;
 		TakeOffMarkers(state, world, true);

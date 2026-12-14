@@ -105,6 +105,13 @@ int main() {
 		"disabled native hooks cannot be enabled by configuration");
 	Command("status");
 	Check(speech.back() == Strings::Current().movementUnavailable, "status reports unavailable without native hooks");
+	// A held arrow with no step that way: the game is given no order, so the mod counts the push.
+	directionalCalls = 0;
+	WallSlideService::CountRefusal(-0.7f, 0.7f);
+	const auto arrow = WallSlideService::LastBlocked();
+	Check(arrow.attempts == 1 && arrow.x == -0.7f && arrow.y == 0.7f && directionalCalls == 0,
+		"an arrow's refused push is counted with its push, with no native hook and no attempt to identify");
+	Check(!WallSlideService::Enabled(), "and it never turns prevention on");
 	Reset();
 	WallSlideService::Register(&context, true);
 	directional = false;

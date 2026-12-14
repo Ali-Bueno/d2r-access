@@ -180,8 +180,8 @@ See [inventory and NPC follow-up](docs/inventory-npc-followup.md).
   remembers walls as you move, and stays silent while nothing changes. Two short pips mark a way
   into ground you have not explored yet. The settings list turns it on or off, Ctrl+T describes the surroundings.
 - **No wall sliding:** a stick push into a wall stops instead of letting the game slide you along
-  it, with a low bump sound panned to the side you pushed; narrow stairs and passages keep the
-  game's slide ([wall sliding](docs/wall-sliding.md)).
+  it, with a low bump sound panned to the side you pushed; a held arrow key against a wall bumps
+  the same way; narrow stairs and passages keep the game's slide ([wall sliding](docs/wall-sliding.md)).
 - **Scanner** ([entity scan](docs/entity-scan.md)): what a sighted player finds on the automap,
   by category, nearest first, with distance and direction: exits, portals, waypoints, NPCs, the
   stash, shrines, objects, quest objects, explored and unexplored areas, enemies in sight, other

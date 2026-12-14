@@ -244,7 +244,7 @@ position did not move (a slide is no contact) and terrain blocks within two
 cells on either axis along the push (a creature is not a wall). It thuds once per contact and
 re-arms after a step of one subtile, a push turned past 45 degrees, or 300 ms
 without a refused attempt; never twice within the radar's cue interval.
-It needs the native movement hook; it runs while the radar's world can be read,
+The stick's needs the native movement hook; it runs while the radar's world can be read,
 the radar itself on or off. Each thud logs `[wall-bump]`; a refused push it leaves silent logs
 `[wall-bump] silent refusal: slid` or `no terrain along the push`, at most every 2 s. Live
 2026-10-12 (Lut Gholein): a push screen-up was silent where sideways thudded. Screen directions
@@ -252,6 +252,15 @@ are world diagonals, and the contact test stepped two cells along the push, whic
 diagonal reaches only 1.4 cells on either axis; it now walks until two cells on either axis. Footsteps against the
 wall stay muted by the stalled-footstep filter (`footsteps`), which keys on the
 same frozen position.
+
+2026-12-14, the user: the arrow keys never thudded, the stick did. The arrows walk by orders to a
+point (`Step` in `keyboard_service.cpp`, [keyboard play](keyboard-play.md#a-wall-the-arrows-run-into--2026-12-14)),
+as far as the body walks straight, and give no order at all into a wall, so the game had nothing to
+refuse and the directional hook never fired (log of that day: `[wall-bump]` only from the stick,
+the arrows only `[actions] run to`). A held arrow with no step that way now counts as a refused
+attempt with its heading (`WallSlideService::CountRefusal`), every tick while it is held, as a held
+stick retries every frame: the same detector, contact test (terrain only), repeat setting and pan,
+and the radar's wall ahead (`PushHeading`) hears it too. This path needs no native hook.
 
 2026-10-12, a tester: Act 1 borders and the Rogue Encampment's edge did not thud. Contact now
 also counts a cell outside every room or BLANK (the game reads it as 0x27, WALL included,
