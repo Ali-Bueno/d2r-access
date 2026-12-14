@@ -2,6 +2,19 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## The arrows bump into walls (2026-12-14)
+
+The user: the wall bump played with the controller but never with the arrow keys. The arrows give
+the game no order into a wall, so the game refused nothing and the bump's evidence never came. A held
+arrow with no step that way now counts the push itself (`WallSlideService::CountRefusal`), every tick
+while held; the stick's detector, contact test, repeat setting and pan do the rest
+([keyboard play](docs/keyboard-play.md#a-wall-the-arrows-run-into--2026-12-14),
+[radar readings](docs/radar-readings.md)). 148 tests pass (`wall-slide-service-tests` extended);
+built and deployed. Not heard live.
+
+**Next step:** live: an arrow held into a wall thuds once (log `[wall-bump]`), a monster in the way
+does not.
+
 ## Engorge's corpses; a portal used twice — release 1.0.37 (2026-12-13)
 
 - bfbeast: a Warlock's Engorge got no corpse rattle. Now a Warlock hears it (and BACK+X counts) while

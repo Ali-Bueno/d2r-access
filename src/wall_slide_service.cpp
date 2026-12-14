@@ -84,6 +84,12 @@ Blocked LastBlocked() noexcept {
 	return {g_attempts.load(std::memory_order_relaxed), g_pushX.load(std::memory_order_relaxed), g_pushY.load(std::memory_order_relaxed)};
 }
 
+void CountRefusal(float x, float y) noexcept {
+	g_pushX.store(x, std::memory_order_relaxed);
+	g_pushY.store(y, std::memory_order_relaxed);
+	g_attempts.fetch_add(1, std::memory_order_relaxed);
+}
+
 bool Enabled() noexcept { return g_enabled; }
 void SetSqueezes(uint8_t ways) noexcept { g_squeezes.store(ways, std::memory_order_relaxed); }
 bool NarrowSlide() noexcept { return g_narrowSlide.load(std::memory_order_relaxed); }
