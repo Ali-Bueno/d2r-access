@@ -2,7 +2,7 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
-## The arrows bump into walls (2026-12-14)
+## The arrows bump into walls — release 1.0.38 (2026-12-14)
 
 The user: the wall bump played with the controller but never with the arrow keys. The arrows give
 the game no order into a wall, so the game refused nothing and the bump's evidence never came. A held
@@ -12,7 +12,8 @@ while held; the stick's detector, contact test, repeat setting and pan do the re
 [radar readings](docs/radar-readings.md)). 148 tests pass (`wall-slide-service-tests` extended);
 built and deployed. Live 2026-12-14 (the user, Rogue Encampment): the arrows thud, once per contact
 (`[wall-bump] ... push=0.71,-0.71 attempts=10`, then 141 on the next contact), and the pad still does
-(`push=0.74,-0.67 attempts=2706`).
+(`push=0.74,-0.67 attempts=2706`). Merged from PR #14 (mojsior); released as 1.0.38 (zip SHA-256
+`5a64218b…`, news `../tester-news-1.0.38.txt`).
 
 **Next step:** live: a monster in the way of a held arrow stays silent.
 
