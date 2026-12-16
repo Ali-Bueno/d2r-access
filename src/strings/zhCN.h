@@ -45,6 +45,8 @@ inline constexpr Table zhCN {
 	.beltRow = "第%d行",
 	.beltColumnCount = "本列共%d个",
 	.beltAutomatic = "从物品栏自动选择的药水",
+	.beltKey = "按键%d",
+	.beltOutOfReach = "本列第1行是空的。只能饮用第1行的药水",
 	.gridCell            = "第%d行，第%d列",
 	.itemSize            = {"宽%d列，高%d行", "宽%d列，高%d行", "宽%d列，高%d行", "宽%d列，高%d行"},
 	.detailNone         = "没有更多内容",

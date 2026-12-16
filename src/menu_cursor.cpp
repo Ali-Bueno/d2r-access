@@ -98,6 +98,7 @@ Cell Entry(const Target& target, const Rect& origin, Direction direction) {
 	case Direction::Up:    cell.y = grid.height - 1; break;
 	case Direction::Down:  cell.y = 0; break;
 	}
+	if (target.fromBottom) cell.y = grid.height - 1;
 	return cell;
 }
 
@@ -168,7 +169,7 @@ Place First(std::span<const Target> targets) {
 		if (before) first = &target;
 	}
 	if (!first) return {};
-	return IsGrid(*first) ? OnCell(*first, {0, 0}) : Place{first->widget, {}, {}};
+	return IsGrid(*first) ? OnCell(*first, {0, first->fromBottom ? first->grid.height - 1 : 0}) : Place{first->widget, {}, {}};
 }
 
 Place OnRow(std::span<const Target> targets, const Rect& rect) {

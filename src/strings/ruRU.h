@@ -45,6 +45,8 @@ inline constexpr Table ruRU {
 	.beltRow = "Ряд %d",
 	.beltColumnCount = "В этом столбце: %d",
 	.beltAutomatic = "Зелье автоматически выбрано из инвентаря",
+	.beltKey = "клавиша %d",
+	.beltOutOfReach = "Ряд 1 в этом столбце пуст. Зелья пьются только из ряда 1",
 	.gridCell            = "Строка %d, столбец %d",
 	.itemSize            = {"%d столбец на %d строку", "%d столбец на %d строки", "%d столбца на %d строку", "%d столбца на %d строки"},
 	.detailNone         = "Больше сведений нет",

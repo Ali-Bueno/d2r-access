@@ -1,5 +1,6 @@
 #include "belt_reader.h"
 #include "character_stats.h"
+#include "click_words.h"
 #include "entity_cue_service.h"
 #include "entity_radar_service.h"
 #include "generated/item_sizes.h"
@@ -715,9 +716,23 @@ int main() {
 	unreadableBeltSlot = -1;
 	Check(BeltReader::Location(-1).empty() && BeltReader::Location(NativeUi::BeltSlots).empty(),
 		"unknown selection cannot claim a controller assignment");
+	ClickWords::SetKeyboard(true);
+	Check(BeltReader::Location(3) == "Casilla de cinturón 4 tecla 4. Fila 1" && BeltReader::Location(4) == "Casilla de cinturón 1 tecla 1. Fila 2",
+		"while the keyboard has the menu a cell names its column's key, not the pad's button");
+	ClickWords::SetKeyboard(false);
 	ClearSpeech(); tooltip = {}; holdingItem = true; Tick(); ClearSpeech(); holdingItem = false; Tick();
 	Check(!speech.empty() && speech[0].find("Colocado en Casilla de cinturón 4 Cruceta derecha. Fila 2") != std::string::npos,
 		"placing a potion names its button and row");
+	const std::string outOfReach = "La fila 1 de esta columna está vacía. Las pociones solo se beben de la fila 1";
+	Check(std::find(speech.begin(), speech.end(), outOfReach) == speech.end(), "over a filled bottom cell there is nothing to warn of");
+	beltItems[3] = 0; holdingItem = true; Tick(); ClearSpeech(); holdingItem = false; Tick();
+	Check(!speech.empty() && speech.front() == outOfReach && interrupts.front()
+		&& speech.back().find("Colocado en Casilla de cinturón 4") != std::string::npos,
+		"a potion put over an empty bottom cell is warned of first, and then placed as ever");
+	unreadableBeltSlot = 3;
+	Check(BeltReader::OutOfReach(focus.widget).empty(), "an unreadable bottom cell is not called empty");
+	unreadableBeltSlot = -1; beltSlot = {true, 3, 77};
+	Check(BeltReader::OutOfReach(focus.widget).empty(), "the bottom row is always within reach");
 	ClearSpeech(); selection = 0; beltSlot = {true, 0, 0}; beltItems = {}; automaticPotion = 77;
 	Settle();
 	Check(speech.size() == 1 && speech[0].find("Poción de curación menor") != std::string::npos

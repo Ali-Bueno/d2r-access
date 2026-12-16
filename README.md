@@ -145,7 +145,8 @@ See [native UI](docs/native-ui.md) and [in-game text](docs/test-ingame-text.md).
 - Equipment slots say their body location and whether they are empty. Items whose requirements the
   character does not meet say so, and a refused attempt to equip one says why.
 - Picking up an item says "Item in hand" and where it can go; placing it names the destination.
-- The belt names each cell's D-pad direction, row and potion ([belt](docs/belt.md)).
+- The belt names each cell's D-pad direction (its key, 1 to 4, on the keyboard), row and potion, and
+  warns when a potion is put above an empty bottom cell, where nothing drinks it ([belt](docs/belt.md)).
 - Stash tabs, LT/RT tab changes, the stash's gold, and shop, repair and other NPC service buttons
   with the game's own labels. Nothing is bought, sold or repaired automatically. Set items are
   said by their set name, a shop's empty categories are skipped, and the shared stash's pages are

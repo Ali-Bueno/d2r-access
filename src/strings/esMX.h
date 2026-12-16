@@ -45,6 +45,8 @@ inline constexpr Table esMX {
 	.beltRow = "Fila %d",
 	.beltColumnCount = "%d en esta columna",
 	.beltAutomatic = "Poción automática del inventario",
+	.beltKey = "tecla %d",
+	.beltOutOfReach = "La fila 1 de esta columna está vacía. Las pociones solo se beben de la fila 1",
 	.gridCell            = "Fila %d, columna %d",
 	.itemSize            = {"%d columna por %d fila", "%d columna por %d filas", "%d columnas por %d fila", "%d columnas por %d filas"},
 	.detailNone         = "No hay más detalles",

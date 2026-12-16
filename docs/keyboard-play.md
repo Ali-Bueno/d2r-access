@@ -399,6 +399,8 @@ READ, not tried in a test; the working files are `re/actions/belt`.
 - In the cursor's grid the top row is row 0, so the cursor's cell is turned
   into the game's slot (`Selection` in `src/keyboard_menu.cpp`). An empty
   slot says "Empty" and where it is, its row counted from the bottom one.
+- The cursor enters the belt at its bottom row from every side, and goes up from
+  there ([below](#potions-no-key-could-drink--2026-12-16)).
 - **The fill's plan is not written inside the handler**, as was first read:
   the handler `0x2283E0` calls `0x386FF0`, which makes the whole plan, and
   `0x0ECA70`, which sends message 0x5D. The controller check is the
@@ -1173,3 +1175,23 @@ Log: `[wall-bump] position=x,y push=x,y ...` with the arrows against a wall. Tes
 `wall-slide-service-tests`. Live 2026-12-14 (the user, Rogue Encampment): two arrow contacts, one
 thud each (`push=0.71,-0.71`, the arrows' exact diagonal), and the pad's bump unchanged
 (`push=0.74,-0.67`). Not tried: a monster in the way.
+
+## Potions no key could drink — 2026-12-16
+
+The user, after two deaths in the Barracks: potions were put on the belt, and 1 drank none of them.
+
+- **Cause, from that day's log and the save's backups:** every potion was put into slots 4 to 7, the
+  second row, with the bottom row empty (`[cursor] belt slot 6`, "Placed in ... Row 2"), and the keys
+  1 to 4 drink from the bottom row only. Down from the backpack entered the belt at the row drawn
+  nearest to it, which is the top one. The saves before and after two of the deaths hold the same seven
+  potions; later a right click on one in the second row did drink it. Nothing said so: the row
+  was named, but 600 ms after the click the cursor's own name for the item cut the sentence off
+  (`[cursor] no reader named it`).
+- **Now:** a grid can be entered at its bottom row whichever way the step came
+  (`MenuCursor::Target::fromBottom`), and the belt is. The rows above are a step up, and up from the
+  top one leaves the belt.
+- A potion put above an empty bottom cell is warned of, held for `BeltWarningHoldMs` so that name
+  queues behind it. The pad hears it as well: its D-pad drinks from the same row.
+- While the keyboard has the menu a cell names its key, not the D-pad's button ([belt](belt.md)).
+
+Tested by `menu-cursor-tests` and `interaction-reader-tests`. Not yet heard live.

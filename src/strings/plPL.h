@@ -45,6 +45,8 @@ inline constexpr Table plPL {
 	.beltRow = "Rząd %d",
 	.beltColumnCount = "%d w tej kolumnie",
 	.beltAutomatic = "Mikstura automatycznie wybrana z ekwipunku",
+	.beltKey = "klawisz %d",
+	.beltOutOfReach = "Rząd 1 w tej kolumnie jest pusty. Mikstury pije się tylko z rzędu 1",
 	.gridCell            = "Wiersz %d, kolumna %d",
 	.itemSize            = {"%d kolumna na %d wiersz", "%d kolumna na %d wiersze", "%d kolumny na %d wiersz", "%d kolumny na %d wiersze"},
 	.detailNone         = "Brak dalszych informacji",

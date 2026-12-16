@@ -4,7 +4,10 @@ Read the belt through its normal inventory focus. Each cell announces the
 game's belt-slot help (including the D-pad direction), its row, its item and
 the total number of physical items in that column. Row one is the bottom
 row used by the controller; higher rows hold reserves for the same direction.
-Columns one to four are also the keyboard's belt keys 1 to 4. An occupied
+Columns one to four are also the keyboard's belt keys 1 to 4, and while the
+keyboard has the menu (`ClickWords::Keyboard`) a cell names that key where the
+game's words name the D-pad button: "Belt slot 4 key 4. Row 1". The keys are the
+game's default ones; a belt key bound to another is not read. An occupied
 cell's item is named by the game's tooltip, which is drawn at once; the button
 and row lead it and the count follows (`src/belt_reader.cpp`).
 The count includes mixed potion types and does not claim they are identical.
@@ -12,6 +15,12 @@ Placing an item announces its destination direction and row ("Placed in ...,
 Row 1"), as the other inventory sections announce theirs. That and "Item in
 hand" share one switch in the Ctrl+S settings list (`hand-speech`), on by
 default.
+
+Both the keys and the D-pad drink from row one only. Putting an item into a
+higher row while row one of that column is empty is therefore warned of, first
+and uncut (`BeltReader::OutOfReach`, `[belt] put out of reach`): "Row 1 of this
+column is empty. Potions are drunk only from row 1"
+([why](keyboard-play.md#potions-no-key-could-drink--2026-12-16)).
 
 An empty bottom cell can display a translucent potion from the inventory.
 The reader uses the game's own selection query and identifies this as an

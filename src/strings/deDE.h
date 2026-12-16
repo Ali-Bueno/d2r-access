@@ -45,6 +45,8 @@ inline constexpr Table deDE {
 	.beltRow = "Reihe %d",
 	.beltColumnCount = "%d in dieser Spalte",
 	.beltAutomatic = "Automatischer Trank aus dem Inventar",
+	.beltKey = "Taste %d",
+	.beltOutOfReach = "Reihe 1 dieser Spalte ist leer. Tränke werden nur aus Reihe 1 getrunken",
 	.gridCell            = "Zeile %d, Spalte %d",
 	.itemSize            = {"%d Spalte mal %d Zeile", "%d Spalte mal %d Zeilen", "%d Spalten mal %d Zeile", "%d Spalten mal %d Zeilen"},
 	.detailNone         = "Keine weiteren Angaben",

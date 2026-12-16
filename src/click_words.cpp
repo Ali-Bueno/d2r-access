@@ -71,4 +71,5 @@ std::string Spoken(std::string_view text) {
 }
 
 void SetKeyboard(bool keyboard) { g_keyboard = keyboard; }
+bool Keyboard() { return g_keyboard.load(); }
 }

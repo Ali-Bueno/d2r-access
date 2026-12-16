@@ -45,6 +45,8 @@ inline constexpr Table enUS {
 	.beltRow = "Row %d",
 	.beltColumnCount = "%d in this column",
 	.beltAutomatic = "Automatic potion from inventory",
+	.beltKey = "key %d",
+	.beltOutOfReach = "Row 1 of this column is empty. Potions are drunk only from row 1",
 	.gridCell            = "Row %d, column %d",
 	.itemSize            = {"%d column by %d row", "%d column by %d rows", "%d columns by %d row", "%d columns by %d rows"},
 	.detailNone         = "Nothing more to read",

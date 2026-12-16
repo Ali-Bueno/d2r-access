@@ -2,6 +2,21 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Potions no key could drink (2026-12-16)
+
+The user died twice: the keyboard cursor entered the belt at its top row, the potions went into row 2
+over an empty row 1, and the keys 1 to 4 drink from row 1 only. Now the belt is entered at its bottom
+row from every side (`MenuCursor::Target::fromBottom`), a potion put over an empty bottom cell is
+warned of (`BeltReader::OutOfReach`, 13 locales), and with the keyboard a cell names its key instead
+of the D-pad's button ([keyboard play](docs/keyboard-play.md#potions-no-key-could-drink--2026-12-16),
+[belt](docs/belt.md)). 148 tests pass (`menu-cursor` and `interaction-reader` extended); built and deployed here. Not heard live.
+
+**Next step:** live: Down from the backpack says row 1 and "key N"; Up says row 2; a potion put into
+row 2 over an empty row 1 is warned of, uncut; the key drinks one put into row 1.
+
+Seen on the way, not changed: after any item is put down, the cursor's own name for it cuts off
+"Placed in ..." about 600 ms after the click (`[cursor] no reader named it`), in the backpack as well.
+
 ## The arrows bump into walls — release 1.0.38 (2026-12-14)
 
 The user: the wall bump played with the controller but never with the arrow keys. The arrows give

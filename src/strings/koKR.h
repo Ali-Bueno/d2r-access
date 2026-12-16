@@ -45,6 +45,8 @@ inline constexpr Table koKR {
 	.beltRow = "%d행",
 	.beltColumnCount = "이 열에 %d개",
 	.beltAutomatic = "소지품에서 자동 선택한 물약",
+	.beltKey = "%d번 키",
+	.beltOutOfReach = "이 열의 1행이 비어 있습니다. 물약은 1행에서만 마실 수 있습니다",
 	.gridCell            = "%d행 %d열",
 	.itemSize            = {"가로 %d열, 세로 %d행", "가로 %d열, 세로 %d행", "가로 %d열, 세로 %d행", "가로 %d열, 세로 %d행"},
 	.detailNone         = "더 읽을 내용이 없습니다",

@@ -102,6 +102,23 @@ int main() {
 		Check(MenuCursor::Move(sheet, {Plus + 3, {}, {}}, Direction::Up, false).widget == Plus + 2, "and back up the same way");
 	}
 	{
+		// The belt under the backpack, three rows drawn in full: the keys 1 to 4 drink from the bottom one only.
+		constexpr uintptr_t Backpack = 70, Potions = 71, Beside = 72;
+		std::vector<Target> menu{{Backpack, {0, 0, 400, 400}, {4, 4, {}}}, {Potions, {0, 500, 400, 300}, {4, 3, {}}}, {Beside, {500, 500, 100, 100}}};
+		menu[1].fromBottom = true;
+		for (const bool holding : {false, true}) {
+			const auto in = MenuCursor::Move(menu, {Backpack, {2, 3}, {2, 3}}, Direction::Down, holding);
+			Check(in == Place{Potions, {2, 2}, {2, 2}}, "the belt is entered at its bottom row, in the column the step came from");
+			const auto above = MenuCursor::Move(menu, in, Direction::Up, holding);
+			Check(above == Place{Potions, {2, 1}, {2, 1}}, "the rows above it are a step up");
+			const auto top = MenuCursor::Move(menu, above, Direction::Up, holding);
+			Check(MenuCursor::Move(menu, top, Direction::Up, holding) == Place{Backpack, {2, 3}, {2, 3}}, "and past the top one is the backpack again");
+			Check(MenuCursor::Move(menu, {Beside, {}, {}}, Direction::Left, holding) == Place{Potions, {3, 2}, {3, 2}}, "from the side it is the bottom row as well");
+		}
+		Check(AllReached(menu, MenuCursor::Mend(menu)), "every cell of the belt is still within reach");
+		Check(MenuCursor::First(std::span(menu).subspan(1, 1)) == Place{Potions, {0, 2}, {0, 2}}, "alone in a menu it is entered at the bottom too");
+	}
+	{
 		// Columns 0..9, rows 0..3: an armour at columns 1-2, rows 0-1, a spear at column 3, rows 0-2.
 		const auto targets = Inventory({10, 4, {{1, 0, 2, 2}, {3, 0, 1, 3}}});
 		Check(MenuCursor::First(targets) == Place{Head, {}, {}}, "a menu is entered at its top-most control");

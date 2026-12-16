@@ -45,6 +45,8 @@ inline constexpr Table itIT {
 	.beltRow = "Riga %d",
 	.beltColumnCount = "%d in questa colonna",
 	.beltAutomatic = "Pozione automatica dall’inventario",
+	.beltKey = "tasto %d",
+	.beltOutOfReach = "La riga 1 di questa colonna è vuota. Le pozioni si bevono solo dalla riga 1",
 	.gridCell            = "Riga %d, colonna %d",
 	.itemSize            = {"%d colonna per %d riga", "%d colonna per %d righe", "%d colonne per %d riga", "%d colonne per %d righe"},
 	.detailNone         = "Nessun altro dettaglio",

@@ -47,6 +47,7 @@ struct Target {
 	bool aside = false;  // not where a menu is entered: its way out, a button of the loader's
 	bool listed = false; // on Tab's list: a control that holds an item or is a skill; a grid's items
 	uintptr_t panel = 0; // the panel it is drawn in, which orders Tab's list
+	bool fromBottom = false; // a grid entered at its bottom row whichever way the step came: the belt, whose keys use that row only
 };
 struct Place {
 	uintptr_t widget = 0;

@@ -84,6 +84,8 @@ struct Table {
 	const char* beltRow; // %d = one-based row
 	const char* beltColumnCount; // %d = physical items across all rows of this column
 	const char* beltAutomatic;
+	const char* beltKey; // %d = the column's key, 1 to 4; inside the game's name of the cell
+	const char* beltOutOfReach; // an item put above an empty bottom cell
 	const char* gridCell; // one-based row, column
 	// The cells an item takes up, %d = columns then %d = rows, by shape: one by
 	// one, one column by several rows, several columns by one row, several by
@@ -704,7 +706,7 @@ template<class Visit> constexpr void ForEachPhrase(const Table& t, Visit visit) 
 		t.roleList, t.categories, t.expanded, t.collapsed, t.selected, t.checked, t.unchecked, t.optionIndex, t.resolution, t.characterLevel,
 		t.unavailable, t.modalConfirmHint, t.modalDismissHint, t.dialogueMenu, t.gameTextEnabled,
 		t.gameTextDisabled, t.inventory, t.stash, t.equipment, t.slotEmpty, t.slotOccupied,
-		t.belt, t.beltRow, t.beltColumnCount, t.beltAutomatic, t.gridCell, t.detailNone, t.assignedTo, t.skillPrerequisite, t.radarEnabled, t.footstepsEnabled,
+		t.belt, t.beltRow, t.beltColumnCount, t.beltAutomatic, t.beltKey, t.beltOutOfReach, t.gridCell, t.detailNone, t.assignedTo, t.skillPrerequisite, t.radarEnabled, t.footstepsEnabled,
 		t.footstepsDisabled, t.footstepsUnavailable, t.movementEnabled, t.movementDisabled, t.movementUnavailable,
 		t.radarDisabled, t.radarUnavailable,
 		t.radarReaderUnavailable, t.radarWaitingPlayer, t.radarAudioUnavailable, t.radarTest, t.radarRays, t.radarDepth,

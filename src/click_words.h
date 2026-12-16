@@ -19,4 +19,5 @@ std::string WithKeys(std::string_view text, Strings::Language language);
 std::string Spoken(std::string_view text);
 // Whether the keyboard has the menu. Set by the menu's cursor.
 void SetKeyboard(bool keyboard);
+bool Keyboard();
 }

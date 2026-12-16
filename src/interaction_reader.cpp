@@ -883,8 +883,12 @@ std::string SocketState(const ItemHand::Under& item) {
 	return text;
 }
 
+// How long nothing cuts off the warning of a potion put where no key reaches it, as long as the cube's
+// notice (cube_notice.cpp): the keyboard cursor names the item about 600 ms after the click (MEASURED 2026-12-16).
+constexpr uint64_t BeltWarningHoldMs = 2500;
+
 // What the hand did: picked up, put down, socketed, stacked, swapped or thrown.
-std::string HandNotice(const D2RL::PluginContext* context, NativeUi::Focus focus, const NativeUi::Type& type,
+std::string HandNotice(const D2RL::PluginContext* context, uint64_t now, NativeUi::Focus focus, const NativeUi::Type& type,
 	const InventoryCursor::ItemState& held, uint32_t heldBefore, bool wasHolding, bool filler, uint32_t focusedId, uintptr_t focusedUnit) {
 	const auto& strings = Strings::Current();
 	if (held.id && !wasHolding) {
@@ -918,6 +922,11 @@ std::string HandNotice(const D2RL::PluginContext* context, NativeUi::Focus focus
 	case ItemHand::Outcome::Placed: case ItemHand::Outcome::None: break;
 	}
 	if (held.id || !g_handSpeech) return {};
+	// Said first and held: the cell's own reading and the keyboard cursor's name for it follow within a second.
+	if (const auto warning = type.name == "BeltWidget" ? BeltReader::OutOfReach(focus.widget) : std::string{}; !warning.empty()) {
+		AsyncLog::InfoF(context, "[belt] put out of reach -> \"%s\"", warning.c_str());
+		ScreenReader::Urge(warning, now + BeltWarningHoldMs);
+	}
 	const auto destination = Destination(context, focus, type);
 	return destination.empty() ? std::string(strings.itemReleased) : Formatted(strings.itemPlacedIn, destination);
 }
@@ -931,7 +940,7 @@ std::string SocketsUnder(const D2RL::PluginContext* context, uint32_t id, uintpt
 	return g_socketRead.state;
 }
 
-std::string CursorNotice(const D2RL::PluginContext* context, bool inventory, NativeUi::Focus focus, const NativeUi::Type& type,
+std::string CursorNotice(const D2RL::PluginContext* context, uint64_t now, bool inventory, NativeUi::Focus focus, const NativeUi::Type& type,
 	uint32_t focusedId, uintptr_t focusedUnit, const std::string& focusedName) {
 	// Focus may pass through another control while the same item remains held.
 	if (!inventory && !g_wasHolding.value_or(false)) return {};
@@ -944,7 +953,7 @@ std::string CursorNotice(const D2RL::PluginContext* context, bool inventory, Nat
 		g_heldFiller = held->id && NativeGroundItems::SocketFiller(held->classId);
 		g_socketRead = {};
 	}
-	auto notice = inventory ? HandNotice(context, focus, type, *held, heldBefore, wasHolding, wasFiller, focusedId, focusedUnit) : std::string{};
+	auto notice = inventory ? HandNotice(context, now, focus, type, *held, heldBefore, wasHolding, wasFiller, focusedId, focusedUnit) : std::string{};
 	// Recorded after the notice, which judges the hand against what lay under it before.
 	if (held->id) Hover(context, focusedId, focusedUnit, focusedName);
 	else g_hovered = {};
@@ -1445,7 +1454,7 @@ bool Tick(const D2RL::PluginContext* context, uint64_t now, NativeUi::Focus focu
 	// has had time to answer was refused (equip_attempt.h).
 	std::string cursorNotice;
 	if (inventory) {
-		cursorNotice = CursorNotice(context, inventory, focus, type, itemLabel.id, focusItem, heldOver.empty() ? readout.option : heldOver);
+		cursorNotice = CursorNotice(context, now, inventory, focus, type, itemLabel.id, focusItem, heldOver.empty() ? readout.option : heldOver);
 		if (!cursorNotice.empty()) AsyncLog::InfoF(context, "[item] hand -> \"%s\"", cursorNotice.c_str());
 		const bool held = g_wasHolding.value_or(false);
 		const bool pressed = held && type.kind == UiText::Kind::InventorySlot

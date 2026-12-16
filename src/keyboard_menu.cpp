@@ -391,6 +391,7 @@ bool AddCells(Entry entry, GridJump::Grid grid) {
 	g_targets.push_back({entry.widget, ToRect(Union(*first, *last)), std::move(grid)});
 	g_targets.back().listed = entry.kind == Kind::InventoryGrid;
 	g_targets.back().panel = entry.panel;
+	g_targets.back().fromBottom = entry.belt;
 	g_entries.push_back(std::move(entry));
 	return true;
 }

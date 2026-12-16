@@ -45,6 +45,8 @@ inline constexpr Table jaJP {
 	.beltRow = "%d行目",
 	.beltColumnCount = "この列に%d個",
 	.beltAutomatic = "インベントリから自動選択されたポーション",
+	.beltKey = "%dキー",
+	.beltOutOfReach = "この列の1行目は空です。ポーションは1行目からしか飲めません",
 	.gridCell            = "%d 行 %d 列",
 	.itemSize            = {"幅 %d 列、高さ %d 行", "幅 %d 列、高さ %d 行", "幅 %d 列、高さ %d 行", "幅 %d 列、高さ %d 行"},
 	.detailNone         = "これ以上の情報はありません",
