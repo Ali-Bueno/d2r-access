@@ -9,10 +9,12 @@ over an empty row 1, and the keys 1 to 4 drink from row 1 only. Now the belt is 
 row from every side (`MenuCursor::Target::fromBottom`), a potion put over an empty bottom cell is
 warned of (`BeltReader::OutOfReach`, 13 locales), and with the keyboard a cell names its key instead
 of the D-pad's button ([keyboard play](docs/keyboard-play.md#potions-no-key-could-drink--2026-12-16),
-[belt](docs/belt.md)). 148 tests pass (`menu-cursor` and `interaction-reader` extended); built and deployed here. Not heard live.
+[belt](docs/belt.md)). 148 tests pass (`menu-cursor` and `interaction-reader` extended); built and deployed here.
+Live 2026-12-16 (the user, two-row belt, no pad): Down from the backpack lands on slot 3, "key 4. Row 1",
+every time; Up says row 2; a potion put down from there went into slot 0, "key 1. Row 1".
 
-**Next step:** live: Down from the backpack says row 1 and "key N"; Up says row 2; a potion put into
-row 2 over an empty row 1 is warned of, uncut; the key drinks one put into row 1.
+**Next step:** live: a potion put into row 2 over an empty row 1 is warned of, uncut (`[belt] put out of
+reach`), with the keyboard and with the pad; the key drinks one put into row 1.
 
 Seen on the way, not changed: after any item is put down, the cursor's own name for it cuts off
 "Placed in ..." about 600 ms after the click (`[cursor] no reader named it`), in the backpack as well.

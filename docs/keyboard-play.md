@@ -1194,4 +1194,6 @@ The user, after two deaths in the Barracks: potions were put on the belt, and 1 
   queues behind it. The pad hears it as well: its D-pad drinks from the same row.
 - While the keyboard has the menu a cell names its key, not the D-pad's button ([belt](belt.md)).
 
-Tested by `menu-cursor-tests` and `interaction-reader-tests`. Not yet heard live.
+Tested by `menu-cursor-tests` and `interaction-reader-tests`. Live 2026-12-16 (the user, two-row belt,
+no pad): the belt is entered at row 1, Up goes to row 2, cells name their keys, and a potion went into
+row 1. Not tried: the warning, and drinking with the key afterwards.
