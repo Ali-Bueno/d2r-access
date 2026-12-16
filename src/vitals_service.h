@@ -31,6 +31,10 @@ void SetLifeExperience(bool enabled);
 // Poison, freezing, chill, stun, slowing and curses as they begin and end.
 bool StatusAlerts();
 void SetStatusAlerts(bool enabled);
+// Timed buffs ending: off, chime, speech, both.
+inline constexpr int BuffEndAlertLevels = 4;
+int BuffEndAlert();
+void SetBuffEndAlert(int mode);
 // The summons (and a Necromancer's usable corpses) in the life report.
 bool MinionsReported();
 void SetMinionsReported(bool enabled);

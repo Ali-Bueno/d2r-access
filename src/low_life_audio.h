@@ -9,5 +9,7 @@ namespace D2RAccess::LowLifeAudio {
 bool Start(const D2RL::PluginContext* context);
 // On plays the start and then loops the heartbeat; off silences it at once.
 void Play(bool on);
+// One descending chime on a separate voice, even while the heartbeat is playing.
+void PlayBuffEnd();
 void Stop();
 }

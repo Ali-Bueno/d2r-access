@@ -67,6 +67,16 @@ The keyboard has no skill bars: F1 to F8 choose the skill, and the mod says it w
 With the game's option Quick Cast Skills on, those keys cast the skill at once instead, aimed at the
 monster or corpse the skill would take, and the skill you had stays selected.
 
+### Buff expiration
+
+A short falling chime means a buff has worn off or a shield has broken. To hear which one,
+open settings with Ctrl+S, Mod+RB on Xbox or Mod+R1 on PlayStation. In **Alerts**, find
+**Buff expiration** and choose speech or chime and speech. You can also turn the alert off.
+To learn the sound, open **Sound glossary** and find **Buff expired**.
+
+Refreshing a buff or switching directly between alternatives such as Fade and Burst of Speed
+stays quiet. When several buffs end together you hear one chime and, with speech on, their names.
+
 ### Keyboard-only commands
 
 With no stick to aim, the keyboard has these commands of its own:
@@ -121,6 +131,10 @@ running out of potions and can replenish your stock from the world.
 | Read character information | Right stick down | Right stick down | Shift+Down (Shift+Up goes back) | Works both on the "Character" and "Mercenary" pages of the player menu and will read your vital statistics line by line |
 
 ### Potions and the belt
+
+The keyboard cursor enters the belt on row 1, the bottom row. Keys 1 through 4 drink from that
+row. Press Up to reach the reserve rows. With hand speech on, placing a potion above an empty
+bottom slot triggers a warning on both keyboard and controller. Move it to row 1 to use it.
 
 The belt initially holds 4 potions of any kind and items for the "Belt" equipment slot bought from
 vendors can add more rows. That means you still only have four belt slots, but each slot can have up

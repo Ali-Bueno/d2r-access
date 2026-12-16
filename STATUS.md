@@ -2,6 +2,13 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Buff expiration and belt navigation — 1.0.39 (2026-12-16)
+
+Alerts > Buff expiration tracks 30 player skill states, with a chime by default and optional speech.
+[Status effects](docs/status-effects.md#buff-expiration) covers the generated list, exclusions and swaps.
+PR #15 by mojsior supplies the belt changes below. Next live check with NVDA and a controller:
+preview the chime, refresh and replace an armor, let it expire, then check the belt warning.
+
 ## Potions no key could drink (2026-12-16)
 
 The user died twice: the keyboard cursor entered the belt at its top row, the potions went into row 2

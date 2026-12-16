@@ -2027,6 +2027,17 @@ std::vector<SettingsList::Entry> Strengths() {
 	};
 }
 
+SettingsList::Entry BuffEndAlert() {
+	static_assert(Strings::BuffEndAlertWords == VitalsService::BuffEndAlertLevels);
+	SettingsList::Entry entry;
+	entry.key = "buff-end-alert";
+	entry.levels = VitalsService::BuffEndAlertLevels;
+	entry.level = VitalsService::BuffEndAlert;
+	entry.setLevel = VitalsService::SetBuffEndAlert;
+	entry.sayLevel = [](int level) { return std::string(Strings::Current().buffEndAlerts[static_cast<size_t>(level)]); };
+	return entry;
+}
+
 SettingsList::Entry ManaAlerts() {
 	static_assert(Strings::ManaAlertWords == Vitals::ManaAlertLevels, "a phrase for every mana alert level");
 	SettingsList::Entry entry;
@@ -2411,6 +2422,7 @@ std::vector<SettingsList::Group> SettingGroups() {
 		{VitalsService::ExperienceReport, VitalsService::SetExperienceReport, phrase(&T::experienceReportOn, &T::experienceReportOff), false, "experience-report"},
 		{VitalsService::LifeExperience, VitalsService::SetLifeExperience, phrase(&T::lifeExperienceOn, &T::lifeExperienceOff), false, "life-experience"},
 		{VitalsService::StatusAlerts, VitalsService::SetStatusAlerts, phrase(&T::statusAlertsOn, &T::statusAlertsOff), false, "status-alerts"},
+		BuffEndAlert(),
 		{VitalsService::LowLifeSound, VitalsService::SetLowLifeSound, phrase(&T::lowLifeOn, &T::lowLifeOff), false, "low-life-sound"},
 		LowLifeThreshold(),
 		{VitalsService::MinionsReported, VitalsService::SetMinionsReported, phrase(&T::minionReportOn, &T::minionReportOff), false, "minion-report"},

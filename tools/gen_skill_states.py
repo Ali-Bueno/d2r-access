@@ -54,12 +54,21 @@ def main():
             raise SystemExit("states.txt: %s names unknown stat %s" % (skill_row["aurastate"], state["stat"]))
         return stats[state["stat"]]
 
+    # Player casts with a duration, plus shields consumed by damage. Leave out
+    # pet buffs, the Berserk defense penalty and periodic Eldritch Blast attacks.
+    melee_buffs = {"frenzy", "feralrage", "maul"}
+    buffs = {}
     claims = {}
     for row in table(args.excel / "skills.txt"):
         if not row["*Id"].isdigit() or not row["charclass"] or not row["aurastate"] or row["summon"]:
             continue
         if row["aurastate"] not in states:
             raise SystemExit("skills.txt: %s names unknown state %s" % (row["skill"], row["aurastate"]))
+        state = row["aurastate"]
+        timed = row["auralencalc"] and (row["range"] == "none" or state in melee_buffs) and state != "eldritchblastperiodic"
+        if (timed or state in {"bonearmor", "cyclonearmor", "psychicward"}) and row["aura"] != "1" and row["progressive"] != "1":
+            # Maul and Feral Rage coexist with the form that enables them.
+            buffs[state] = 0 if state in melee_buffs else int(state_rows[state]["group"] or 0)
         claims.setdefault(row["aurastate"], []).append((int(row["*Id"]), row["skill"], row["aura"] == "1", charge_stat(row)))
 
     entries = sorted((states[state], skill, name, aura, charges, state)
@@ -91,6 +100,17 @@ def main():
         held = ", %d" % charges if charges >= 0 else ""
         out.append("\t{%d, %d, %s%s}, // %s, %s" % (state, skill, "true" if aura else "false", held, key, name))
     out.append("}};")
+    out.append("")
+    out.append("struct Buff {")
+    out.append("	SkillState entry;")
+    out.append("	int group; // states.txt: casting another in this group replaces it, zero for independent")
+    out.append("};")
+    out.append("")
+    out.append("inline constexpr std::array Buffs{")
+    for index, (_, _, _, _, _, key) in enumerate(entries):
+        if key in buffs:
+            out.append("	Buff{SkillStates[%d], %d}, // %s" % (index, buffs[key], key))
+    out.append("};")
     out.append("")
     out.append("}")
     args.out.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")

@@ -80,4 +80,42 @@ inline constexpr std::array<SkillState, 62> SkillStates{{
 	{221, 384, false}, // eldritchblastperiodic, Eldritch Blast
 }};
 
+struct Buff {
+	SkillState entry;
+	int group; // states.txt: casting another in this group replaces it, zero for independent
+};
+
+inline constexpr std::array Buffs{
+	Buff{SkillStates[4], 1}, // frozenarmor
+	Buff{SkillStates[5], 0}, // blaze
+	Buff{SkillStates[6], 1}, // bonearmor
+	Buff{SkillStates[8], 0}, // enchant
+	Buff{SkillStates[9], 1}, // chillingarmor
+	Buff{SkillStates[10], 0}, // shout
+	Buff{SkillStates[12], 0}, // energyshield
+	Buff{SkillStates[13], 0}, // venomclaws
+	Buff{SkillStates[14], 0}, // battleorders
+	Buff{SkillStates[20], 0}, // thunderstorm
+	Buff{SkillStates[31], 0}, // battlecommand
+	Buff{SkillStates[32], 1}, // shiverarmor
+	Buff{SkillStates[33], 0}, // frenzy
+	Buff{SkillStates[35], 0}, // holyshield
+	Buff{SkillStates[36], 0}, // maul
+	Buff{SkillStates[37], 0}, // feralrage
+	Buff{SkillStates[44], 3}, // wolf
+	Buff{SkillStates[45], 3}, // bear
+	Buff{SkillStates[46], 0}, // hurricane
+	Buff{SkillStates[47], 0}, // armageddon
+	Buff{SkillStates[48], 0}, // cyclonearmor
+	Buff{SkillStates[49], 0}, // cloak_of_shadows
+	Buff{SkillStates[50], 2}, // quickness
+	Buff{SkillStates[51], 0}, // bladeshield
+	Buff{SkillStates[52], 2}, // fade
+	Buff{SkillStates[54], 6}, // hexbane
+	Buff{SkillStates[55], 6}, // hexsiphon
+	Buff{SkillStates[56], 6}, // hexpurge
+	Buff{SkillStates[57], 1}, // psychicward
+	Buff{SkillStates[59], 9}, // consume
+};
+
 }

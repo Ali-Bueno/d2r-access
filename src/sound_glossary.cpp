@@ -5,6 +5,7 @@
 #include "ground_item_service.h"
 #include "ground_items.h"
 #include "item_audio.h"
+#include "low_life_audio.h"
 #include "native_ground_items.h"
 #include "radar_audio.h"
 #include "speech_strings.h"
@@ -54,7 +55,7 @@ std::vector<std::function<void()>> Players() {
 		Loot(Item::EpochGold), Loot(Item::EpochHealthPotion), Loot(Item::EpochManaPotion), Loot(Item::EpochRejuvenationPotion),
 		Loot(Item::EpochOtherPotion), Loot(Item::Shrine), Loot(Item::Well), Cue(ES::Corpse),
 		Loot(Item::Doorway), [] { ItemAudio::Preview(GroundItemService::StepBeep() ? Item::Step : Item::StepClick); },
-		ChargeChord::Preview,
+		ChargeChord::Preview, LowLifeAudio::PlayBuffEnd,
 	};
 }
 }

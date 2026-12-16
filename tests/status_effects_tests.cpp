@@ -56,6 +56,51 @@ int main() {
 	tracker.Reset();
 	Check(tracker.Update({cold}, 10000).Empty() && tracker.Update({}, 10100).Empty(), "a reset takes a new baseline");
 	Check(tracker.Update({}, 10100 + EndHoldMs).ended == std::vector<size_t>{cold}, "an effect on at the baseline still ends");
+
+	// skills.txt rows for the cast buffs and absorption shields (docs/status-effects.md).
+	std::set<int> skills, buffStates;
+	const auto& buffs = D2RAccess::Generated::Buffs;
+	for (const auto& buff : buffs) {
+		Check(!buff.entry.aura && buff.entry.charges < 0, "aura and charge changes stay quiet");
+		Check(buffStates.insert(buff.entry.state).second, "each buff state appears once");
+		skills.insert(buff.entry.skill);
+	}
+	Check(skills == std::set<int>{40, 46, 50, 52, 57, 58, 60, 68, 117, 138, 147, 149, 155, 223, 228, 232, 233,
+		235, 249, 250, 258, 264, 267, 277, 278, 381, 385, 386, 387, 389}, "all cast buffs, no passives");
+	const auto group = [&](int skill) {
+		for (const auto& buff : buffs) if (buff.entry.skill == skill) return buff.group;
+		return -1;
+	};
+	Check(group(40) > 0 && group(40) == group(50) && group(40) == group(60), "cold armors replace one another");
+	Check(group(258) > 0 && group(258) == group(267), "Fade replaces Burst of Speed");
+	Check(group(223) > 0 && group(223) == group(228) && !group(232) && !group(233), "forms can outlast melee buffs");
+	BuffTracker powers;
+	for (size_t i = 0; i < buffs.size(); ++i) {
+		powers.Reset();
+		Check(powers.Update({i}, 0).Empty(), "an already active buff starts silently");
+		Check(powers.Update({}, 100).Empty(), "hold a possible recast");
+		Check(powers.Update({i}, 200).Empty(), "refreshing does not announce an end");
+		powers.Update({}, 300);
+		Check(powers.Update({}, 300 + EndHoldMs).ended == std::vector<size_t>{i}, "the buff ends once");
+		Check(powers.Update({}, 1000).Empty(), "no repeat");
+		for (size_t j = i + 1; j < buffs.size(); ++j) {
+			powers.Reset();
+			powers.Update({i}, 0);
+			powers.Update({}, 100);
+			powers.Update({j}, 200);
+			const bool replacement = buffs[i].group && buffs[i].group == buffs[j].group;
+			Check(powers.Update({j}, 100 + EndHoldMs).ended.empty() == replacement,
+				"only another cast in the same group cancels an end");
+		}
+	}
+	powers.Reset();
+	powers.Update({0, 1}, 0);
+	powers.Update({}, 100);
+	Check(powers.Update({}, 100 + EndHoldMs).ended == std::vector<size_t>{0, 1}, "one batch for simultaneous ends");
+	powers.Update({0}, 1000);
+	powers.Update({}, 1100);
+	powers.Reset();
+	Check(powers.Update({}, 1100 + EndHoldMs).Empty(), "losing the player cancels pending ends");
 	Passed();
 	return 0;
 }

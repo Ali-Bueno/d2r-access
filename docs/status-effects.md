@@ -65,3 +65,33 @@ time; the game shows nothing for it. A state that begins says "You are fortified
 and only once no ended effect waits to be said (`Tracker::EndPending`), so "Poison has worn off"
 comes first. More doses of the running potion say nothing, and the end is silent on purpose: a
 sighted player gets no notice either (the tester). `[vitals] fortifying potion began`.
+
+## Buff expiration
+
+Ctrl+S or Mod+RB (Mod+R1 on PlayStation) opens settings. Alerts > Buff expiration
+(`buff-end-alert`) offers off, chime (default), speech or both. It follows the master
+vitals switch. The chime follows mod sounds and has a Sound glossary entry. Speech
+uses the status-end priority, with the game's localized skill names.
+
+| Class | Player effects |
+|---|---|
+| Assassin | Burst of Speed, Fade, Blade Shield, Cloak of Shadows, Venom |
+| Barbarian | Shout, Battle Orders, Battle Command, Frenzy |
+| Druid | Werewolf, Werebear, Feral Rage, Maul, Hurricane, Armageddon, Cyclone Armor |
+| Necromancer | Bone Armor |
+| Paladin | Holy Shield |
+| Sorceress | Frozen Armor, Shiver Armor, Chilling Armor, Energy Shield, Enchant, Blaze, Thunder Storm |
+| Warlock | Consume, Psychic Ward, Hex Bane, Hex Siphon, Hex Purge |
+
+`tools/gen_skill_states.py` selects player casts with `auralencalc` from skills.txt,
+positive timed melee effects and shields that absorb damage. Enhanced Entropy (397)
+has `passive=1`, `passivestate=shadow_mastery` and no timed player state. Auras,
+charge-ups, penalties, periodic attacks and effects on pets are excluded.
+
+`VitalsService::CheckBuffs` samples the local player, including buffs from allies.
+The state disappearing is what matters, so depletion or early removal also counts.
+A missing player, death or failed read clears the baseline. The same 500 ms hold as
+harmful effects absorbs refreshes. A replacement in the same states.txt group cancels
+the pending end. Feral Rage and Maul can coexist with their forms, so they are tracked
+independently. Ends confirmed together share one cue and one list of names. Ends
+confirmed outside foreground play are silent.

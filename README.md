@@ -249,6 +249,9 @@ language ([audio language audit](docs/audio-language-audit.md)).
   *Show life orb text* and *Show mana orb text* options are read when on; without them the mod reads the values directly.
 - **States:** poison, freezing, chill, stun, slowing and curses are named as they begin and end,
   and a shrine's blessing as it wears off ([status effects](docs/status-effects.md)).
+- **Buff expiration** plays a falling chime when a tracked skill wears off or its shield breaks.
+  Choose speech, chime, both or off under Alerts (Ctrl+S or BACK+RB). The sound glossary lets you
+  preview it. [Tracked skills and exceptions](docs/status-effects.md#buff-expiration).
 - **Boss life** is said as it falls, for act bosses, quest bosses and superuniques
   ([boss life](docs/boss-life.md)). Monster names are spoken as they come within reach, bosses and
   elites from first sight, with ranks, enchantments and immunities in the scanner.

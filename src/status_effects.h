@@ -1,5 +1,7 @@
 #pragma once
 
+#include "generated/skill_states.h"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -61,13 +63,14 @@ inline constexpr int StaminaPotionState = 180;
 inline constexpr std::array<int, 2> FortifyStates{178, 179};
 
 struct Change {
-	std::vector<size_t> started, ended; // indexes into Effects
+	std::vector<size_t> started, ended; // indexes into the tracked table
 	bool Empty() const { return started.empty() && ended.empty(); }
 };
 
-class Tracker {
+template<const auto& Table>
+class StateTracker {
 public:
-	// `active` holds the Effects indexes on the player now. The first update
+	// `active` holds the table indexes on the player now. The first update
 	// after a reset takes a silent baseline: entering a game is not news.
 	Change Update(const std::vector<size_t>& active, uint64_t now);
 	// The effects on the player at the last update.
@@ -76,8 +79,11 @@ public:
 	bool EndPending() const;
 	void Reset();
 private:
-	std::array<bool, Effects.size()> on_{};
-	std::array<uint64_t, Effects.size()> endAt_{}; // when an end is said, 0 for none pending
+	std::array<bool, Table.size()> on_{};
+	std::array<uint64_t, Table.size()> endAt_{}; // when an end is said, 0 for none pending
 	bool baseline_ = false;
 };
+
+using Tracker = StateTracker<Effects>;
+using BuffTracker = StateTracker<Generated::Buffs>;
 }

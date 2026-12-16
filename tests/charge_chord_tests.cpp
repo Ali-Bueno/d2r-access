@@ -1,4 +1,5 @@
 #include "charge_chord_synth.h"
+#include "buff_chime.h"
 #include "test_support.h"
 
 #include <cstdlib>
@@ -19,6 +20,19 @@ int Peak(Synth& synth, int ms) {
 }
 
 int main() {
+	{
+		using namespace D2RAccess::BuffChime;
+		const auto notes = Render(static_cast<unsigned>(Rate));
+		const auto split = static_cast<size_t>(Rate * HighMs / 1000);
+		Check(notes.size() == static_cast<size_t>(Rate * (HighMs + LowMs) / 1000), "one short buff chime");
+		Check(!notes.front() && !notes[split - 1] && !notes[split] && !notes.back(), "both notes fade to silence");
+		int high = 0, low = 0;
+		for (size_t i = 1; i < split; ++i) {
+			if (notes[i - 1] <= 0 && notes[i] > 0) ++high;
+			if (notes[split + i - 1] <= 0 && notes[split + i] > 0) ++low;
+		}
+		Check(high > low && low > 0, "the buff chime descends");
+	}
 	Synth synth(Rate);
 	Check(synth.Silent() && Peak(synth, 50) == 0, "a new synth is silent");
 

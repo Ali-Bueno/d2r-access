@@ -253,6 +253,7 @@ Exits are the ways out of an area: stairs, cave entrances, area borders, portals
 
 The in-game switches are in the Ctrl+S list (BACK+RB on the controller), in groups, each spoken as it stands ("Radar enabled"), and they are remembered between sessions. A setting of several values goes up with right (wrapping round to the lowest) or one step down or up with LB and RB. New ones worth knowing:
 
+- **Buff expiration** (Alerts) plays a short descending chime by default. Choose speech to hear which buffs ended, both for sound and names, or off for silence. Preview it in the Sound glossary. Renewing a buff or replacing one armor with another stays quiet.
 - **Directions** (Navigation): compass points (the default) or clock hours, for every direction the mod says.
 - **Route turn prompts** (Navigation, on): the next leg of a route you asked for, said at each turn.
 - **Route total distance** (Navigation, on): turn it off and a route says only its legs, without the whole length first.

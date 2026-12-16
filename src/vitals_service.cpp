@@ -96,6 +96,9 @@ uint64_t g_nextOrb = 0, g_nextDurability = 0;
 Vitals::Alerts g_alerts;
 Vitals::OrbAvailability g_orbAvailability;
 StatusEffects::Tracker g_effects;
+StatusEffects::BuffTracker g_buffs;
+constexpr int BuffChime = 1, BuffSpeech = 2;
+int g_buffEndAlert = BuffChime;
 Vitals::LowLife g_lowLife;
 std::atomic<bool> g_lowLifeSound{true};
 std::atomic<int> g_lowLifeLevel{Vitals::DefaultLowLifeLevel};
@@ -282,6 +285,34 @@ void AnnounceEffects(const D2RL::PluginContext* context, const StatusEffects::Ch
 		AsyncLog::InfoF(context, "[vitals] effect ended -> \"%s\"", ended.c_str());
 		SpeechPriority::Say(SpeechPriority::Kind::StatusEnds, ended);
 	}
+}
+
+void CheckBuffs(const D2RL::PluginContext* context, uint64_t now) {
+	static constexpr auto states = [] {
+		std::array<int, Generated::Buffs.size()> ids{};
+		for (size_t i = 0; i < ids.size(); ++i) ids[i] = Generated::Buffs[i].entry.state;
+		return ids;
+	}();
+	const auto active = NativeStatus::PlayerStates(states);
+	if (!active) {
+		g_buffs.Reset(); // no living player or failed read
+		return;
+	}
+	const auto change = g_buffs.Update(*active, now);
+	if (change.ended.empty() || !RadarUi::InPlay()) return;
+	if (g_buffEndAlert & BuffChime) LowLifeAudio::PlayBuffEnd();
+	if (!(g_buffEndAlert & BuffSpeech)) return;
+	std::string names;
+	for (const auto index : change.ended) {
+		const auto name = NativeSkillBar::SkillName(Generated::Buffs[index].entry.skill);
+		if (!names.empty()) names += ", ";
+		names += name.empty() ? Strings::Current().buffUnnamed : name;
+	}
+	if (names.empty()) return;
+	std::string message = Strings::Current().buffEnded;
+	message.replace(message.find("%s"), 2, names);
+	AsyncLog::InfoF(context, "[vitals] buff ended -> %s", message.c_str());
+	SpeechPriority::Say(SpeechPriority::Kind::StatusEnds, message);
 }
 
 int StaminaPercent(const NativeStatus::Movement& movement) {
@@ -765,6 +796,7 @@ void Reset() {
 	g_alerts.Reset();
 	g_orbAvailability.Reset();
 	g_effects.Reset();
+	g_buffs.Reset();
 	g_blessed.reset();
 	g_staminaFrozen.reset();
 	g_fortifiedBy.reset();
@@ -813,6 +845,7 @@ void Tick(const D2RL::PluginContext* context) {
 	if (command == Command::On || command == Command::Off || command == Command::Status)
 		ScreenReader::Speak(g_enabled ? Strings::Current().vitalsEnabled : Strings::Current().vitalsDisabled, true);
 	if (!g_enabled || !NativeWidgets::IsAvailable()) {
+		g_buffs.Reset();
 		g_runToggled = false;
 		g_lowLife.Reset();
 		LowLifeAudio::Play(false);
@@ -835,6 +868,7 @@ void Tick(const D2RL::PluginContext* context) {
 			g_alerts.Reset();
 			g_orbAvailability.Reset();
 			g_effects.Reset();
+			g_buffs.Reset();
 			g_blessed.reset();
 			g_staminaFrozen.reset();
 			g_fortifiedBy.reset();
@@ -860,6 +894,7 @@ void Tick(const D2RL::PluginContext* context) {
 			// Quiet in a pause, a dialogue or with the game in the background, as every cue is.
 			const auto ui = RadarUi::Inspect(true);
 			const bool cuesHeard = ui != RadarUi::State::Paused && ui != RadarUi::State::Dialogue;
+			if (g_statusSupported && g_buffEndAlert) CheckBuffs(context, now);
 			const bool heard = g_lowLifeSound.load() && cuesHeard;
 			const int threshold = Vitals::LowLifeThresholds[static_cast<size_t>(g_lowLifeLevel.load())];
 			bool started = false;
@@ -962,6 +997,11 @@ bool ExperienceReport() { return g_experienceReport; }
 void SetExperienceReport(bool enabled) { g_experienceReport = enabled; }
 bool LifeExperience() { return g_lifeExperience; }
 void SetLifeExperience(bool enabled) { g_lifeExperience = enabled; }
+int BuffEndAlert() { return g_buffEndAlert; }
+void SetBuffEndAlert(int mode) {
+	g_buffEndAlert = std::clamp(mode, 0, BuffEndAlertLevels - 1);
+	g_buffs.Reset();
+}
 bool StatusAlerts() { return g_statusAlerts; }
 void SetStatusAlerts(bool enabled) { g_statusAlerts = enabled; }
 bool MinionsReported() { return g_minionReport; }
