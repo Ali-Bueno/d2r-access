@@ -13,6 +13,10 @@ std::string Format(const char* format, const std::string& name, int value) {
 }
 }
 
+std::string Numbered(const char* format, const std::string& name, int number, int total) {
+	return total > 1 ? Format(format, name, number) : name;
+}
+
 std::vector<Entry> Entries(const std::vector<Pet>& pets, const std::function<Kind(int type)>& kind,
 	const std::function<std::string(uint16_t classId)>& className, const Words& words) {
 	std::map<int, std::vector<int>> byType; // pet indexes, in PetType order
@@ -47,8 +51,7 @@ std::vector<Entry> Entries(const std::vector<Pet>& pets, const std::function<Kin
 	for (auto& entry : entries) {
 		if (entry.pet < 0) continue;
 		const auto& single = singles[next++];
-		std::string name = single.name;
-		if (total[name] > 1) name = Format(words.numbered, name, ++seen[name]);
+		const auto name = Numbered(words.numbered, single.name, ++seen[single.name], total[single.name]);
 		entry.text = single.life >= 0 ? Format(words.life, name, single.life) : name;
 	}
 	return entries;

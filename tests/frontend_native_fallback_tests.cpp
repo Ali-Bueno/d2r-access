@@ -4,6 +4,23 @@
 int main() {
 	using namespace D2RAccess;
 	using UiText::Kind;
+	UiText::Snapshot notices;
+	notices.name = "D2RLoaderNotificationCenterPanel";
+	notices.focus = 2;
+	notices.nodes = {
+		{1, -1, Kind::Other, notices.name, "Panel"},
+		{2, 0, Kind::Button, "NotificationCloseButton", "ButtonWidget"},
+		{3, 0, Kind::Button, "D2RLoaderNotificationRow0", "ButtonWidget"},
+		{4, 0, Kind::Text, "D2RLoaderNotificationRow0Title", "TextBoxWidget", "Update"},
+		{5, 0, Kind::Text, "D2RLoaderNotificationRow0Summary", "TextBoxWidget", "New data"},
+		{6, 0, Kind::Button, "NotificationCloseXButton", "ButtonWidget"},
+	};
+	const auto close = FrontendNativeFallback::Describe(notices);
+	Check(close.heading.empty() && close.labelKey == "strClose", "the close icon uses the game's localized label without a row title");
+	notices.focus = 3;
+	Check(FrontendNativeFallback::Describe(notices).text == "Update, New data", "notification rows read their own title and summary");
+	notices.focus = 6;
+	Check(FrontendNativeFallback::Describe(notices).labelKey == "strClose", "the top-right X has a localized close label");
 	UiText::Snapshot panel;
 	panel.name = "D2RLoaderMultiplayerPanel";
 	panel.focus = 3;

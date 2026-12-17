@@ -159,6 +159,12 @@ assign the skill to that button which represent your first skill bar. Some build
 using summons, often need more buttons. D2R has a second skill bar, accessible when holding LT (L2).
 Skills on Bar 2 are used by holding LT and pressing the A, B, X, Y, RB and RT buttons.
 
+To identify a summon before dismissing it, put **Unsummon** from page 4 (General Skills)
+on either bar and aim at your summon. You hear its name as the target changes. Two of
+the same kind can sound like “Goatman 1” and “Goatman 2”. The numbers follow your
+current group and can change when a summon joins or leaves. A Warlock with **Bind Demon**
+on either bar can also hear the bound demon's own name when the game provides it.
+
 On the keyboard there are no skill bars: A on a skill in the tree learns it, and in a skill list
 (S for the right hand, Shift+S for the left) F1 to F8 bind the skill under the cursor to that key.
 In play those keys choose the skill, and A (left) or W (right) uses it.

@@ -68,6 +68,10 @@ sighted player gets no notice either (the tester). `[vitals] fortifying potion b
 
 ## Buff expiration
 
+These are all **30 effects** that can trigger a buff expiration alert. The class
+identifies the skill. You can also hear an alert when a buff an ally cast on you
+wears off or when a shield breaks.
+
 Ctrl+S or Mod+RB (Mod+R1 on PlayStation) opens settings. Alerts > Buff expiration
 (`buff-end-alert`) offers off, chime (default), speech or both. It follows the master
 vitals switch. The chime follows mod sounds and has a Sound glossary entry. Speech
@@ -81,14 +85,29 @@ uses the status-end priority, with the game's localized skill names.
 | Necromancer | Bone Armor |
 | Paladin | Holy Shield |
 | Sorceress | Frozen Armor, Shiver Armor, Chilling Armor, Energy Shield, Enchant, Blaze, Thunder Storm |
-| Warlock | Consume, Psychic Ward, Hex Bane, Hex Siphon, Hex Purge |
+| Warlock | Consume, Psychic Ward, Hex: Bane, Hex: Siphon, Hex: Purge |
+
+**No potion triggers this alert.** With **Status effect and curse alerts** on,
+a Stamina Potion announces its start and end. Antidote and Thawing Potions say
+"You are fortified" when their protection starts and stay silent when it ends.
+Drinking another dose while the same effect is active gives no extra alert.
+Shrine blessings, harmful effects and Assassin charge-ups also have separate alerts.
+
+The on-demand skills report checks a wider list of 62 states, including the 30
+above. It never announces expirations. Bind Demon appears only in that wider
+list. No Amazon skill triggers the buff expiration alert.
+
+### How the list is built
+
+The [generated skill table](../src/generated/skill_states.h) lists the game state
+and skill IDs in `SkillStates` and selects the 30 distinct states in `Buffs`.
 
 `tools/gen_skill_states.py` selects player casts with `auralencalc` from skills.txt,
 positive timed melee effects and shields that absorb damage. Enhanced Entropy (397)
 has `passive=1`, `passivestate=shadow_mastery` and no timed player state. Auras,
 charge-ups, penalties, periodic attacks and effects on pets are excluded.
 
-`VitalsService::CheckBuffs` samples the local player, including buffs from allies.
+`VitalsService::CheckBuffs` samples the local player.
 The state disappearing is what matters, so depletion or early removal also counts.
 A missing player, death or failed read clears the baseline. The same 500 ms hold as
 harmful effects absorbs refreshes. A replacement in the same states.txt group cancels

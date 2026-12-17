@@ -146,11 +146,8 @@ std::string NearestNpc() {
 	return nearest ? nearest->name : std::string{};
 }
 
-TargetSight::Bearer LabelTarget(std::string_view label) {
-	if (!g_sightSettings.enabled || !g_units || label.empty()) return {};
-	Lifecycle state;
-	{ std::lock_guard lock(g_mutex); state = g_state; }
-	if (!state.ready) return {};
+namespace {
+bool RefreshSight(const Lifecycle& state) {
 	const auto now = GetTickCount64();
 	// A failed read is cached like a good one: without that, `valid` being false
 	// bypassed the interval and every UI poll re-copied the collision rooms.
@@ -161,7 +158,26 @@ TargetSight::Bearer LabelTarget(std::string_view label) {
 		g_sight.valid = NativeWorld::Read(state.player, state.session, state.level, g_sight.world)
 			&& NativeEntities::Read(state.player, state.session, g_sight.entities);
 	}
-	if (!g_sight.valid) return {};
+	return g_sight.valid;
+}
+}
+
+std::optional<SummonTarget::Target> AimedSummon() {
+	Lifecycle state;
+	{ std::lock_guard lock(g_mutex); state = g_state; }
+	if (!g_units || !state.ready) return std::nullopt;
+	auto target = SummonTarget::Read(state.player);
+	if (!target || !Playing(state)) return std::nullopt;
+	if (g_sightSettings.enabled && RefreshSight(state)
+		&& !EntityRadar::LineOfSight(g_sight.world, g_sight.world.player, target->position)) target->name.clear();
+	return target;
+}
+
+TargetSight::Bearer LabelTarget(std::string_view label) {
+	if (!g_sightSettings.enabled || !g_units || label.empty()) return {};
+	Lifecycle state;
+	{ std::lock_guard lock(g_mutex); state = g_state; }
+	if (!state.ready || !RefreshSight(state)) return {};
 	std::optional<TargetSight::Aim> aim;
 	if (const auto hovered = NativeHover::Read()) aim = TargetSight::Aim{static_cast<uint8_t>(hovered->type), hovered->id};
 	return TargetSight::Find(g_sight.world, g_sight.entities, label, g_sightSettings, aim);

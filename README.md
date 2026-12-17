@@ -128,6 +128,8 @@ skill's text) and right stick down the buttons the screen offers.
   on *Audio Only*, the voice carries the dialogue instead.
 - Notices, the HUD notification feed, area-name banners and the game's own hints are read, queued
   without cutting into a conversation.
+- **View your active notifications** reads the selected message or the empty state.
+  Use the arrows inside the dialog, Enter on Close or Escape to return to the menu.
 - The waypoint panel says each row's state ("Dark Wood, you are here", "Jail Level 1,
   undiscovered", "Terror Zone") and its act tabs ([waypoints](docs/waypoints.md)).
 
@@ -257,6 +259,8 @@ language ([audio language audit](docs/audio-language-audit.md)).
   elites from first sight, with ranks, enchantments and immunities in the scanner.
 - The mercenary's life and level, summons grouped as the game's portraits show them, and party
   members' life and whereabouts ([summons and corpses](docs/summons-and-corpses-re.md)).
+- **Unsummon** on either controller bar names the summon you target. Matching summons get
+  numbers. **Bind Demon** also lets you identify your bound demon by its own name.
 - Running auras and buffs, worn items breaking, walking and running, and low stamina.
 - On the keyboard, a buff, a summon or a spell that needs no target is cast once where you stand,
   and Shift+A attacks in place ([skill targeting](docs/battle-skill-targeting.md)).

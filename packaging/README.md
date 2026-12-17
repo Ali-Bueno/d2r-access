@@ -43,6 +43,10 @@ Close the game and extract the new zip on top, just like the first time. Your se
 
 ## Starting the game
 
+On the main menu, **View your active notifications** reads the selected notice or tells you
+when there are none. Use the arrows to move inside the dialog. Press A or Enter on Close,
+or press Escape to return to the menu.
+
 Start the game with `D2RAccess.exe`, in the game folder (the installer offers to put a shortcut to it on the desktop). It starts the game with the mod and, when the last online sign-in is about 20 days old, first validates the license online by itself (about half a minute, it tells you), so the 30-day offline block never reaches you. At each start it also checks for a newer version and asks before installing it; turn that off with the "update-check" switch in the settings list (Ctrl+S).
 
 **Steam:** the installer offers to make Steam's Play button start the mod. To do it yourself, in the game's Properties, General tab, Launch options, type the path of `D2RAccess.exe` in quotes followed by `%command%`. For example:
@@ -274,6 +278,7 @@ The in-game switches are in the Ctrl+S list (BACK+RB on the controller), in grou
 - **Town NPCs and exits listed from anywhere in town** (on): now the exits too.
 - **The party panel** (multiplayer) reads with the right stick: the game's name, then each player. The mercenary's sheet keeps the right stick down for its statistics while an item is focused on it or in your backpack beside it; up still reads the item. The chat box (Enter) says "Text chat" and echoes what you type, as the name box does, then "Text chat closed".
 - **Your own summons** (and other players') are no longer announced as NPCs, and a Warlock's bound demon is no longer taken for an enemy.
+- With **Unsummon** on either controller bar, aim at your own summon to hear its name. Identical summons are numbered. With **Bind Demon** equipped, a Warlock can also identify the bound demon by name.
 - **Status effect and curse alerts** (Alerts, on): "You are poisoned", "You are frozen", "You are chilled", "You are stunned", "You are slowed", "You are afflicted by Amplify Damage" (any curse), said at once as they begin; their end follows ("You are no longer frozen"). A stamina potion says "Stamina frozen at 100 percent"; an antidote or thawing potion "You are fortified", after the poison or cold it cured, with no notice when it wears off.
 - **Zero points** (Items and menus, on): opening the character screen or the skill tree with nothing to spend says "0 Stat Points Remaining" or "0 Skill Choices Remaining".
 - **Items moved to the stash named** (Items and menus, on): an item sent from the backpack into the stash says "Short Sword moved to the personal stash" or "... to the shared stash", as gold does.

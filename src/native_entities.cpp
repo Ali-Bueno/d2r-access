@@ -239,6 +239,13 @@ std::string ComposedName(uintptr_t data) {
 	for (size_t i = 1; i < ids.size() && ids[i] != NoText; ++i) parts.push_back(Localization::Text(ids[i]));
 	return MonsterPlate::Compose(format, parts);
 }
+std::string IndividualName(uintptr_t unit) {
+	uintptr_t data = 0, cached = 0;
+	if (!Peek(unit + UnitData, data) || !data) return {};
+	std::string name;
+	if (Peek(data + MonCachedName, cached)) name = UiText::Clean(CString(cached, MaxNameBytes));
+	return name.empty() ? UiText::Clean(ComposedName(data)) : name;
+}
 std::mutex g_deadMutex;
 std::vector<uint32_t> g_deadMonsters;
 void NoteDead(uintptr_t unit) {
@@ -320,12 +327,7 @@ bool ReadMonster(uintptr_t unit, uintptr_t room, const Tables& tables, const std
 			entity.enemy.boss |= (rarity & MonSuperUnique) != 0;
 		}
 	}
-	// The game's own composed name (unique/champion titles) when it has been built; base name otherwise.
-	uintptr_t cached = 0;
-	if (Peek(unit + UnitData, data) && data && Peek(data + MonCachedName, cached)) entity.name = UiText::Clean(CString(cached, MaxNameBytes));
-	// Built only once the game has shown it (hover, health plate): before that, and
-	// always for a super unique, it is composed here from the same string ids.
-	if (entity.name.empty() && data) entity.name = UiText::Clean(ComposedName(data));
+	entity.name = IndividualName(unit);
 	const bool named = !entity.name.empty();
 	if (entity.name.empty()) entity.name = UiText::Clean(Localization::Text(nameId));
 	if (plate.rank != MonsterPlate::Rank::Normal || !plate.immunities.empty()) {
@@ -876,6 +878,16 @@ bool ReadWarp(uintptr_t unit, uintptr_t room, const Tables& tables, EntityRadar:
 	LogWarp(entity, warpId, row);
 	return true;
 }
+}
+
+std::optional<std::string> SummonName(uintptr_t unit, const NativePets::Pet& pet) {
+	const NativeMemory::ReadScope scope;
+	uint32_t type = 0, id = 0, classId = 0, mode = 0, flags = 0;
+	if (!unit || !Peek(unit + UnitType, type) || type != MonsterType
+		|| !Peek(unit + UnitId, id) || id != pet.id || !Peek(unit + UnitClass, classId) || classId != pet.classId
+		|| !Peek(unit + UnitMode, mode) || mode == MonsterDeath || mode == MonsterDead
+		|| !Peek(unit + UnitFlags1, flags) || (flags & ForcedDead)) return std::nullopt;
+	return IndividualName(unit);
 }
 
 bool Initialize(const D2RL::PluginContext* context) {

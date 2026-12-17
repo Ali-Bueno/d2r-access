@@ -21,6 +21,9 @@ struct PluginContext;
 // actually shows: its prompt and its legends.
 namespace D2RAccess::ModalReader {
 
+// Mirror the loader's directly toggled notification center before reading menu input.
+bool SyncLoaderNotifications(const D2RL::PluginContext* context);
+
 // Reads a panel that has just become active while nothing holds focus. Cheap:
 // it does nothing at all unless the active panel changed.
 void Tick(const D2RL::PluginContext* context);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "target_sight.h"
+#include "summon_target.h"
 
 #include <D2RLPlugin/api.h>
 #include <string>
@@ -20,6 +21,8 @@ void Unregister();
 TargetSight::Sight LabelSight(std::string_view label);
 // The nearest entity in sight that the label names, from the same snapshot.
 TargetSight::Bearer LabelTarget(std::string_view label);
+// A hidden summon owns the plate too, with an empty name to suppress it.
+std::optional<SummonTarget::Target> AimedSummon();
 // The nearest NPC's name, empty when none is loaded: the vendor a shop belongs
 // to, since the game opens one only beside its NPC.
 std::string NearestNpc();

@@ -63,6 +63,11 @@ int main() {
 	for (const auto& buff : buffs) {
 		Check(!buff.entry.aura && buff.entry.charges < 0, "aura and charge changes stay quiet");
 		Check(buffStates.insert(buff.entry.state).second, "each buff state appears once");
+		const int state = buff.entry.state;
+		Check(state != StaminaPotionState && std::ranges::find(FortifyStates, state) == FortifyStates.end(),
+			"stamina, antidote and thawing potions have their own alerts");
+		Check(IndexOf(state) == Effects.size() && std::ranges::find(ShrineStates, state) == ShrineStates.end(),
+			"buff expiration never duplicates harmful state or shrine alerts");
 		skills.insert(buff.entry.skill);
 	}
 	Check(skills == std::set<int>{40, 46, 50, 52, 57, 58, 60, 68, 117, 138, 147, 149, 155, 223, 228, 232, 233,

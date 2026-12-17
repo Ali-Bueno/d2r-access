@@ -2,6 +2,17 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Summon targets and active notifications — 1.0.40 (2026-12-17)
+
+| Area | State |
+|---|---|
+| [Summon targets](docs/summons-and-corpses-re.md#aiming-at-a-summon) | Implemented in `summon_target.cpp` and `interaction_reader.cpp`. Both bars covered by fixtures. |
+| [Notifications](docs/keyboard-play.md#every-menu-walked--2026-11-04) | Empty dialog, focus and return to Options verified live with NVDA logs. Populated rows tested offline. |
+| [Buff expiration](docs/status-effects.md#buff-expiration) | All 30 names checked. No potion overlap. BFBeast confirmed chime and speech for Sorceress, Paladin and Assassin. |
+
+Next live check with a controller: switch between matching summons on both bars as a Warlock,
+Necromancer and Druid. Include a named bound demon, a mercenary and a party member's pet.
+
 ## Buff expiration and belt navigation — 1.0.39 (2026-12-16)
 
 Alerts > Buff expiration tracks 30 player skill states, with a chime by default and optional speech.

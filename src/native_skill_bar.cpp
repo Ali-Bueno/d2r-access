@@ -99,14 +99,20 @@ std::string SkillName(int skill) {
 	return SkillName(tables, skill);
 }
 
+std::optional<Bars> ControllerSkills() {
+	Bars bars{};
+	if (!g_base || !ReadSkills(bars[0], 0) || !ReadSkills(bars[1])) return std::nullopt;
+	return bars;
+}
+
 std::optional<std::vector<AttackReach::Skill>> BoundSkills() {
-	std::array<int, Buttons> bars[2]{};
+	const auto bars = ControllerSkills();
 	uintptr_t player = 0, tables = 0, rows = 0;
 	uint32_t count = 0;
-	if (!g_base || !ReadSkills(bars[0], 0) || !ReadSkills(bars[1]) || !NativeGroundItems::RuntimeRoots(player, tables)
+	if (!bars || !NativeGroundItems::RuntimeRoots(player, tables)
 		|| !Peek(tables + Skills, rows) || !rows || !Peek(tables + SkillCount, count) || count > GroundItemLayout::MaxTableRows) return std::nullopt;
 	std::vector<AttackReach::Skill> skills;
-	for (const auto& bar : bars) for (const int skill : bar) {
+	for (const auto& bar : *bars) for (const int skill : bar) {
 		if (skill < 0 || static_cast<uint32_t>(skill) >= count) continue;
 		const uintptr_t row = rows + static_cast<uintptr_t>(skill) * SkillStride;
 		uint8_t range = 0;

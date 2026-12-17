@@ -5,6 +5,7 @@
 #include "control_hints.h"
 #include "controller_text.h"
 #include "input_direction.h"
+#include "loader_notifications.h"
 #include "localization.h"
 #include "native_ui.h"
 #include "native_widgets.h"
@@ -27,6 +28,8 @@ namespace D2RAccess::ModalReader {
 namespace {
 
 std::string g_lastPanel;
+std::string g_notice;
+uint64_t g_noticePoll = 0;
 
 // The title screen shows "Press Any Key to Begin" some time after the panel
 // opens, so it is polled for until it appears or the panel changes.
@@ -240,7 +243,8 @@ std::string ReadablePanel() {
 	std::string active(PanelState::Active());
 	if (!active.empty() && PanelState::NotMenu(active)) {
 		const auto menu = std::find_if(open.rbegin(), open.rend(), [](const std::string& panel) { return !PanelState::NotMenu(panel); });
-		if (menu != open.rend() && std::ranges::find(g_seenOpen, *menu) == g_seenOpen.end()) active = *menu;
+		if (menu != open.rend() && (*menu == LoaderNotifications::Panel || std::ranges::find(g_seenOpen, *menu) == g_seenOpen.end()))
+			active = *menu;
 	}
 	g_seenOpen = open;
 	return active;
@@ -252,6 +256,42 @@ void Append(std::string& phrase, const std::string& part) {
 	phrase += part;
 }
 
+// The loader reuses the detail pane when a row is selected. Its visible labels
+// are informative even when disabled, and the Close button keeps its own focus.
+void PollNotification() {
+	const uint64_t now = GetTickCount64();
+	if (now - g_noticePoll < TitlePollMs) return;
+	g_noticePoll = now;
+	const uintptr_t panel = NativeWidgets::FindPanel(LoaderNotifications::Panel);
+	if (!panel) return;
+	const auto snapshot = NativeUi::Snapshot(panel, 0);
+	const auto read = [&](std::string_view name) {
+		const auto node = std::ranges::find(snapshot.nodes, name, &UiText::Node::name);
+		return node == snapshot.nodes.end() ? std::string{} : UiText::Clean(node->text);
+	};
+	std::string text;
+	for (const auto box : LoaderNotifications::Detail) Append(text, read(box));
+	if (text.empty()) text = read(LoaderNotifications::Empty);
+	if (text.empty() || text == g_notice) return;
+	g_notice = text;
+	ScreenReader::Speak(text, false);
+}
+
+}
+
+bool SyncLoaderNotifications(const D2RL::PluginContext* context) {
+	// D2RCore 1.4.1-beta RVA 0x3C4A80 handles Toggle without a PanelManager
+	// message. The loader itself checks both visibility and enabled state.
+	const auto& open = PanelState::OpenPanels();
+	const bool tracked = std::ranges::find(open, LoaderNotifications::Panel) != open.end();
+	if (!tracked && std::ranges::find(open, "MainMenuPanel") == open.end()) return false;
+	const uintptr_t panel = NativeWidgets::FindPanel(LoaderNotifications::Panel);
+	const bool shown = panel && NativeUi::Visible(panel) && NativeUi::Enabled(panel).value_or(false);
+	if (shown == tracked) return false;
+	if (shown) PanelState::Opened(LoaderNotifications::Panel);
+	else PanelState::Closed(LoaderNotifications::Panel);
+	AsyncLog::InfoF(context, "[modal] loader notification center %s", shown ? "opened" : "closed");
+	return true;
 }
 
 void PollTitlePrompt(const D2RL::PluginContext* context, const std::string& active) {
@@ -292,6 +332,7 @@ void SetMenuNews(bool on) { g_menuNews = on; }
 void Tick(const D2RL::PluginContext* context) {
 	const std::string active = ReadablePanel();
 	if (active == g_lastPanel) {
+		if (active == LoaderNotifications::Panel) PollNotification();
 		if (active == TitlePanel && !g_titleSpoken) PollTitlePrompt(context, active);
 		if (active == TitlePanel) PassTitle(context, GetTickCount64());
 		if (const auto* screen = SelfRead(active); screen && !g_selfReadSpoken) PollSelfRead(context, *screen);
@@ -305,6 +346,11 @@ void Tick(const D2RL::PluginContext* context) {
 		AsyncLog::InfoF(context, "[modal] title: the game took the pad press in %llu ms (now %s)",
 			static_cast<unsigned long long>(GetTickCount64() - g_titlePadPress), active.c_str());
 	g_lastPanel = active;
+	if (active == LoaderNotifications::Panel) {
+		g_notice.clear();
+		g_noticePoll = GetTickCount64(); // queue details after the cursor names its first control
+		return;
+	}
 	g_titleSpoken = g_selfReadSpoken = false;
 	g_selfReadPolled = g_titlePadPress = 0;
 	if (active.empty()) return;

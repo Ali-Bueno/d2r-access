@@ -845,6 +845,14 @@ from the title screen through every menu listed below. Saves were copied first a
   (`D2RLoaderTutorialPanel`) are the whole menu by name. The tutorial has no catcher, yet until its
   Got It the main menu under it ignores clicks (issue #9, a tester's log of 2026-11-15: 30 clicks on
   Create Character, no panel opened); before, the arrows left it for the buttons under it.
+- **View your active notifications** opens a separate `D2RLoaderNotificationCenterPanel`.
+  D2RCore 1.4.1-beta handles `D2RLoaderNotificationCenterMessage:Toggle` directly
+  (RVA 0x3C4A80, layout bindings at 0x3C5710). Mirror visibility and enabled state
+  into PanelState. Read the selected detail after focus and on changes. The keyboard
+  message filter keeps character select from taking arrows or Enter underneath.
+  Live on 3.4.95041 with PRISM/NVDA, the empty center queued “No notifications,
+  You're all caught up.” Both close controls read “Cerrar, botón”. A, Enter and
+  Escape closed it, and Options opened afterward. Populated rows have fixture coverage.
 - **Closing it gives the cursor back** (`Uncovered`): a stack of where it stood, for modals and dropdowns
   as well, and the place is said again with what changed (`FocusTracker::Reannounce`).
 - **A list is a group seen through a frame** (`Target::frame`, `FrameLists`): any `ScrollViewWidget` or

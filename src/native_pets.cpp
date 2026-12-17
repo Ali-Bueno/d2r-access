@@ -26,7 +26,7 @@ constexpr size_t MaxPets = 1024;
 // PetType rows (accessor 0x13A4F0): pointer and count in the table bank, stride 200.
 constexpr size_t PetTypes = 0x12D8, PetTypeCount = 0x12E0, PetTypeStride = 200;
 constexpr size_t KindFlags = 0x04, KindName = 0x10, KindIcon = 0x12;
-constexpr uint8_t DrawHp = 1u << 5;
+constexpr uint8_t Unsummon = 1u << 3, DrawHp = 1u << 5; // pettype.bin flags, docs/summons-and-corpses-re.md §2
 constexpr uint16_t NoName = 5382; // ui.json "dummy", the rows with no name of their own
 constexpr uint32_t MaxPetTypes = 256;
 // Hostility 0x971E0: Unit+0x128 & 0x400 with owner type 0 (a player) at +0xE8.
@@ -120,7 +120,7 @@ std::optional<Kind> KindOf(int type) {
 	uint8_t flags = 0, icon = 0;
 	uint16_t name = 0;
 	if (!Peek(row + KindFlags, flags) || !Peek(row + KindName, name) || !Peek(row + KindIcon, icon)) return std::nullopt;
-	Kind kind{icon, (flags & DrawHp) != 0, {}};
+	Kind kind{icon, (flags & DrawHp) != 0, {}, (flags & Unsummon) != 0};
 	if (name && name != NoName) kind.name = UiText::Clean(Localization::Text(uint32_t{name}));
 	return kind;
 }
@@ -144,14 +144,19 @@ uintptr_t UnitOf(uint32_t id, uint32_t type) noexcept {
 }
 }
 
-std::optional<Radar::Position> PositionOf(uint32_t id, uint32_t type) {
+std::optional<Loaded> Lookup(uint32_t id, uint32_t type) {
 	if (!g_base || !g_positions || !NativeMemory::Executable(g_base + UnitById)) return std::nullopt;
 	const NativeMemory::ReadScope scope;
 	const uintptr_t unit = UnitOf(id, type);
 	uintptr_t path = 0;
 	std::array<uint32_t, 2> packed{}; // 16.16 X and Y at the dynamic path's start
 	if (!unit || !Peek(unit + GroundItemLayout::UnitPath, path) || !path || !Peek(path, packed)) return std::nullopt;
-	return Radar::Position{packed[0] / GroundItemLayout::PositionScale, packed[1] / GroundItemLayout::PositionScale};
+	return Loaded{unit, {packed[0] / GroundItemLayout::PositionScale, packed[1] / GroundItemLayout::PositionScale}};
+}
+
+std::optional<Radar::Position> PositionOf(uint32_t id, uint32_t type) {
+	const auto loaded = Lookup(id, type);
+	return loaded ? std::optional{loaded->position} : std::nullopt;
 }
 
 }

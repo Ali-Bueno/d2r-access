@@ -1,4 +1,5 @@
 #include "frontend_native_fallback.h"
+#include "loader_notifications.h"
 
 #include <algorithm>
 
@@ -150,7 +151,8 @@ Readout Describe(const UiText::Snapshot& snapshot) {
 				break;
 			}
 		}
-		if (result.heading.empty()) result.heading = Heading(snapshot, std::nullopt);
+		// The notification center's first visible title belongs to a row, not the panel.
+		if (result.heading.empty() && snapshot.name != LoaderNotifications::Panel) result.heading = Heading(snapshot, std::nullopt);
 	}
 	const auto& node = snapshot.nodes[focus];
 	result.kind = node.kind;
@@ -195,11 +197,18 @@ Readout Describe(const UiText::Snapshot& snapshot) {
 		if (!node.name.empty()) Append(controlText, TextNamed(snapshot, node.name + "Text"));
 		Append(controlText, childText);
 		Append(controlText, node.text);
+		if (controlText.empty() && snapshot.name == LoaderNotifications::Panel && node.name.starts_with(LoaderNotifications::RowPrefix)) {
+			Append(controlText, TextNamed(snapshot, node.name + "Title"));
+			Append(controlText, TextNamed(snapshot, node.name + "Summary"));
+		}
 		if (controlText.empty() && node.kind == UiText::Kind::Tabs) Append(controlText, node.text);
 		if (controlText.empty()) Append(controlText, node.name);
 	}
 	if (controlText.empty()) return {};
 	// Loader icon buttons have no caption, but ship localized action strings.
+	if (snapshot.name == LoaderNotifications::Panel && controlText == node.name
+		&& (node.name == LoaderNotifications::Close || node.name == "NotificationCloseXButton"))
+		result.labelKey = "strClose";
 	if (snapshot.name == "D2RLoaderMultiplayerPanel" && controlText == node.name) {
 		if (node.name == "ExternalAddressCopyButton") result.labelKey = "d2rloader:D2RLoaderMultiplayerCopyIpAddress";
 		else if (node.name == "ExternalAddressEyeButton") result.labelKey = "d2rloader:D2RLoaderPartyShowIpTooltip";

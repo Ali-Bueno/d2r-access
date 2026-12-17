@@ -40,6 +40,8 @@ namespace D2RAccess::EntityRadarService {
 std::string NearestNpc() { return "Charsi"; }
 std::string hiddenLabel;
 std::optional<TargetSight::Bearer> bearer; // what every other label names, when set
+std::optional<SummonTarget::Target> summon;
+std::optional<SummonTarget::Target> AimedSummon() { return summon; }
 TargetSight::Bearer LabelTarget(std::string_view label) {
 	if (!hiddenLabel.empty() && label == hiddenLabel) return {TargetSight::Sight::Hidden};
 	return bearer.value_or(TargetSight::Bearer{});
@@ -412,6 +414,28 @@ int main() {
 	EntityRadarService::bearer = TargetSight::Bearer{TargetSight::Sight::Visible, EntityRadar::Kind::Enemy, true, 12};
 	target.nodes[0].text = "Rakanishu. Demonio"; Settle();
 	Check(speech == std::vector<std::string>{"Rakanishu. Demonio"}, "a boss is named from first sight");
+	// BFBeast's Warlock log: a pet plate went silent on every return within ten seconds.
+	ClearSpeech();
+	target.nodes[0].text = "Goatman. Demon";
+	EntityRadarService::summon = SummonTarget::Target{10, {}, "Goatman 1"};
+	Settle(); Settle();
+	EntityRadarService::summon = SummonTarget::Target{11, {}, "Goatman 2"};
+	Settle();
+	EntityRadarService::summon = SummonTarget::Target{10, {}, "Goatman 1"};
+	Settle();
+	Check(speech == std::vector<std::string>{"Goatman 1", "Goatman 2", "Goatman 1"},
+		"the exact summon speaks on each change, without a second enemy announcement");
+	ClearSpeech(); EntityRadarService::summon->name.clear(); Settle();
+	Check(speech.empty(), "a hidden summon suppresses its plate too");
+	target = {};
+	EntityRadarService::summon = SummonTarget::Target{12, {}, "Skeletal Mage"};
+	Settle();
+	EntityRadarService::summon->id = 13; Settle();
+	Check(speech == std::vector<std::string>{"Skeletal Mage", "Skeletal Mage"},
+		"the hovered unit can change while the name stays the same and no plate appears");
+	ClearSpeech(); focus = {50, 51}; EntityRadarService::summon->name = "Spirit Wolf"; Settle();
+	Check(speech.empty(), "no summon name through a focused menu");
+	focus = {}; EntityRadarService::summon.reset();
 	ClearSpeech(); target = {}; EntityRadarService::bearer.reset(); EntityCueService::reach.reset(); Settle();
 	ClearSpeech(); focus = {50, 51}; Settle();
 	Check(speech.empty(), "another focused menu suppresses background target labels");

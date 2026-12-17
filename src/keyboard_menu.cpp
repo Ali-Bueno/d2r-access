@@ -10,6 +10,7 @@
 #include "inventory_cursor.h"
 #include "key_repeat.h"
 #include "keyboard_service.h"
+#include "loader_notifications.h"
 #include "menu_cursor.h"
 #include "menu_mouse.h"
 #include "modal_reader.h"
@@ -247,6 +248,9 @@ std::atomic<bool> g_keepLetters{false};
 // Character select moves its own selection with up and down too, so the cursor
 // walking the buttons beside the list changed the character (a tester, 2026-10-17).
 std::atomic<bool> g_keepArrows{false};
+// The loader's center leaves character select listening underneath it.
+std::atomic<bool> g_noticeKeys{false};
+std::atomic<WPARAM> g_noticeAction{0};
 // Arrows the game's window was told of, by their bit in g_arrows: a press that comes and goes
 // inside one update is seen here, as polling does not (the key list takes 50 ms to read).
 std::atomic<uint32_t> g_arrowTaps{0};
@@ -266,10 +270,20 @@ const D2RL::PluginContext* g_letterContext = nullptr;
 
 LRESULT CALLBACK KeepLetters(int code, WPARAM wParam, LPARAM lParam) {
 	if (code == HC_ACTION && wParam == PM_REMOVE) {
-		const auto* message = reinterpret_cast<const MSG*>(lParam);
+		auto* message = reinterpret_cast<MSG*>(lParam);
 		if (message->message == WM_KEYDOWN && !(message->lParam & (1 << 30)))
 			for (size_t i = 0; i < std::size(g_arrows); ++i)
 				if (static_cast<WPARAM>(g_arrows[i].key) == message->wParam) g_arrowTaps |= 1u << i;
+		if (g_noticeKeys && (message->message == WM_KEYDOWN || message->message == WM_KEYUP)) {
+			const auto key = message->wParam;
+			// A quick tap can fall between polls. Deliver coalesces it with the loader's click.
+			if (key == 'A' && message->message == WM_KEYDOWN && !(message->lParam & (1 << 30)))
+				Deliver(Act::ClickLeft);
+			if (key == VK_RETURN || key == VK_ESCAPE) {
+				if (message->message == WM_KEYDOWN && !(message->lParam & (1 << 30))) g_noticeAction = key;
+				message->message = WM_NULL;
+			} else if (key == VK_DELETE || (key >= VK_LEFT && key <= VK_DOWN)) message->message = WM_NULL;
+		}
 	}
 	// Enter and Escape leave a box being typed in, and only that: the game would create the
 	// character or go back a screen.
@@ -653,6 +667,11 @@ std::string Build(const D2RL::PluginContext* context) {
 	const auto panels = NativeUi::Panels();
 	for (const auto& name : PanelState::OpenPanels()) {
 		if (PanelState::NotMenu(name)) continue;
+		if (name == LoaderNotifications::Panel) {
+			const auto panel = NativeWidgets::FindPanel(name);
+			if (panel && NativeUi::Visible(panel)) shown.push_back({panel, name});
+			continue;
+		}
 		for (const uintptr_t panel : panels) {
 			if (NativeWidgets::ReadName(panel) != name || !NativeUi::Visible(panel)) continue;
 			shown.push_back({panel, name});
@@ -661,7 +680,8 @@ std::string Build(const D2RL::PluginContext* context) {
 	}
 	g_cover.clear();
 	for (size_t i = shown.size(); i-- > 0;) {
-		const bool alone = shown[i].name.ends_with("Modal") || shown[i].name == DropdownList || shown[i].name == LoaderTutorial;
+		const bool alone = shown[i].name.ends_with(ModalSuffix) || shown[i].name == DropdownList
+			|| shown[i].name == LoaderTutorial || shown[i].name == LoaderNotifications::Panel;
 		if (!alone && !Covers(shown[i].panel)) continue;
 		g_cover = shown[i].name;
 		// What it covers is out of reach; a tab of the options opened after it is part of it.
@@ -1613,6 +1633,19 @@ void WatchEnter(const D2RL::PluginContext* context, uint64_t now, bool typing) {
 	const bool down = Down(VK_RETURN);
 	const bool pressed = down && !g_enter.down;
 	g_enter.down = down;
+	const auto action = g_noticeAction.exchange(0);
+	if (g_noticeKeys) {
+		g_enter.at = 0;
+		if (!action || MenuMouse::Busy()) return;
+		if (action == VK_RETURN && g_engaged && g_menu.starts_with(LoaderNotifications::Panel) && EntryOf(g_place.widget)) {
+			Click(context, now, MenuMouse::Button::Left);
+			return;
+		}
+		const auto panel = NativeWidgets::FindPanel(LoaderNotifications::Panel);
+		if (const auto close = panel ? FindNamed(panel, LoaderNotifications::Close, false, 0) : 0)
+			ClickWidget(context, now, close, 0, "close notifications");
+		return;
+	}
 	if (pressed && !typing && g_engaged && !Down(VK_SHIFT) && !Down(VK_CONTROL) && !Down(VK_MENU)
 		&& g_menu.find(ModalSuffix) != std::string::npos)
 		if (const auto* entry = EntryOf(g_place.widget); entry && entry->kind == Kind::Button) {
@@ -1732,6 +1765,8 @@ void Reset() {
 	g_deleting.clear();
 	g_keepLetters = false;
 	g_keepArrows = false;
+	g_noticeKeys = false;
+	g_noticeAction = 0;
 	if (g_letterHook) UnhookWindowsHookEx(g_letterHook);
 	g_letterHook = nullptr;
 	g_letterTried = false;
@@ -1744,6 +1779,10 @@ void Tick(const D2RL::PluginContext* context) {
 	const uint64_t now = GetTickCount64();
 	g_tickStart = Clock::now();
 	MenuMouse::Tick(now);
+	if (!KeyboardService::Playing() && ModalReader::SyncLoaderNotifications(context)) {
+		FocusTracker::PanelsChanged();
+		g_refreshAt = 0;
+	}
 	const bool padUsed = InputDirection::TakePadUse();
 	// A cinematic hides the menu under it: the Videos list must not step while one plays, and the
 	// keys come back when it ends (the user, 2026-11-01).
@@ -1751,7 +1790,10 @@ void Tick(const D2RL::PluginContext* context) {
 	const bool menu = Foreground() && NativeWidgets::SupportsTree() && NativeSkillNavigation::Available()
 		&& !KeyboardService::Playing() && !movie;
 	g_active = menu;
+	const auto& open = PanelState::OpenPanels();
+	g_noticeKeys = menu && !KeyboardService::SettingsOpen() && std::ranges::find(open, LoaderNotifications::Panel) != open.end();
 	if (!menu) {
+		g_noticeAction = 0;
 		g_typing = false;
 		g_box = 0;
 		g_boxLeft = g_leaveBox = false;

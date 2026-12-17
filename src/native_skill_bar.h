@@ -30,6 +30,9 @@ bool BackBarShown() noexcept;
 // A skill's name in the game's language, by skill id; "" when its table row
 // cannot be read or it has no description. UI thread only.
 std::string SkillName(int skill);
+using Bars = std::array<std::array<int, Buttons>, 2>;
+// Both controller bars on the current weapon set, without resolving captions.
+std::optional<Bars> ControllerSkills();
 std::optional<std::vector<AttackReach::Skill>> BoundSkills();
 struct ClassSkill {
 	std::string name;

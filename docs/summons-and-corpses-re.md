@@ -150,6 +150,23 @@ are the mod's own text.
   2. `Unit+0x128 & 0x400` (`0x34FB00`) and `Unit+0xE8 == 0`: the owner type is player, and the
      owner id is `Unit+0xEC` (`0x97322`..`0x97375`).
 
+### Aiming at a summon
+
+BFBeast's controller log on 2026-12-17 showed Unsummon on RT. The health plate
+named Goatman and Tainted. Later switches hit the enemy repeat gate with
+`distance=-1.0` because the scanner excludes pets. Mercenaries used the world
+tooltip. The log did not identify individual units or demonstrate a Bind Demon cast.
+
+`SummonTarget::Read` matches the game's [hover entry](crosshair.md) to an owned
+pet by unit ID. It checks both controller bars (or the selected keyboard skills),
+the PetType unsummon flag and the loaded unit's identity and life mode. Unsummon
+(skills.txt 3) covers every class. Bind Demon (382) alone covers the owned
+`binddemon` row 21. Its hostile target before binding uses normal enemy speech.
+An individual monster name takes priority over the localized class and portrait.
+Duplicates of the same pet type and class follow list order, including counted
+groups. The target reader uses the summon ID for focus and applies terrain sight
+at its position. No pet enters the scanner and no cast is issued.
+
 ## 4. Usable corpses
 
 **The game's selection.** `0x9E950(player, unit, skillId)` reads skills `+0x35` = **SelectProc**

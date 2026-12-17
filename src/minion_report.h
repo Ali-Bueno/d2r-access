@@ -35,6 +35,7 @@ struct Entry {
 	std::string text;
 	int pet = -1; // the index in `pets` of the one pet it names, -1 for a count
 };
+std::string Numbered(const char* format, const std::string& name, int number, int total);
 // One entry per counted type, by its pets' own name when they share one (the
 // type's name when they do not, as revived monsters), and one per pet of any
 // other type, numbered where names repeat; in PetType order, as the portraits.

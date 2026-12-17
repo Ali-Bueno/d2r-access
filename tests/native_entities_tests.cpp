@@ -762,6 +762,9 @@ int main() {
 	f.uniqueName.Text(0, "Zombi el Voraz");
 	f.enemyData.At(MonCachedName, f.uniqueName.Address());
 	Check(f.Read(entities) && f.Find(entities, 8)->name == "Zombi el Voraz", "the game's cached composed name wins over the base name");
+	const NativePets::Pet bound{8, 1, 1, 21};
+	Check(NativeEntities::SummonName(f.enemy.Address(), bound) == "Zombi el Voraz", "a bound demon retains its cached name");
+	Check(!NativeEntities::SummonName(f.enemy.Address(), {9, 1, 1, 21}), "a recycled unit cannot name a summon");
 	f.enemyData.At<uintptr_t>(MonCachedName, 0);
 	const auto nameIds = [&](uint16_t format, uint16_t first, uint16_t second) {
 		f.enemyData.At<uint16_t>(MonNameIds, format); f.enemyData.At<uint16_t>(MonNameIds + 2, first);
@@ -769,6 +772,7 @@ int main() {
 	};
 	nameIds(2869, NoText, NoText);
 	Check(f.Read(entities) && f.Find(entities, 8)->name == "Bishibosh", "a super unique is named by its own string, never cached");
+	Check(NativeEntities::SummonName(f.enemy.Address(), bound) == "Bishibosh", "a bound super unique keeps its personal name before caching");
 	nameIds(11072, 3220, 3013);
 	Check(f.Read(entities) && f.Find(entities, 8)->name == "Zombi campeón", "a champion's name is composed before the game caches it");
 	nameIds(NoText, NoText, NoText);
@@ -795,6 +799,7 @@ int main() {
 	f.door.At<uint32_t>(GroundItemLayout::UnitMode, ObjectNeutral);
 
 	f.enemy.At<uint32_t>(GroundItemLayout::UnitMode, MonsterDead);
+	Check(!NativeEntities::SummonName(f.enemy.Address(), bound), "a dead monster is no longer a summon target");
 	Check(f.Read(entities) && !f.Find(entities, 8), "dead monsters are skipped");
 	f.enemy.At<uint32_t>(GroundItemLayout::UnitMode, MonsterDeath);
 	Check(f.Read(entities) && !f.Find(entities, 8), "dying monsters are skipped");

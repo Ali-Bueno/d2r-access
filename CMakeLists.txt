@@ -197,6 +197,7 @@ add_library(d2r-access SHARED
 	src/status_effects.cpp
 	src/speech_priority.cpp
 	src/minion_report.cpp
+	src/summon_target.cpp
 	src/party_reader.cpp
 	src/equipment_census.cpp
 	src/native_weapon_set.cpp
@@ -678,6 +679,9 @@ if(BUILD_TESTING)
 	add_test(NAME speech-priority COMMAND speech-priority-tests)
 	d2r_test(minion-report-tests tests/minion_report_tests.cpp src/minion_report.cpp)
 	add_test(NAME minion-report COMMAND minion-report-tests)
+	d2r_test(summon-target-tests tests/summon_target_tests.cpp src/summon_target.cpp src/minion_report.cpp src/speech_strings.cpp)
+	target_link_libraries(summon-target-tests PRIVATE D2RLPlugin::D2RLPlugin)
+	add_test(NAME summon-target COMMAND summon-target-tests)
 	d2r_test(weapon-swap-tests tests/weapon_swap_tests.cpp src/weapon_swap.cpp src/speech_strings.cpp)
 	add_test(NAME weapon-swap COMMAND weapon-swap-tests)
 	d2r_test(skill-hotkey-tests tests/skill_hotkey_tests.cpp)

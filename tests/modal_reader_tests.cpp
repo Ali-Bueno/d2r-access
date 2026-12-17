@@ -2,6 +2,7 @@
 
 #include "character_stats_reader.h"
 #include "control_hints.h"
+#include "loader_notifications.h"
 #include "modal_reader.h"
 #include "native_ui.h"
 #include "native_widgets.h"
@@ -20,6 +21,8 @@ std::string active;
 UiText::Snapshot tree;
 constexpr uintptr_t Panel = 1;
 bool promptShown = false;
+bool panelEnabled = true;
+NativeUi::Focus gameFocus;
 std::string promptText;
 
 void Node(int parent, UiText::Kind kind, std::string name, std::string text = {}) {
@@ -29,6 +32,13 @@ void Node(int parent, UiText::Kind kind, std::string name, std::string text = {}
 
 std::vector<std::string> below; // the panels open under the active one, oldest first
 namespace D2RAccess::PanelState {
+void Opened(std::string_view name) { below.push_back(active); active = name; }
+bool Closed(std::string_view name) {
+	if (active != name || below.empty()) return false;
+	active = below.back();
+	below.pop_back();
+	return true;
+}
 std::string_view Active() { return active; }
 const std::vector<std::string>& OpenPanels() {
 	static std::vector<std::string> open;
@@ -41,7 +51,8 @@ bool NotMenu(std::string_view panel) { return panel == "MiniMenuPanel" || panel 
 bool aHeld = false;
 namespace D2RAccess::InputDirection { bool FaceButtonHeld(FaceButton button) { return button == FaceButton::A && aHeld; } }
 namespace D2RAccess::NativeUi {
-Focus GameFocus() { return {}; } // these panels open with nothing focused
+Focus GameFocus() { return gameFocus; }
+std::optional<bool> Enabled(uintptr_t) { return panelEnabled; }
 bool Visible(uintptr_t) { return promptShown; }
 UiText::Snapshot Snapshot(uintptr_t, uintptr_t, uintptr_t) { return tree; }
 }
@@ -220,5 +231,41 @@ int main() {
 	ModalReader::Tick(nullptr);
 	Check(speech.size() == 1 && speech[0].text == "Mini menu", "an overlay over a menu opened earlier does not reread that menu");
 	below.clear();
+	active = "MainMenuPanel";
+	speech.clear();
+	tree = {};
+	gameFocus = {Panel, 2};
+	Node(-1, Kind::Other, "D2RLoaderNotificationCenterPanel");
+	Node(0, Kind::Button, "NotificationCloseButton", "Close");
+	Node(0, Kind::Text, "D2RLoaderNotificationRow0Summary", "Another row");
+	Node(0, Kind::Text, "NotificationDetailTitle", "No notifications");
+	Node(0, Kind::Text, "NotificationDetailText", "You're all caught up.");
+	tree.nodes.back().enabled = false;
+	promptShown = false;
+	Check(!ModalReader::SyncLoaderNotifications(nullptr), "a hidden notification center does not take focus");
+	promptShown = true;
+	panelEnabled = false;
+	Check(!ModalReader::SyncLoaderNotifications(nullptr), "a disabled notification center does not take focus");
+	panelEnabled = true;
+	Check(ModalReader::SyncLoaderNotifications(nullptr) && active == LoaderNotifications::Panel,
+		"a direct loader toggle adds its panel over the menu without an OpenPanel event");
+	Check(!ModalReader::SyncLoaderNotifications(nullptr) && below.size() == 1, "the open panel is recorded only once");
+	ModalReader::Tick(nullptr);
+	Sleep(300);
+	ModalReader::Tick(nullptr);
+	Check(speech.size() == 1 && speech.back().text == "No notifications, You're all caught up." && !speech.back().interrupt,
+		"disabled visible detail text follows the focused button, excluding other rows");
+	Sleep(300);
+	ModalReader::Tick(nullptr);
+	Check(speech.size() == 1, "unchanged notification details stay quiet");
+	tree.nodes[3].text = "Update";
+	tree.nodes[4].text = "New data available";
+	Node(0, Kind::Text, "NotificationDetailSeverity", "Info");
+	Sleep(300);
+	ModalReader::Tick(nullptr);
+	Check(speech.size() == 2 && speech.back().text == "Info, Update, New data available", "new selection reads severity, title and details");
+	promptShown = false;
+	Check(ModalReader::SyncLoaderNotifications(nullptr) && active == "MainMenuPanel" && below.empty(),
+		"closing the loader's dialog restores the menu");
 	Passed();
 }

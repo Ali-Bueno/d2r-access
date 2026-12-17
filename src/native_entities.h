@@ -16,6 +16,8 @@
 // native name resolver is never called because it allocates.
 namespace D2RAccess::NativeEntities {
 bool Initialize(const D2RL::PluginContext* context);
+// Absent for a stale or dying summon, empty for one without an individual name.
+std::optional<std::string> SummonName(uintptr_t unit, const NativePets::Pet& pet);
 // How many gems, runes or jewels sit in an item's sockets; unknown when unverified or unreadable.
 std::optional<uint32_t> FilledSockets(uintptr_t unit);
 // Distant presets are opt-in for the directional scan/beacon. Proximity speech
