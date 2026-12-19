@@ -12,11 +12,14 @@
 #include <winrt/Windows.Storage.Streams.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <format>
 #include <functional>
 #include <thread>
+#include <tuple>
+#include <utility>
 
 namespace D2RAccess::Launcher::Ocr {
 namespace {
@@ -31,10 +34,9 @@ constexpr int           BytesPerPixel = 4;
 constexpr std::uint8_t  Opaque        = 0xFF;
 constexpr const wchar_t* FallbackLanguage = L"en-US"; // the link screen's address and code are Latin
 
-struct Pixels {
-	int                       width  = 0;
-	int                       height = 0;
-	std::vector<std::uint8_t> bgra;
+struct Text {
+	std::vector<std::string> lines;
+	std::vector<OcrWord>     words;
 };
 
 int g_maxDimension = 0; // OcrEngine::MaxImageDimension, read once
@@ -104,16 +106,33 @@ std::optional<Pixels> Capture(HWND window) {
 	return pixels;
 }
 
-std::vector<std::string> Recognize(const Pixels& pixels) {
+Text Recognize(const Pixels& pixels) {
 	const auto size = static_cast<std::uint32_t>(pixels.bgra.size());
 	winrt::Windows::Storage::Streams::Buffer buffer(size);
 	std::memcpy(buffer.data(), pixels.bgra.data(), size);
 	buffer.Length(size);
 	SoftwareBitmap bitmap(BitmapPixelFormat::Bgra8, pixels.width, pixels.height, BitmapAlphaMode::Premultiplied);
 	bitmap.CopyFromBuffer(buffer);
-	std::vector<std::string> lines;
-	for (const auto& line : CreateEngine().RecognizeAsync(bitmap).get().Lines()) lines.push_back(winrt::to_string(line.Text()));
-	return lines;
+	Text text;
+	for (const auto& line : CreateEngine().RecognizeAsync(bitmap).get().Lines()) {
+		text.lines.push_back(winrt::to_string(line.Text()));
+		for (const auto& word : line.Words()) {
+			const auto r = word.BoundingRect();
+			text.words.push_back({winrt::to_string(word.Text()), {static_cast<int>(r.X), static_cast<int>(r.Y),
+				static_cast<int>(std::ceil(r.X + r.Width)), static_cast<int>(std::ceil(r.Y + r.Height))}});
+		}
+	}
+	return text;
+}
+
+// The code re-read from its own letters, packed, with how many letters there were; empty off the link screen.
+std::pair<std::string, std::size_t> RereadCode(const Pixels& screen, const std::vector<OcrWord>& words) {
+	const auto row    = FindCodeRow(words);
+	const auto packed = row ? PackCode(screen, *row, g_maxDimension) : std::nullopt;
+	if (!packed) return {};
+	std::string code;
+	for (const auto& line : Recognize(packed->pixels).lines) code += line;
+	return {code, packed->letters};
 }
 
 }
@@ -151,13 +170,18 @@ bool Available() {
 	return available;
 }
 
-std::optional<std::vector<std::string>> ReadWindow(HWND window) {
+std::optional<Reading> ReadWindow(HWND window) {
 	if (!Available()) return std::nullopt;
 	const auto pixels = Capture(window);
 	if (!pixels) return std::nullopt;
-	std::vector<std::string> lines;
-	if (!InApartment([&] { lines = Recognize(*pixels); })) return std::nullopt;
-	return lines;
+	Reading reading;
+	const bool read = InApartment([&] {
+		Text text = Recognize(*pixels);
+		reading.lines = std::move(text.lines);
+		std::tie(reading.code, reading.codeLetters) = RereadCode(*pixels, text.words);
+	});
+	if (!read) return std::nullopt;
+	return reading;
 }
 
 }

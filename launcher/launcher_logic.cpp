@@ -202,7 +202,19 @@ std::string WithoutSpaces(std::string_view text) {
 	return result;
 }
 
-// An OCR line that can be the code: letters, digits and dashes only, upper-cased.
+std::string AddressText(std::string_view text) {
+	std::string lower = WithoutSpaces(text);
+	for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+	return lower;
+}
+
+}
+
+bool IsLinkAddress(std::string_view text) {
+	const std::string lower = AddressText(text);
+	return std::ranges::any_of(LinkMarks, [&](std::string_view mark) { return lower.find(mark) != std::string::npos; });
+}
+
 std::optional<std::string> AsCode(std::string_view line) {
 	std::string code = WithoutSpaces(line);
 	std::size_t alphanumerics = 0;
@@ -216,15 +228,10 @@ std::optional<std::string> AsCode(std::string_view line) {
 	return code;
 }
 
-}
-
 std::optional<LinkPrompt> FindLinkPrompt(const std::vector<std::string>& lines) {
 	for (std::size_t i = 0; i < lines.size(); ++i) {
-		std::string url = WithoutSpaces(lines[i]);
-		std::string lower = url;
-		for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-		if (std::ranges::none_of(LinkMarks, [&](std::string_view mark) { return lower.find(mark) != std::string::npos; })) continue;
-		LinkPrompt prompt{std::move(lower), {}};
+		if (!IsLinkAddress(lines[i])) continue;
+		LinkPrompt prompt{AddressText(lines[i]), {}};
 		if (i > 0) prompt.code = AsCode(lines[i - 1]).value_or("");
 		return prompt;
 	}

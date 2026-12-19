@@ -127,6 +127,13 @@ so the plugin cannot read it: the launcher reads the window with Windows' own OC
   holding `/link` or `blizzard.com`, spaces dropped (OCR reads "BATTLE. NET"); the code is the line
   right above it when only letters, digits and dashes (4–16), upper-cased; otherwise empty and the
   sentence says to read the code with the screen reader's OCR.
+- The code is read a second time (`link_code.cpp`, tested). The game draws its letters about two
+  letter heights apart, and OCR read them as separate lines, joined "W" as "VV" and dropped letters
+  ("WSWFVS" was "w", "SVVFV", "s"; "BHGRSP" lost its "P"). `FindCodeRow` takes the OCR words nearest
+  above the address; `PackCode` finds each letter as a run of bright columns in that row (continuing
+  past the words while the next letter is near), copies the letters close together on black and
+  enlarges them to about 58 px; that picture is recognized again. The code is said only when its
+  length equals the letters counted (`AcceptCode`); otherwise the no-code sentence.
 - Seen: said once with the code spelled; again when the code changes or the player comes back to the
   game. No Escape while it is up (it could dismiss the modal), the 120 s timeout does not run. Gone
   after two readings without it; the presses resume.
@@ -139,7 +146,10 @@ so the plugin cannot read it: the launcher reads the window with Windows' own OC
 - Verified live 2026-12-04 (Steam copy, windowed 1706x960): about 70 ms a reading; the logos give no
   text, then "CONECTANDO CON BATTLE. NET", the main menu's buttons and its quit box are read. A
   `--validate` run with the player switched to another window for 14 s: logged left / back, no focus
-  taken, date and loader as before. The link screen itself not seen: the user's account is linked.
+  taken, date and loader as before.
+- Link screen verified live 2026-12-18 (Steam copy, 1920x1080, unlinked account): before the second
+  reading the codes were said wrong ("S V V F V" for WSWFVS); after it, 3 new codes in a row were
+  said right (QGCDPX, PXVDGH, GTGHDM), checked against screenshots.
 
 ## Constants
 

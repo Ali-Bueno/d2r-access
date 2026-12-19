@@ -265,14 +265,15 @@ Wait WaitForNewDate(const Sys::Process& game, const std::wstring& settingsPath, 
 		if (!changedAt && (activeMs >= WaitTimeoutMs || now - start >= PlayerWaitLimitMs)) { result = Wait::Timeout; break; }
 		if (!changedAt && front && !held && window && (!lastRead || now - *lastRead >= ReadScreenPeriodMs) && Ocr::Available()) {
 			lastRead = now;
-			const auto lines  = Ocr::ReadWindow(window);
-			const auto prompt = lines ? FindLinkPrompt(*lines) : std::nullopt;
+			const auto reading = Ocr::ReadWindow(window);
+			auto       prompt  = reading ? FindLinkPrompt(reading->lines) : std::nullopt;
+			if (prompt) prompt->code = AcceptCode({reading->code, prompt->code}, reading->codeLetters);
 			if (prompt && prompt != link) {
 				Log::Line(std::format("account-linking screen: {}, code {}", prompt->url, prompt->code.empty() ? "not read" : "read"));
 				link = prompt;
 				SayLinkPrompt(*link);
 			}
-			linkMissed = prompt || !lines ? 0 : linkMissed + 1;
+			linkMissed = prompt || !reading ? 0 : linkMissed + 1;
 			if (link && linkMissed >= LinkGoneReadings) {
 				Log::Line("account-linking screen closed");
 				link.reset();
