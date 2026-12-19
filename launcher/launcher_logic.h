@@ -106,6 +106,10 @@ struct LinkPrompt {
 // "blizzard.com", the code is the line right above it when made only of letters, digits and dashes
 // (the layout's UserCode box sits on the Url box: game-data AccountLinkingModalHD.json).
 std::optional<LinkPrompt> FindLinkPrompt(const std::vector<std::string>& lines);
+// Whether OCR text holds the link screen's address, "/link" or "blizzard.com", spaces and case aside.
+bool IsLinkAddress(std::string_view text);
+// OCR text that can be the code: letters, digits and dashes only, upper-cased.
+std::optional<std::string> AsCode(std::string_view text);
 // The code one character at a time, so a screen reader spells it.
 std::string SpellCode(std::string_view code);
 

@@ -321,6 +321,7 @@ add_executable(D2RAccess WIN32
 	launcher/launcher_logic.cpp
 	launcher/launcher_log.cpp
 	launcher/launcher_ocr.cpp
+	launcher/link_code.cpp
 	launcher/launcher_speech.cpp
 	launcher/launcher_system.cpp
 	launcher/launcher_update.cpp
@@ -566,6 +567,10 @@ if(BUILD_TESTING)
 	d2r_test(launcher-logic-tests tests/launcher_logic_tests.cpp launcher/launcher_logic.cpp)
 	target_include_directories(launcher-logic-tests PRIVATE launcher)
 	add_test(NAME launcher-logic COMMAND launcher-logic-tests)
+
+	d2r_test(link-code-tests tests/link_code_tests.cpp launcher/link_code.cpp launcher/launcher_logic.cpp)
+	target_include_directories(link-code-tests PRIVATE launcher)
+	add_test(NAME link-code COMMAND link-code-tests)
 
 	d2r_test(launcher-update-tests tests/launcher_update_tests.cpp launcher/update_logic.cpp)
 	target_include_directories(launcher-update-tests PRIVATE launcher)
