@@ -2,6 +2,14 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Battle.net link code read right (2026-12-18)
+
+On a real unlinked account the launcher spelled the link code wrong: the game's widely spaced
+letters came back from OCR as several lines, "W" as "VV", letters dropped. The code row is now read
+again with its letters packed together, and said only when every letter was read
+([launcher](docs/launcher.md#account-linking)). Verified live at 1920x1080: 3 codes in a row right.
+Not checked: other resolutions in the game, non-English recognizers.
+
 ## Summon targets and active notifications — 1.0.40 (2026-12-17)
 
 | Area | State |
