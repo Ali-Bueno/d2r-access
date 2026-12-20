@@ -2,6 +2,12 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Warp guard after any level or act change (2026-12-20)
+
+A tester still hit the client warp asserts (`!DungeonTestRoomTown`, `hFindRoom`, `"Tried to warp to a room we didn't know about"`, `"Could not get act!"`) pressing D right after warping to the Rogue Encampment. `WarpGuard::Busy` now applies its settle window after any `LevelChanged` or `ActChanged` even when the warp was not triggered by D (e.g. a waypoint or click), raises `SettleMs` from 1.5 s to 3 s, and resets warp state on game join/leave ([keyboard actions](docs/keyboard-actions.md#a-way-out-used-twice-2026-12-13)). 150 tests pass (`warp-guard` extended); built and deployed.
+
+**Next step:** live: spam D right after taking a town portal or waypoint into the Rogue Encampment; if the tester still hits it, get their version and the last ~50 lines of `d2r-access.log` around the crash.
+
 ## Battle.net link code read right (2026-12-18)
 
 On a real unlinked account the launcher spelled the link code wrong: the game's widely spaced

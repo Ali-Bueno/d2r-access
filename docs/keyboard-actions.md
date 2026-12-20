@@ -194,9 +194,9 @@ this repository, under `re/actions/`.
 A tester pressed D twice quickly on a town portal and the game closed (client asserts: the control
 unit in town, a warp to an unknown room, no act). The use command goes straight to the game, which
 has no guard against a second warp in flight. `WarpGuard::Busy` keeps D (and a walk ending at an exit)
-off any portal, stairs or passage from the use until 1.5 s after the level changes, or for 5 s if it
-never does; logged `[keyboard] ... a way out is still being taken`. Waypoints are left out: they open
-a menu.
+off any portal, stairs or passage from the use until 3 s after the level or act changes (also after a
+change triggered without D, such as a waypoint or click), or for 5 s if it never does; logged
+`[keyboard] ... a way out is still being taken`. Waypoints are left out: they open a menu.
 
 ## Skills aimed at a corpse
 

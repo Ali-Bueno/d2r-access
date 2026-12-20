@@ -2927,9 +2927,14 @@ void __cdecl OnGameplay(const D2RL::PluginContext*, const D2RL::Lifecycle::Gamep
 	if (!D2RL::Lifecycle::HasGameplayEventField(event, D2RL::Lifecycle::GameplayEventRequiredSize)) return;
 	std::lock_guard lock(g_mutex);
 	g_state.session = event->sessionGeneration;
-	if (event->kind == Kind::GameJoined || event->kind == Kind::GameLeft) { g_state.ready = false; g_state.level = g_state.cameFrom = 0; }
+	if (event->kind == Kind::GameJoined || event->kind == Kind::GameLeft) {
+		g_state.ready = false;
+		g_state.level = g_state.cameFrom = 0;
+		g_state.levelChangedMs = 0;
+		g_warpUsedMs = 0;
+	}
 	else if (event->kind == Kind::LocalPlayerReady) { g_state.ready = true; g_state.player = event->playerId; g_state.level = g_state.cameFrom = 0; }
-	else if (event->kind == Kind::ActChanged) g_state.level = 0;
+	else if (event->kind == Kind::ActChanged) { g_state.level = 0; g_state.levelChangedMs = GetTickCount64(); }
 	else if (event->kind == Kind::LevelChanged) {
 		// The level left is the way back; the first level of a game has none.
 		g_state.cameFrom = event->previousValue > 0 ? event->previousValue : 0;
