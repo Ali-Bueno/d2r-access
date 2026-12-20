@@ -403,6 +403,63 @@ int main() {
 		const std::vector<Place> read{{A, {}, {}}, {B, {}, {}}, {D, {}, {}}, {C, {}, {}}};
 		Check(MenuCursor::List(tree) == read, "a skill tree is listed row by row, left first");
 	}
+	{
+		// Empty character list (issue #17, measured 2026-12-20): drop the panel's idle scrollbar
+		// so entering CharacterSelectPanel lands on CreateCharacter and every arrow path reaches it.
+		constexpr uintptr_t MainPanel = 1, RibbonPanel = 2, SelectPanel = 3, StatsPanel = 4;
+		constexpr uintptr_t QuickPlay = 10, LoaderSettings = 11, Tcp = 12, Notification = 13;
+		constexpr uintptr_t SettingsBtn = 20, Cinematics = 21, Credits = 22, ExitBtn = 23;
+		constexpr uintptr_t CreateChar = 30, DeleteChar = 31, ConvertChar = 32;
+		constexpr uintptr_t Bar = 33, UpBtn = 34, DownBtn = 35;
+		const auto make = [](uintptr_t w, Rect r, uintptr_t panel, bool aside = false, bool bar = false) {
+			Target t{w, r, {}};
+			t.panel = panel;
+			t.aside = aside;
+			t.scrollBar = bar;
+			return t;
+		};
+		std::vector<Target> menu{
+			make(QuickPlay, {807, 1243, 406, 96}, MainPanel),
+			make(LoaderSettings, {978, 1345, 61, 58}, MainPanel, true),
+			make(Tcp, {1347, 1243, 406, 96}, MainPanel),
+			make(Notification, {1920, 43, 85, 85}, MainPanel, true),
+			make(SettingsBtn, {110, 547, 313, 78}, RibbonPanel),
+			make(Cinematics, {110, 640, 313, 78}, RibbonPanel),
+			make(Credits, {110, 733, 313, 78}, RibbonPanel),
+			make(ExitBtn, {110, 827, 313, 78}, RibbonPanel),
+			make(CreateChar, {2136, 1210, 313, 78}, SelectPanel),
+			make(DeleteChar, {2186, 1320, 61, 58}, SelectPanel),
+			make(ConvertChar, {2335, 1320, 62, 58}, SelectPanel),
+			make(Bar, {2489, 68, 16, 1105}, SelectPanel, false, true),
+			make(UpBtn, {2489, 52, 17, 16}, SelectPanel, false, true),
+			make(DownBtn, {2489, 1173, 17, 16}, SelectPanel, false, true),
+		};
+		const auto drop = MenuCursor::IdleScrollBars(menu);
+		Check(drop.size() == menu.size(), "IdleScrollBars matches target count");
+		std::vector<Target> clean;
+		for (size_t i = 0; i < menu.size(); ++i) {
+			Check(drop[i] == (menu[i].widget == Bar || menu[i].widget == UpBtn || menu[i].widget == DownBtn),
+				"only empty character list's scrollbar and arrows are dropped");
+			if (!drop[i]) clean.push_back(menu[i]);
+		}
+		std::vector<Target> selectOwn;
+		for (const auto& t : clean) if (t.panel == SelectPanel && !t.aside) selectOwn.push_back(t);
+		Check(MenuCursor::First(selectOwn).widget == CreateChar, "empty character list enters on CreateCharacter");
+		Check(AllReached(clean, MenuCursor::Mend(clean)), "every place on empty main menu is reachable");
+		Check(Step(clean, ExitBtn, Direction::Right) == QuickPlay, "Exit right reaches QuickPlay");
+		Check(Step(clean, QuickPlay, Direction::Right) == Tcp, "QuickPlay right reaches TCP");
+		Check(Step(clean, Tcp, Direction::Right) == CreateChar, "TCP right reaches CreateCharacter");
+		Check(Step(clean, Notification, Direction::Down) == CreateChar, "Notification down reaches CreateCharacter");
+		Check(Step(clean, Notification, Direction::Right) == CreateChar, "Notification right reaches CreateCharacter");
+
+		// Advanced Stats has only its scrollbar and an aside Close button, so its bar is kept.
+		std::vector<Target> stats{
+			make(100, {765, 160, 36, 1233}, StatsPanel, false, true),
+			make(101, {791, 10, 60, 60}, StatsPanel, true, false),
+		};
+		const auto statsDrop = MenuCursor::IdleScrollBars(stats);
+		Check(statsDrop == std::vector<bool>{false, false}, "scrollbar kept when it is the panel's only non-aside control");
+	}
 	Passed();
 	return 0;
 }

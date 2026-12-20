@@ -6,6 +6,7 @@
 #include "generated/panel_titles.h"
 #include "generated/panel_widgets.h"
 #include "character_saves.h"
+#include "click_words.h"
 #include "control_state.h"
 #include "controller_text.h"
 #include "display_modes.h"
@@ -215,7 +216,8 @@ void TickScreenHints(const D2RL::PluginContext* context) {
 	if (g_selectHintAt && (!inFront || g_selectHintSpoken)) g_selectHintAt = 0;
 	if (g_selectHintAt == 0 || GetTickCount64() < g_selectHintAt) return;
 	g_selectHintAt = 0;
-	if (!g_screenHints.load() || !selectOpen) return;
+	// The screen hints name controller buttons; keyboard mode navigates directly.
+	if (!g_screenHints.load() || !selectOpen || ClickWords::Keyboard()) return;
 	g_selectHintSpoken = true;
 	const bool none = CharacterSaves::Load(context).empty();
 	const std::string hint = none ? SelectControls(true) : std::string(Strings::Current().hintMoreControls);

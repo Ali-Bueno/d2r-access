@@ -2,6 +2,12 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Empty character list scrollbar and keyboard hint — release 1.0.42 (2026-12-20)
+
+Issue #17: reproduced live with 0 characters on D2R 3.4.95041 + D2RLoader 1.4.1-beta. With no rows in `CharacterList`, `FrameLists()` kept `CharacterSelectPanel`'s idle `ScrollBar`, `UpArrow`, and `DownArrow`, so the cursor landed on `UpArrow` and arrow navigation skipped `CreateCharacter`; at +5 s, `TickScreenHints` also spoke the controller-only `"Press Menu"` hint. `MenuCursor::IdleScrollBars` now drops scrollbars on panels with other drawn non-aside controls (keeping `AdvancedStatsPanel`'s bar), and `FocusTracker::TickScreenHints` skips controller hints in keyboard mode ([keyboard play](docs/keyboard-play.md#create-new-character-on-an-empty-character-list--2026-12-20)). 150 tests pass (`menu-cursor` extended). Live with 0 characters: `11 things`, `0 not reached`, lands on `CreateCharacter` (`"Crear nuevo, botón"`), no controller hint; all 21 save/stash/settings SHA-256 hashes verified unchanged after restoring.
+
+**Next step:** live: confirm `A` on `CreateCharacter` opens character creation with 0 characters (focus was lost 66 ms after the click in the verification run), and check the reporter's reply on issue #17.
+
 ## Warp guard after any level or act change — release 1.0.41 (2026-12-20)
 
 A tester still hit the client warp asserts (`!DungeonTestRoomTown`, `hFindRoom`, `"Tried to warp to a room we didn't know about"`, `"Could not get act!"`) pressing D right after warping to the Rogue Encampment. `WarpGuard::Busy` now applies its settle window after any `LevelChanged` or `ActChanged` even when the warp was not triggered by D (e.g. a waypoint or click), raises `SettleMs` from 1.5 s to 3 s, and resets warp state on game join/leave ([keyboard actions](docs/keyboard-actions.md#a-way-out-used-twice-2026-12-13)). 150 tests pass (`warp-guard` extended); built, deployed, and released together with PR #16 as 1.0.41 (zip SHA-256 `30051aaf…`, news `../tester-news-1.0.41.txt`).

@@ -1205,3 +1205,31 @@ The user, after two deaths in the Barracks: potions were put on the belt, and 1 
 Tested by `menu-cursor-tests` and `interaction-reader-tests`. Live 2026-12-16 (the user, two-row belt,
 no pad): the belt is entered at row 1, Up goes to row 2, cells name their keys, and a potion went into
 row 1. Not tried: the warning, and drinking with the key afterwards.
+
+## Create New Character on an empty character list — 2026-12-20
+
+Issue #17: a keyboard-only player on Steam with 0 characters reached Options, Cinematics, Credits,
+Exit and Play (unavailable), but never Create New Character. Reproduced live here on D2R 3.4.95041 +
+D2RLoader 1.4.1-beta with `*.d2s`/`*.d2rl` temporarily held aside (all 21 save/stash/settings SHA-256
+hashes verified unchanged after restoring).
+
+- **Cause (MEASURED):** with 0 rows in `CharacterList`, `FrameLists()` kept `CharacterSelectPanel`'s
+  idle `ScrollBar` (`rect 2489,68 16x1105`), `UpArrow` (`2489,52`), and `DownArrow` (`2489,1173`).
+  Entering the menu therefore landed on `UpArrow, botón` instead of `CreateCharacter`; stepping down
+  went `ScrollBar` -> `DownArrow` -> `ConvertCharacter` -> `D2RLoaderSettingsButton`, skipping
+  `CreateCharacter`; stepping right or up from `D2RLoaderNotificationButton` went to `UpArrow`. At
+  +5 s, `FocusTracker::TickScreenHints` also announced the controller-only hint
+  (`"No hay personajes. Pulsa Menú para crear uno"`).
+- **Fix:** `MenuCursor::Target::scrollBar` marks scroll controllers and their child arrows during
+  `Collect()`. `MenuCursor::IdleScrollBars` drops them in `FrameLists()` when the same panel has any
+  other drawn non-aside control; `AdvancedStatsPanel` keeps its bar because its only other control is
+  the aside `CloseButton`. `FocusTracker::TickScreenHints` skips its controller-button hints when
+  `ClickWords::Keyboard()` is true.
+- **Verified:** 150/150 tests pass (`menu-cursor-tests` extended with the 14-target empty main menu
+  and `AdvancedStatsPanel`). Live with 0 characters: `11 things` (`ScrollBar`, `UpArrow`, `DownArrow`
+  gone), `11 places, 0 not reached`, initial landing on `CreateCharacter` (`"Crear nuevo, botón"`),
+  no controller hint after >5 s, and arrow transitions verified both ways (`Notification` <->
+  `CreateCharacter`, `Exit` -> `Credits` -> `Cinematics` -> `Settings` -> `Notification` ->
+  `CreateCharacter`, `CreateCharacter` -> `DeleteCharacter` -> `D2RLoaderSettingsButton`).
+  (`A` on `CreateCharacter` lost foreground focus 66 ms after the click was queued, so opening
+  `CharacterCreatePanel` was not re-confirmed in that run.)

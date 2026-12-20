@@ -435,7 +435,7 @@ std::optional<NativeUi::Rect> PlacedRect(uintptr_t widget) {
 	return std::nullopt;
 }
 
-void Collect(uintptr_t widget, uintptr_t panel, uintptr_t tab, uintptr_t view, int depth) {
+void Collect(uintptr_t widget, uintptr_t panel, uintptr_t tab, uintptr_t view, int depth, bool inBar = false) {
 	if (!widget || depth > MaxDepth || g_entries.size() >= MaxEntries || !NativeUi::Visible(widget)) return;
 	Entry entry;
 	entry.widget = widget;
@@ -450,6 +450,7 @@ void Collect(uintptr_t widget, uintptr_t panel, uintptr_t tab, uintptr_t view, i
 	const auto type = NativeUi::Classify(widget);
 	entry.kind = type.kind;
 	entry.type = type.name;
+	const bool barPart = inBar || type.name == ScrollBar;
 	bool whole = false; // nothing inside it is a place of its own
 	if (type.kind == Kind::InventoryGrid) {
 		whole = AddCells(entry, ReadGrid(widget));
@@ -504,13 +505,14 @@ void Collect(uintptr_t widget, uintptr_t panel, uintptr_t tab, uintptr_t view, i
 				|| (type.kind == Kind::InventorySlot && NativeUi::EquipmentItemPresence(widget) == NativeUi::ItemPresence::Occupied);
 			g_targets.back().panel = panel;
 			g_targets.back().aside = WayOut(entry.name) || entry.name.starts_with(LoaderPrefix) || entry.name.starts_with(SwapPrefix);
+			g_targets.back().scrollBar = barPart;
 			g_entries.push_back(entry);
 		}
 	}
 	if (whole || steps) return;
 	const uintptr_t inside = type.kind == Kind::TabButton ? widget : tab;
 	const uintptr_t scrolls = ListType(type.name) ? widget : view;
-	for (const uintptr_t child : NativeUi::Children(widget)) Collect(child, panel, inside, scrolls, depth + 1);
+	for (const uintptr_t child : NativeUi::Children(widget)) Collect(child, panel, inside, scrolls, depth + 1, barPart);
 }
 
 void Drop(const std::vector<bool>& drop) {
@@ -579,7 +581,8 @@ uintptr_t BarOf(uintptr_t view, uintptr_t panel) {
 // The rows of each list are seen through the span of its bar and the bar's two arrows, which
 // runs as tall as the list. The rows' rectangles have the scroll in them (MEASURED 2026-11-04:
 // three notches moved a row 200 pixels up). The cursor scrolls, so a bar with rows is no place of
-// its own; without any, as in Advanced Stats, it is the one thing there is to stand on.
+// its own, nor is one on a panel with other non-aside controls (an empty character list); without
+// any, as in Advanced Stats, it is the one thing there is to stand on.
 void FrameLists() {
 	std::vector<bool> drop(g_targets.size(), false);
 	std::vector<uintptr_t> framed;
@@ -609,6 +612,7 @@ void FrameLists() {
 		}
 	}
 	Drop(drop);
+	Drop(MenuCursor::IdleScrollBars(g_targets));
 }
 
 // The game's "show belt" is turned off again if it was turned on from here.

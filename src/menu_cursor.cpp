@@ -398,4 +398,16 @@ Place ListStep(std::span<const Target> targets, const Place& from, int delta) {
 	const int64_t index = ((at - list.begin()) + delta % count + count) % count;
 	return list[static_cast<size_t>(index)];
 }
+
+std::vector<bool> IdleScrollBars(std::span<const Target> targets) {
+	std::vector<bool> drop(targets.size(), false);
+	for (size_t i = 0; i < targets.size(); ++i) {
+		if (!targets[i].scrollBar) continue;
+		const uintptr_t panel = targets[i].panel;
+		drop[i] = std::any_of(targets.begin(), targets.end(), [panel](const Target& target) {
+			return target.panel == panel && !target.scrollBar && !target.aside && Drawn(target);
+		});
+	}
+	return drop;
+}
 }

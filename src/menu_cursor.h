@@ -48,6 +48,7 @@ struct Target {
 	bool listed = false; // on Tab's list: a control that holds an item or is a skill; a grid's items
 	uintptr_t panel = 0; // the panel it is drawn in, which orders Tab's list
 	bool fromBottom = false; // a grid entered at its bottom row whichever way the step came: the belt, whose keys use that row only
+	bool scrollBar = false;  // part of a scroll controller (bar or its arrows), dropped when the panel has other controls
 };
 struct Place {
 	uintptr_t widget = 0;
@@ -99,4 +100,7 @@ std::vector<Place> List(std::span<const Target> targets);
 // The place `delta` along the list from `from`, round past either end. From a place
 // not on the list, the first for a step forward and the last for a step back.
 Place ListStep(std::span<const Target> targets, const Place& from, int delta);
+// Scrollbar parts on panels that have another drawn non-aside control; a panel whose bar is its
+// only non-aside control (Advanced Stats) keeps it.
+std::vector<bool> IdleScrollBars(std::span<const Target> targets);
 }
