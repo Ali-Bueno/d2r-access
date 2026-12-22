@@ -4,6 +4,7 @@
 #include "native_widgets.h"
 #include "async_log.h"
 #include <windows.h>
+#include <algorithm>
 #include <atomic>
 #include <vector>
 
@@ -14,6 +15,24 @@ namespace {
 constexpr uintptr_t CursorUpdateRva = 0x234820, CursorResetRva = 0x2347B0;
 constexpr uintptr_t CursorPositionRva = 0x14F690, SelectRva = 0x876CA0;
 constexpr uintptr_t RefreshHoverRva = 0x8676E0; // stock cursor commit 0x2346C0 calls this after positioning
+// Native window mouse event queue (0x120A2F0, identical in 1.3.0-beta and 1.3.1-beta 3.4.95041 dumps).
+constexpr uintptr_t WindowEventRva = 0x120A2F0;
+constexpr size_t WindowEventSize = 392;
+constexpr uint64_t WindowEventHash = 0x3DA43F85ADF4A221ULL;
+constexpr uint32_t MouseDownEvent = 0x0A, MouseMoveEvent = 0x0B, MouseWheelEvent = 0x0C, MouseUpEvent = 0x0E;
+// UpdateMousePos (0x14FAE0, identical in 1.3.0-beta and 1.3.1-beta 3.4.95041 dumps) clamps
+// [0x2A886F0]/[0x2A886F4] to the client rect even after 0x7F350 leaves canvas coordinates intact.
+constexpr uintptr_t MousePosUpdateRva = 0x14FAE0;
+constexpr size_t MousePosUpdateSize = 161;
+constexpr uint64_t MousePosUpdateHash = 0xC8469BCED48CB931ULL;
+constexpr uint8_t MousePosUpdatePrefix[] = {
+	0x48, 0x83, 0xEC, 0x28, 0x8B, 0x05, 0x06, 0x8C, 0x93, 0x02,
+	0x44, 0x8B, 0x05, 0x03, 0x8C, 0x93, 0x02
+};
+constexpr size_t MouseLoadXDisp = 0x06, MouseLoadXEnd = 0x0A;
+constexpr size_t MouseLoadYDisp = 0x0D, MouseLoadYEnd = 0x11;
+constexpr size_t MouseStoreXDisp = 0x13, MouseStoreXEnd = 0x17;
+constexpr size_t MouseStoreYDisp = 0x19, MouseStoreYEnd = 0x1D;
 constexpr size_t FocusManagerOffset = 0xD0; // 0x846020
 constexpr size_t FocusRectSlot = 0x80, SelectSlot = 0xA0, OwnerPanelOffset = 0x550;
 constexpr uint8_t UpdatePrefix[] = {0x40, 0x53, 0x57, 0x48, 0x83, 0xEC, 0x48, 0x48, 0x8B, 0xDA, 0x48, 0x8B, 0xF9};
@@ -21,6 +40,10 @@ struct Rect { int x, y, width, height; };
 struct Point { int x, y; };
 uintptr_t g_base = 0;
 uintptr_t g_activeInput = 0;
+uintptr_t g_windowEvent = 0;
+uintptr_t g_mouseX = 0, g_mouseY = 0;
+void* g_origMousePos = nullptr;
+std::atomic<int> g_directCanvasW{0}, g_directCanvasH{0};
 // Begin-edit, what the game's own A on a focused text box calls (0x88BDC5): it makes the
 // box the active editor and opens the game's text entry panel. docs/multiplayer.md
 constexpr uintptr_t BeginEditRva = 0x88C810, IsEditingRva = 0x88B180;
@@ -76,14 +99,68 @@ bool SelectNative(uintptr_t widget, const Rect& rect, uint64_t selection) noexce
 		return reinterpret_cast<bool(*)(uintptr_t, uint64_t)>(g_base + SelectRva)(widget, selection);
 	} __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
+bool SendWindowEvent(void* window, uint32_t type, int64_t param, NativeUi::Cell point) noexcept {
+	if (!g_windowEvent || !window) return false;
+	__try {
+		reinterpret_cast<void(*)(HWND, uint32_t, int64_t, int64_t, int64_t, uint64_t)>(g_windowEvent)(
+			static_cast<HWND>(window), type, param, static_cast<int64_t>(point.x), static_cast<int64_t>(point.y), 0);
+		return true;
+	} __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+void UpdateMousePos(int x, int y) {
+	if (g_origMousePos) reinterpret_cast<void(*)(int, int)>(g_origMousePos)(x, y);
+	const int w = g_directCanvasW.load(std::memory_order_relaxed);
+	const int h = g_directCanvasH.load(std::memory_order_relaxed);
+	if (w > 0 && h > 0 && g_mouseX && g_mouseY) {
+		*reinterpret_cast<int32_t*>(g_mouseX) = std::clamp(x, 0, w - 1);
+		*reinterpret_cast<int32_t*>(g_mouseY) = std::clamp(y, 0, h - 1);
+	}
+}
 }
 bool Initialize(const D2RL::PluginContext* context) {
 	g_base = 0;
 	g_activeInput = 0;
+	g_windowEvent = 0;
+	g_mouseX = 0;
+	g_mouseY = 0;
+	g_origMousePos = nullptr;
+	g_directCanvasW = 0;
+	g_directCanvasH = 0;
 	g_hold = false;
 	NativeCursorGesture::ResetTracking();
 	if (!context || !NativeWidgets::SupportsTree()) return false;
 	const auto base = context->exeBase;
+	int32_t loadXDisp = 0, loadYDisp = 0, storeXDisp = 0, storeYDisp = 0;
+	const bool mouseCodeOk = Verify(base, WindowEventRva, WindowEventSize, WindowEventHash)
+		&& Verify(base, MousePosUpdateRva, MousePosUpdateSize, MousePosUpdateHash)
+		&& NativeMemory::Peek(base + MousePosUpdateRva + MouseLoadXDisp, loadXDisp)
+		&& NativeMemory::Peek(base + MousePosUpdateRva + MouseLoadYDisp, loadYDisp)
+		&& NativeMemory::Peek(base + MousePosUpdateRva + MouseStoreXDisp, storeXDisp)
+		&& NativeMemory::Peek(base + MousePosUpdateRva + MouseStoreYDisp, storeYDisp);
+	uintptr_t mouseX = 0, mouseY = 0;
+	bool mouseHookOk = false;
+	if (mouseCodeOk) {
+		mouseX = base + MousePosUpdateRva + MouseLoadXEnd + loadXDisp;
+		mouseY = base + MousePosUpdateRva + MouseLoadYEnd + loadYDisp;
+		const uintptr_t storeX = base + MousePosUpdateRva + MouseStoreXEnd + storeXDisp;
+		const uintptr_t storeY = base + MousePosUpdateRva + MouseStoreYEnd + storeYDisp;
+		if (storeX == mouseX && storeY == mouseY && mouseY == mouseX + sizeof(int32_t)) {
+			mouseHookOk = context->InstallInlineHook(MousePosUpdateRva, MousePosUpdatePrefix, sizeof(MousePosUpdatePrefix),
+				reinterpret_cast<void*>(&UpdateMousePos), &g_origMousePos) && g_origMousePos != nullptr;
+		}
+	}
+	if (mouseHookOk) {
+		g_windowEvent = base + WindowEventRva;
+		g_mouseX = mouseX;
+		g_mouseY = mouseY;
+		AsyncLog::Info(context, "[menu-mouse] Verified native window mouse event dispatch and canvas unclamping.");
+	} else {
+		g_windowEvent = 0;
+		g_mouseX = 0;
+		g_mouseY = 0;
+		g_origMousePos = nullptr;
+		AsyncLog::Warn(context, "[menu-mouse] Native window mouse dispatch/unclamping unavailable; off-window controls stay out of reach.");
+	}
 	// D2RLoader 1.4.1-beta sends one call in each of CursorUpdate (+0x1A) and RefreshHover (+0x2B)
 	// to its own D2RCore replacement of the game's 0x14E5C0 (a mode-flag test); nothing else differs
 	// (2026-12-07, live bytes against the 1.3.1 dump). Hashes are those of the shipped loader.
@@ -164,6 +241,23 @@ bool PlacePointer(NativeUi::Cell point) noexcept {
 		if (manager) reinterpret_cast<void(*)(uintptr_t, bool)>(g_base + RefreshHoverRva)(manager, false);
 		return true;
 	} __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool CanDispatchMouse() {
+	return g_windowEvent != 0 && g_origMousePos != nullptr && g_mouseX != 0 && g_mouseY != 0;
+}
+void SetDirectMouseCanvas(NativeUi::Cell bounds) noexcept {
+	const bool valid = bounds.x > 0 && bounds.y > 0;
+	g_directCanvasW.store(valid ? bounds.x : 0, std::memory_order_relaxed);
+	g_directCanvasH.store(valid ? bounds.y : 0, std::memory_order_relaxed);
+}
+bool DispatchMouseMove(void* window, NativeUi::Cell point) noexcept {
+	return SendWindowEvent(window, MouseMoveEvent, 0, point);
+}
+bool DispatchMouseButton(void* window, bool right, bool down, NativeUi::Cell point) noexcept {
+	return SendWindowEvent(window, down ? MouseDownEvent : MouseUpEvent, right ? 2 : 1, point);
+}
+bool DispatchMouseWheel(void* window, int notches, NativeUi::Cell point) noexcept {
+	return SendWindowEvent(window, MouseWheelEvent, static_cast<int64_t>(notches) * WHEEL_DELTA, point);
 }
 std::optional<bool> TextEditing() {
 	uintptr_t editor = 0;

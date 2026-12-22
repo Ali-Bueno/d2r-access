@@ -2,6 +2,12 @@
 
 > Per-mod status ledger. Open first when resuming. Dashboard, not docs.
 
+## Clipped controls on windows smaller than 1280x720 — release 1.0.43 (2026-12-22)
+
+Issue #17 follow-up: reporter logs showed a `1024x768` window where D2R's `1280x720` minimum UI canvas (`0x846230`) placed `CharacterSelectPanel` off the right edge (`CreateCharacter` center `1137,666`), so `MenuMouse::Within` dropped every character-select control. Added `UiCanvas` bounds (`src/ui_canvas.h`), verified D2R's native window mouse event queue (`0x120A2F0`) and `UpdateMousePos` (`0x14FAE0`, hooked to preserve coordinates within the active direct canvas), wired direct fallback into `MenuMouse`, and logged client dimensions and resize censuses in `keyboard_menu.cpp` ([keyboard play](docs/keyboard-play.md#clipped-controls-on-windows-smaller-than-1280x720--2026-12-21)). 151 tests pass (`ui-canvas` added). Verified live at physical `1024x768` on D2R `3.4.95041` + `D2RLoader 1.4.1-beta`: `22 places, 0 not reached`, navigated to `CreateCharacter` (`placed=1 direct=1`), `A` opened `CharacterCreatePanel` (`15 places, 0 not reached`), `Escape` returned cleanly, and `Settings.json` SHA-256 verified unchanged.
+
+**Next step:** watch for confirmation on issue #17 and any reply on issue #18.
+
 ## Empty character list scrollbar and keyboard hint — release 1.0.42 (2026-12-20)
 
 Issue #17: reproduced live with 0 characters on D2R 3.4.95041 + D2RLoader 1.4.1-beta. With no rows in `CharacterList`, `FrameLists()` kept `CharacterSelectPanel`'s idle `ScrollBar`, `UpArrow`, and `DownArrow`, so the cursor landed on `UpArrow` and arrow navigation skipped `CreateCharacter`; at +5 s, `TickScreenHints` also spoke the controller-only `"Press Menu"` hint. `MenuCursor::IdleScrollBars` now drops scrollbars on panels with other drawn non-aside controls (keeping `AdvancedStatsPanel`'s bar), and `FocusTracker::TickScreenHints` skips controller hints in keyboard mode ([keyboard play](docs/keyboard-play.md#create-new-character-on-an-empty-character-list--2026-12-20)). 150 tests pass (`menu-cursor` extended). Live with 0 characters: `11 things`, `0 not reached`, lands on `CreateCharacter` (`"Crear nuevo, botón"`), no controller hint; all 21 save/stash/settings SHA-256 hashes verified unchanged after restoring. Released as 1.0.42 (zip SHA-256 `1d1c00e5…`, news `../tester-news-1.0.42.txt`).

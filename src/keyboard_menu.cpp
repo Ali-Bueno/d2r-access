@@ -36,6 +36,7 @@
 #include "stash_pages.h"
 #include "text_field.h"
 #include "tooltip_text.h"
+#include "ui_canvas.h"
 #include "ui_text.h"
 
 #include <windows.h>
@@ -185,6 +186,7 @@ bool g_landed = false;      // the pointer went to where the cursor is
 uint64_t g_refreshAt = 0;
 size_t g_things = 0;        // how many things the menu had when they were last listed in the log
 uint64_t g_thingsLogged = 0;
+NativeUi::Cell g_client{0, 0}; // client size last logged in Census
 uint64_t g_landedAt = 0;    // when the cursor came to where it is, 0 once that was named
 std::string g_toSay;        // what to say if no reader does
 std::string g_said;         // what the cursor said of where it is, when no reader did
@@ -866,13 +868,13 @@ bool Land(const D2RL::PluginContext* context, uint64_t now, const Place& place) 
 	// The pointer is where it is put at once (MEASURED 2026-09-27). One that has not moved and is
 	// not on the point did not go there; one already on it did (2026-11-03: refused after a menu came back).
 	const NativeUi::Cell point{rect->x + rect->width / 2, rect->y + rect->height / 2};
-	g_landed = placed && (pointer.x != before.x || pointer.y != before.y || MenuMouse::At(point) || MenuMouse::Answers(point));
+	g_landed = placed && (MenuMouse::Direct() || pointer.x != before.x || pointer.y != before.y || MenuMouse::At(point) || MenuMouse::Answers(point));
 	if (g_landed) g_parkOwed = true; // the pointer is the cursor's until play takes it off the world
 	else AsyncLog::WarnF(context, "[cursor] the pointer did not go to %s: it is at %ld,%ld and was put on %d,%d; a click is refused",
 		entry->name.c_str(), pointer.x, pointer.y, point.x, point.y);
-	AsyncLog::InfoF(context, "[cursor] on %s (%s) cell %d,%d rect %d,%d %dx%d holding=%u placed=%u pointer %ld,%ld; %.1f ms into the tick",
+	AsyncLog::InfoF(context, "[cursor] on %s (%s) cell %d,%d rect %d,%d %dx%d holding=%u placed=%u direct=%u pointer %ld,%ld; %.1f ms into the tick",
 		entry->name.c_str(), entry->type.c_str(), entry->cells ? place.anchor.x : -1, entry->cells ? place.anchor.y : -1,
-		rect->x, rect->y, rect->width, rect->height, holding ? 1u : 0u, placed ? 1u : 0u, pointer.x, pointer.y,
+		rect->x, rect->y, rect->width, rect->height, holding ? 1u : 0u, placed ? 1u : 0u, MenuMouse::Direct() ? 1u : 0u, pointer.x, pointer.y,
 		Ms(g_tickStart, Clock::now()));
 	if (entry->belt) AsyncLog::InfoF(context, "[cursor] belt slot %d; the belt takes the point for slot %d", static_cast<int>(selection),
 		NativeBeltRows::SlotAt(entry->widget, {rect->x + rect->width / 2, rect->y + rect->height / 2}));
@@ -920,7 +922,11 @@ bool Land(const D2RL::PluginContext* context, uint64_t now, const Place& place) 
 }
 
 void Census(const D2RL::PluginContext* context) {
-	AsyncLog::InfoF(context, "[cursor] menu: %s-- %zu things%s%s", g_menu.c_str(), g_targets.size(), g_cover.empty() ? "" : ", all of it ", g_cover.c_str());
+	const auto client = MenuMouse::ClientSize();
+	const bool clipped = UiCanvas::Clipped({client.x, client.y});
+	AsyncLog::InfoF(context, "[cursor] menu: %s-- %zu things%s%s (client %dx%d%s)", g_menu.c_str(), g_targets.size(),
+		g_cover.empty() ? "" : ", all of it ", g_cover.c_str(), client.x, client.y,
+		clipped ? ", smaller than 1280x720" : "");
 	if (g_labels) AsyncLog::InfoF(context, "[cursor] %d labels with no stop of the game's, %d given a place", g_labels, g_labelsPlaced);
 	for (size_t i = 0; i < g_targets.size(); ++i) {
 		const auto& target = g_targets[i];
@@ -962,6 +968,7 @@ void Release(const D2RL::PluginContext* context, const char* reason) {
 	g_covered.clear();
 	g_entered = false;
 	g_menu.clear();
+	g_client = {0, 0};
 	g_landedAt = 0;
 	g_toSay.clear();
 	g_said.clear();
@@ -1094,10 +1101,13 @@ void Refresh(const D2RL::PluginContext* context, uint64_t now) {
 	// panels: 2026-09-30 the NPC's two answers appeared over the hire list, the
 	// menu's name stayed the same, and the log could not show they were there.
 	const bool recount = g_targets.size() != g_things && now - g_thingsLogged >= 1000;
-	if (changed || rows != g_beltRows || recount) {
+	const auto client = MenuMouse::ClientSize();
+	const bool resized = client.x > 0 && (client.x != g_client.x || client.y != g_client.y);
+	if (changed || rows != g_beltRows || recount || resized) {
 		Census(context);
 		g_things = g_targets.size();
 		g_thingsLogged = now;
+		g_client = client;
 	}
 	g_beltRows = rows;
 	const bool holding = InventoryCursor::HoldingItem(context).value_or(false);

@@ -16,9 +16,14 @@
 namespace D2RAccess::MenuMouse {
 enum class Button { Left, Right };
 
-// True when a point of the game's client pixels lies in the game's window and the window is in
-// front: the pointer goes nowhere else, so a click never lands on another window.
+// True when a point of the game's UI canvas lies within the addressable bounds (the window's client
+// rect, or D2R's clamped 1280x720 UiCanvas when native window mouse dispatch is verified) and the game
+// window is in front: the real pointer never leaves the window.
 bool Within(NativeUi::Cell point);
+// The foreground game window's client size in physical pixels; zero while not in front.
+NativeUi::Cell ClientSize();
+// True when the last Place targeted a clipped UiCanvas control through native window mouse dispatch.
+bool Direct();
 // A small rectangle in the client's bottom-left corner; no size while the game is not in front.
 NativeUi::Rect BottomCorner();
 // True when the pointer stands on a point of the game's client pixels.
@@ -29,7 +34,8 @@ bool At(NativeUi::Cell point);
 bool Answers(NativeUi::Cell point);
 // The pointer on the middle of the rectangle, now, or on the part of it nearest the middle that a
 // screen shows: a window can hang off the screen (2026-11-03, a game at 307,133 and 2560 wide).
-// False when none of it can be pointed at.
+// When the control lies outside the client rect on a window smaller than D2R's 1280x720 UiCanvas,
+// falls back to native window mouse dispatch when verified. False when none of it can be reached.
 bool Place(const NativeUi::Rect& rect);
 // A move of two pixels and back, as a hand on the mouse makes: Place moves the
 // pointer without an input event, and the game kept its hover where it was.

@@ -21,6 +21,14 @@ std::optional<NativeUi::Rect> RectAt(uintptr_t widget, uint64_t selection);
 // Puts the game's mouse on a point of the UI and the real pointer with it; no
 // widget is selected. The keyboard's menu cursor: docs/keyboard-play.md
 bool PlacePointer(NativeUi::Cell point) noexcept;
+// True when D2R's native window mouse event queue (0x120A2F0) passed its byte check.
+bool CanDispatchMouse();
+// Queue mouse events directly into D2R's window event handler for controls clipped
+// outside a window smaller than D2R's minimum 1280x720 UI canvas.
+void SetDirectMouseCanvas(NativeUi::Cell bounds) noexcept;
+bool DispatchMouseMove(void* window, NativeUi::Cell point) noexcept;
+bool DispatchMouseButton(void* window, bool right, bool down, NativeUi::Cell point) noexcept;
+bool DispatchMouseWheel(void* window, int notches, NativeUi::Cell point) noexcept;
 // The panel a focusable widget belongs to, as the game's own focus names it; 0 when unreadable.
 uintptr_t Owner(uintptr_t widget);
 // Null when the native text-editing state cannot be verified.

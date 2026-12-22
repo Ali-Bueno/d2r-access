@@ -1233,3 +1233,54 @@ hashes verified unchanged after restoring).
   `CreateCharacter`, `CreateCharacter` -> `DeleteCharacter` -> `D2RLoaderSettingsButton`).
   (`A` on `CreateCharacter` lost foreground focus 66 ms after the click was queued, so opening
   `CharacterCreatePanel` was not re-confirmed in that run.)
+
+## Clipped controls on windows smaller than 1280x720 — 2026-12-21
+
+Follow-up logs on issue #17 (Polish Steam user on `1.0.42`, D2R `3.4.95041`, 0 characters) showed
+`[cursor] menu: MainMenuPanel MainMenuButtonRibbon CharacterSelectPanel MainMenuLinks -- 8 things`
+with zero `CharacterSelectPanel` controls. Reproduced pixel-for-pixel live here by resizing D2RLoader
+to a physical `1024x768` client area (DPI 144): all 8 rects matched the reporter's log (`QuickPlayButton
+388,663 216x51`, `TCP 676,663 216x51`, `D2RLoaderNotificationButton 939,23 45x45`, `Settings 59,292
+167x41`, etc.) and `CharacterSelectPanel` was clipped off the right edge of the window.
+
+- **Cause (MEASURED):** D2R clamps its internal UI layout dimensions to `max(clientW, 1280)` ×
+  `max(clientH, 720)` (`0x846230`). At `1024x768`, `CharacterSelectPanel` stays on the `1280x768`
+  canvas (`CreateCharacter` center `1137,666`, `DeleteCharacter` `1097,719`, `ConvertCharacter`
+  `1176,719`). `MenuMouse::Within` rejected every point with `x >= client.right` (`1024`), so those
+  controls vanished from `[cursor] menu:`. In addition, all seven UI mouse handlers call
+  `UpdateMousePos` (`0x14FAE0`), which stores `(x, y)` into `[0x2A886F0]`/`[0x2A886F4]` and then
+  clamps them down to `[0, 0x7F510() - 1]` × `[0, 0x7F4A0() - 1]` (`0..1023` × `0..767`), so even a
+  direct window event at `x=1137` was clamped to `1023` (31 px left of `CreateCharacter`) before
+  hover/button hit-testing (`0x8676E0` / `0x879576`).
+- **Fix:**
+  - `src/ui_canvas.h` computes the addressable canvas bounds (`max(client, 1280x720)` only when direct
+    dispatch is verified; otherwise the physical client rect) and reports whether the client is smaller
+    than `1280x720`.
+  - `src/native_skill_navigation.{h,cpp}` verifies both D2R's native window mouse event queue
+    (`0x120A2F0`, 392 bytes, FNV-1a `0x3DA43F85ADF4A221ULL`) and `UpdateMousePos` (`0x14FAE0`, 161
+    bytes, FNV-1a `0xC8469BCED48CB931ULL`, identical in `1.3.0-beta` and `1.3.1-beta 3.4.95041`
+    dumps) independently of the cursor-adapter hook, installs an inline hook on `0x14FAE0` to preserve
+    coordinates inside the active direct `UiCanvas` bounds, and exposes SEH-guarded move/button/wheel
+    dispatch (`0x0B`, `0x0A`/`0x0E`, `0x0C`).
+  - `src/menu_mouse.{h,cpp}` keeps using the real pointer inside the client rect (clearing the direct
+    canvas override), and falls back to native window mouse dispatch with `SetDirectMouseCanvas` for
+    points inside the clamped `UiCanvas` but outside the client rect. `Reset()` releases held direct
+    buttons against the saved window handle before clearing direct state and canvas override.
+  - `src/keyboard_menu.cpp` accepts `MenuMouse::Direct()` when marking `g_landed`, logs `direct=%u` on
+    `[cursor] on ...`, logs `client WxH` (noting when smaller than `1280x720`) on `[cursor] menu:`,
+    and re-runs `Census()` when the foreground client size changes.
+- **Verification:** **151/151** tests pass with 0 compiler warnings (`ui-canvas-tests` covers
+  `1024x768` direct on/off, `800x600`, normal sizes `1280x720`/`1920x1080`/`2560x1440`, and degenerate
+  sizes). Verified live on D2R `3.4.95041` + `D2RLoader 1.4.1-beta` resized to physical `1024x768`:
+  - `[menu-mouse] Verified native window mouse event dispatch and canvas unclamping.`
+  - `[cursor] menu: MainMenuPanel MainMenuButtonRibbon CharacterSelectPanel MainMenuLinks -- 22 things (client 1024x768, smaller than 1280x720)` (`22 places, 0 not reached`).
+  - Arrow navigation reached `CreateCharacter` (`rect 1054,645 167x41`, `placed=1 direct=1`,
+    `"Crear nuevo, botón"`).
+  - Pressing `A` logged `[cursor] left click on CreateCharacter` and opened `CharacterCreatePanel`
+    (`15 places, 0 not reached`, including off-window `ToggleLegacy` `1077,48`,
+    `GameVersionInfoButton` `1217,618`, and `ToGame` `1027,690`).
+  - Pressing `Escape` unloaded `CharacterCreatePanel`, returned to `CharacterSelectPanel`
+    (`22 things (client 1024x768, smaller than 1280x720)`), and landed back on `CreateCharacter`
+    (`placed=1 direct=1`).
+  - Saves were never touched; `Settings.json` was restored and verified unchanged (SHA-256
+    `81710EB8FB3951FC7BD9C8B186F3960306B0F083FB540A195BF6E64F99BC40B9`).
